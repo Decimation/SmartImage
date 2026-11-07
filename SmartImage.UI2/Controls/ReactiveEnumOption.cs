@@ -1,85 +1,69 @@
-﻿// Author: Deci | Project: SmartImage.UI2 | Name: ReactiveEnumOption.cs
+// Author: Deci | Project: SmartImage.UI2 | Name: ReactiveEnumOption.cs
 // Date: 2026/08/22 @ 03:08:03
 
 using System;
-using System.ComponentModel;
-using System.Reflection;
 using Kantan.Utilities;
 using ReactiveUI;
-using SmartImage.Lib;
-using SmartImage.Lib.Engines.Search.Base;
+using ReactiveUI.Primitives;
+using SmartImage.UI2.ViewModels;
 
 namespace SmartImage.UI2.Controls;
 
-public class ReactiveEnumOption<TEnum> : ReactiveObject where TEnum : struct, Enum
+/// <summary>
+/// Two-way bindable toggle for a single flag of a <c>[Flags]</c> enum value.
+/// </summary>
+/// <remarks>
+/// <see cref="IsChecked"/> follows <c>values</c>; setting <see cref="IsChecked"/> writes the updated flags
+/// back through <c>setValue</c>.
+/// </remarks>
+public sealed class ReactiveEnumOption<TEnum> : ViewModelBase where TEnum : struct, Enum
 {
-
-	private readonly INotifyPropertyChanged m_instance;
 
 	public TEnum Option { get; }
 
 	public string Name => Option.ToString();
 
-	public PropertyInfo ValueProperty { get; }
+	private readonly Func<TEnum> m_getValue;
 
-	public ReactiveEnumOption(INotifyPropertyChanged instance, TEnum option, PropertyInfo property)
-	{
-		m_instance    = instance;
-		Option        = option;
-		ValueProperty = property;
-		ArgumentNullException.ThrowIfNull(property);
+	private readonly Action<TEnum> m_setValue;
 
-		m_instance.PropertyChanged += (_, e) =>
-		{
-			if (e.PropertyName == property.Name) {
-				this.RaisePropertyChanged(nameof(IsChecked));
-			}
-		};
-	}
+	private bool m_isChecked;
 
-	public ReactiveEnumOption(INotifyPropertyChanged instance, TEnum option, string propertyName)
-		: this(instance, option, instance.GetType().GetProperty(propertyName)) { }
-
-	protected TEnum? GetValue()
-	{
-		var gv = (TEnum?) ValueProperty.GetMethod?.Invoke(m_instance, null);
-		return gv;
-	}
-
-	protected object? SetValue(TEnum value)
-	{
-		var sv = ValueProperty.SetMethod?.Invoke(m_instance, [value]);
-		return sv;
-	}
-
+	/// <remarks>
+	/// Setting writes the toggled flag to the source; the property itself only changes when the source
+	/// reports the new value. (Generated bindings can't observe a generic type, so this is hand-written.)
+	/// </remarks>
 	public bool IsChecked
 	{
-		get
-		{
-			var gm = GetValue();
-
-			if (gm is { } gmv) {
-				return gmv.HasFlag(Option);
-			}
-
-			return false;
-		}
+		get => m_isChecked;
 		set
 		{
-			if (value == IsChecked) {
-				return;
-			}
+			var current = m_getValue();
+			var updated = value ? current.Or(Option) : current.And(Option.Not());
 
-			var currentVal = GetValue();
-
-			if (currentVal is { } val) {
-				var newVal = value ? val.Or(Option) : val.And(Option.Not());
-				SetValue(newVal);
-
-				this.RaisePropertyChanged();
-
+			if (!updated.Equals(current)) {
+				m_setValue(updated);
 			}
 		}
+	}
+
+	/// <param name="option">The flag this option toggles</param>
+	/// <param name="values">Emits the current flags value, initially and on every change</param>
+	/// <param name="getValue">Reads the current flags value</param>
+	/// <param name="setValue">Writes a new flags value</param>
+	public ReactiveEnumOption(TEnum option, IObservable<TEnum> values, Func<TEnum> getValue, Action<TEnum> setValue)
+	{
+		ArgumentNullException.ThrowIfNull(values);
+		ArgumentNullException.ThrowIfNull(getValue);
+		ArgumentNullException.ThrowIfNull(setValue);
+
+		Option     = option;
+		m_getValue = getValue;
+		m_setValue = setValue;
+
+		values.Select(v => v.HasFlag(option))
+		      .Subscribe(isChecked => this.RaiseAndSetIfChanged(ref m_isChecked, isChecked, nameof(IsChecked)))
+		      .DisposeWith(Disposables);
 	}
 
 }

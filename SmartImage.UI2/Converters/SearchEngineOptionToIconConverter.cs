@@ -45,7 +45,7 @@ internal class SearchEngineOptionToIconConverter : IValueConverter
 			icoUri = new Uri(Path.Combine(URI_ASSETS, $"Engines", icoName));
 		}
 		else {
-			icoUri = new Uri(Path.Combine(URI_ASSETS, "help.png"));
+			icoUri = new Uri(Path.Combine(URI_ASSETS, "Common", "help.png"));
 		}
 
 		assetStream = AssetLoader.Open(icoUri);

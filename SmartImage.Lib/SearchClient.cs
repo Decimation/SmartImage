@@ -232,12 +232,12 @@ public sealed class SearchClient : IDisposable, ISearchConfigReceiver, INotifyPr
 
 	public event PropertyChangedEventHandler PropertyChanged;
 
-	private void OnPropertyChanged([CallerMemberName] string propertyName = null)
+	private void OnPropertyChanged([CMN] string propertyName = null)
 	{
 		PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
 	}
 
-	private bool SetField<T>(ref T field, T value, [CallerMemberName] string propertyName = null)
+	private bool SetField<T>(ref T field, T value, [CMN] string propertyName = null)
 	{
 		if (EqualityComparer<T>.Default.Equals(field, value))
 			return false;

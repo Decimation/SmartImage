@@ -18,7 +18,7 @@ public interface IAllocImage : IImage, ILength, IAllocSource, IDisposable
 
 	int? IDimensions.Height
 	{
-		get => Image?.Width;
+		get => Image?.Height;
 		set { }
 	}
 

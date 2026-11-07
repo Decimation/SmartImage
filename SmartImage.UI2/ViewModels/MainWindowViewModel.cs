@@ -7,18 +7,11 @@ global using IAvImage = Avalonia.Media.IImage;
 
 #endregion
 
-using Avalonia.Media.Imaging;
-using Avalonia.Platform.Storage;
-using CommunityToolkit.Mvvm.Input;
-using DynamicData;
-using ReactiveUI.Primitives;
-using SmartImage.Lib;
-using SmartImage.Lib.Engines.Results;
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Linq;
-using System.Reactive.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Channels;
@@ -26,11 +19,15 @@ using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Input.Platform;
 using Avalonia.Logging;
-using Avalonia.Threading;
-using CommunityToolkit.Mvvm.ComponentModel;
-using DynamicData.Binding;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform.Storage;
 using ReactiveUI;
+using ReactiveUI.Primitives;
+using ReactiveUI.Primitives.Disposables;
+using ReactiveUI.Primitives.Signals;
 using ReactiveUI.SourceGenerators;
+using SmartImage.Lib;
+using SmartImage.Lib.Engines.Results;
 using SmartImage.Lib.Engines.Search.Base;
 using SmartImage.Lib.Engines.Upload.Base;
 using SmartImage.Lib.Images;
@@ -47,328 +44,200 @@ public partial class MainWindowViewModel : ViewModelBase
 
 	private static readonly ConditionalWeakTable<IAllocImage, IAvImage> s_imageCache = new();
 
-	private readonly DispatcherTimer m_cbDispatch;
+	private static readonly TimeSpan ClipboardPollInterval = TimeSpan.FromSeconds(1);
 
 	// todo: use different CTS for different operations
 
-	private CancellationTokenSource m_cts;
+	private CancellationTokenSource m_cts = new();
 
+	/* Command CanExecute sources; must be assigned before the commands are first accessed */
 
-	public UploadEngineOption[] UploadEngineOptions => ValidUploadOptions;
+	private readonly IObservable<bool> m_canUpload;
 
-	public ObservableCollection<ReactiveEnumOption<SearchEngineOptions>> SearchEngineItems { get; }
+	private readonly IObservable<bool> m_canSearch;
 
-	public ObservableCollection<ReactiveEnumOption<SearchEngineOptions>> PriorityEngineItems { get; }
+	private readonly IObservable<bool> m_canOpenItem;
+
+	public SearchConfig Config { get; }
+
+	public IReadOnlyList<UploadEngineOption> UploadEngineOptions => ValidUploadOptions;
+
+	public IReadOnlyList<ReactiveEnumOption<SearchEngineOptions>> SearchEngineItems { get; }
+
+	public IReadOnlyList<ReactiveEnumOption<SearchEngineOptions>> PriorityEngineItems { get; }
 
 	public ObservableCollection<IResultItem> Items { get; } = [];
 
-	public IUploadEngine UploadEngine { get; private set; }
-
-#region Rx Properties
-
-	public SearchClient Client
-	{
-		get;
-		private set => this.RaiseAndSetIfChanged(ref field, value);
-	}
-
-	public SearchConfig Config
-	{
-		get;
-		set => this.RaiseAndSetIfChanged(ref field, value);
-	}
+#region Reactive properties
 
 	[Reactive]
-	public SearchQuery Query
-	{
-		get;
-		set => this.RaiseAndSetIfChanged(ref field, value);
-	}
+	public partial SearchClient Client { get; private set; }
 
 	[Reactive]
-	public string? Input
-	{
-		get;
-		set => this.RaiseAndSetIfChanged(ref field, value);
-	}
+	public partial SearchQuery? Query { get; private set; }
 
-	public IAvImage Image
-	{
-		get;
-		set => this.RaiseAndSetIfChanged(ref field, value);
-	}
+	[Reactive]
+	public partial string? Input { get; set; }
 
-	public double Progress
-	{
-		get;
-		set => this.RaiseAndSetIfChanged(ref field, value);
-	}
+	[Reactive]
+	public partial IAvImage? Image { get; private set; }
 
-	public IResultItem SelectedItem
-	{
-		get;
-		set => this.RaiseAndSetIfChanged(ref field, value);
-	}
+	[Reactive]
+	public partial double Progress { get; private set; }
+
+	[Reactive]
+	public partial IResultItem? SelectedItem { get; set; }
 
 	/// <summary>
 	/// Last error message, or <c>null</c> if there is none.
 	/// </summary>
-	public string? ErrorMessage
-	{
-		get;
-		private set => this.RaiseAndSetIfChanged(ref field, value);
-	}
+	[Reactive]
+	public partial string? ErrorMessage { get; private set; }
 
-#endregion
+	/// <summary>
+	/// Upload engine selected by <see cref="SearchConfig.UploadEngine"/>.
+	/// </summary>
+	[ObservableAsProperty]
+	public partial IUploadEngine? UploadEngine { get; }
 
-
-#region Rx Commands
-
-	public ReactiveCommand<RxVoid, bool> UploadCommand { get; }
-
-	public ReactiveCommand<RxVoid, RxVoid> SearchCommand { get; }
-
-	public ReactiveCommand<RxVoid, RxVoid> ClearCommand { get; }
-
-	public ReactiveCommand<RxVoid, RxVoid> CancelCommand { get; }
-
-	public ReactiveCommand<IResultItem, RxVoid> SelectedItemCommand { get; }
+	/// <summary>
+	/// Metadata of <see cref="SelectedItem"/>, or <c>null</c> if nothing is selected.
+	/// </summary>
+	[ObservableAsProperty]
+	public partial ResultItemViewModel? SelectedItemMetadata { get; }
 
 #endregion
 
 	public MainWindowViewModel()
 	{
-		// todo
-		/*var loader = ImageLoaderPipelineBuilder.RamCached(new MemoryImageCacheOptions(){})
-		                                       .UseDecoder(new BitmapDecoder(){})
-		                                       .UseTransport(new D())
-		                                       .UseMemoryCache(m_memoryImageCache)
-		                                       .Build();
-		ImageLoader.AsyncImageLoader = loader;*/
-
-		/* Fields */
-
 		Config = new SearchConfig();
 		Client = new SearchClient(Config);
-		m_cts  = new CancellationTokenSource();
 
-		SearchEngineItems =
-		[
-			.. ValidSearchOptions.Select(seo => new ReactiveEnumOption<SearchEngineOptions>(Config, seo, nameof(Config.SearchEngines)))
-		];
+		SearchEngineItems = CreateEngineOptions(ValidSearchOptions,
+		                                        this.WhenAnyValue(static x => x.Config.SearchEngines),
+		                                        () =>
+		                                        {
+			                                        return Config.SearchEngines;
+		                                        }, v =>
+		                                        {
+			                                        Config.SearchEngines = v;
+		                                        });
 
-		PriorityEngineItems =
-		[
-			.. ValidPriorityOptions.Select(seo => new ReactiveEnumOption<SearchEngineOptions>(Config, seo, nameof(Config.PriorityEngines)))
-		];
+		PriorityEngineItems = CreateEngineOptions(ValidPriorityOptions,
+		                                          this.WhenAnyValue(static x => x.Config.PriorityEngines),
+		                                          () => Config.PriorityEngines, v => Config.PriorityEngines = v);
 
+		/* Command conditions */
 
-		/* Clipboard */
+		m_canUpload = this.WhenAnyValue(static x => x.Input, IsValidInput);
 
-		m_cbDispatch = new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Background, ClipboardTick);
+		var isUploaded = Signal.Switch(this.WhenAnyValue(static x => x.Query)
+		                                   .Select(static q => q?.WhenAnyValueUnsafe(static y => y.IsUploaded)
+		                                                       ?? Signal.Emit(false)));
 
-		var cbChanged = Config.WhenPropertyChanged(static cfg => cfg.Clipboard, false, null);
+		m_canSearch = m_canUpload.CombineLatest(isUploaded, static (input, uploaded) => input && uploaded);
 
-		ObservableExtensions.Subscribe(cbChanged, value =>
-		{
-			if (value.Value) {
-				m_cbDispatch.Start();
-			}
-			else {
-				m_cbDispatch.Stop();
-			}
-		});
+		m_canOpenItem = this.WhenAnyValue(static x => x.SelectedItem, static item => item?.Url is not null);
 
-		/* Upload */
+		/* Upload engine: dispose the previous engine whenever the selection changes */
 
-		var canUpload = this.WhenAnyValue(static mwvm => mwvm.Input, InputPredicate);
+		var uploadEngineLifetime = new SwapDisposable().DisposeWith(Disposables);
 
-		UploadCommand = ReactiveCommand.CreateFromTask(UploadInputAsync, canUpload);
-
-		var isUploaded = Observable.Switch(LinqExtensions.Select(this.WhenAnyValue(static mwvm => mwvm.Query),
-		                                                         static q => q?.WhenAnyValueUnsafe(static y => y.IsUploaded)
-		                                                                     ?? Observable.Return(false)));
-
-		/* Search */
-
-		var canSearch = Observable.CombineLatest(canUpload, isUploaded, static (input, uploaded) => input && uploaded);
-
-		SearchCommand = ReactiveCommand.CreateFromTask(RunSearchAsync, canSearch);
-
-		ClearCommand = ReactiveCommand.CreateFromTask(ClearAsync);
-
-		/* Upload engine */
-
-		var ueChanged = Config.WhenValueChanged(static cfg => cfg.UploadEngine, false, null);
-
-		ObservableExtensions.Subscribe(ueChanged, value =>
-		{
-			UploadEngine?.Dispose();
-			UploadEngine = BaseUploadEngine.GetUploadEngine(value);
-		});
+		_uploadEngineHelper = this.WhenAnyValue(static x => x.Config.UploadEngine)
+		                          .Select(static ue => BaseUploadEngine.GetUploadEngine(ue))
+		                          .Do(ue => uploadEngineLifetime.Disposable = ue)
+		                          .ToProperty(this, static x => x.UploadEngine)
+		                          .DisposeWith(Disposables);
 
 		/* Selected item */
 
-		SelectedItemCommand = ReactiveCommand.CreateFromTask<IResultItem>(SelectedItemAsync);
+		var metadataLifetime = new SwapDisposable().DisposeWith(Disposables);
 
-		ObservableMixins.WhereNotNull(this.WhenAnyValue(static x => x.SelectedItem))
-		                .InvokeCommand(SelectedItemCommand);
+		_selectedItemMetadataHelper = this.WhenAnyValue(static x => x.SelectedItem)
+		                                  .Select(static item => item is null ? null : new ResultItemViewModel(item))
+		                                  .Do(vm => metadataLifetime.Disposable = vm)
+		                                  .ToProperty(this, static x => x.SelectedItemMetadata)
+		                                  .DisposeWith(Disposables);
 
-		/* Cancel */
+		this.WhenAnyValue(static x => x.SelectedItem)
+		    .KeepNotNull()
+		    .Subscribe(item => Image = GetImage(item))
+		    .DisposeWith(Disposables);
 
-		CancelCommand = ReactiveCommand.CreateFromTask(CancelAsync);
+		/* Clipboard: poll while enabled and there is no valid input yet */
+
+		var shouldPoll = this.WhenAnyValue(static x => x.Config.Clipboard, static x => x.Input,
+		                                   static (clipboard, input) => clipboard && !IsValidInput(input))
+		                     .DistinctUntilChanged();
+
+		Signal.Switch(shouldPoll.Select(poll => poll ? Signal.Every(ClipboardPollInterval, RxSchedulers.MainThreadScheduler)
+		                                                     .Select(_ => Signal.FromAsync(ReadClipboardAsync))
+		                                                     .Concat()
+			                                        : Signal.Emit<string?>(null)))
+		      .KeepNotNull()
+		      .Subscribe(input => Input = input)
+		      .DisposeWith(Disposables);
+
+		/* Errors from any command */
+
+		Signal.Merge(ThrownExceptions(UploadCommand, "Upload"),
+		             ThrownExceptions(SearchCommand, "Search"),
+		             ThrownExceptions(ClearCommand, "Clear"),
+		             ThrownExceptions(LoadItemCommand, "Scan"),
+		             ThrownExceptions(HashItemCommand, "Hash"),
+		             ThrownExceptions(GalleryDLItemCommand, "gallery-dl"))
+		      .Subscribe(OnCommandError)
+		      .DisposeWith(Disposables);
 	}
 
-	private static bool InputPredicate(string? x)
+	private static bool IsValidInput(string? x)
 	{
 		return AllocImageStream.IsValidSourceType(x);
 	}
 
-	public async Task SelectedItemAsync(IResultItem item)
+	private static ReactiveEnumOption<SearchEngineOptions>[] CreateEngineOptions(
+		IEnumerable<SearchEngineOptions> options, IObservable<SearchEngineOptions> values,
+		Func<SearchEngineOptions> getValue, Action<SearchEngineOptions> setValue)
 	{
-		if (item is ScannedResultItem { AllocImage: { HasImage: true } } scnItem) {
-			// Image = Bitmap.DecodeToWidth(scnItem.AllocImage.GetSource(), scnItem.AllocImage.Image.Width);
-		}
-
-
-		if (item is SearchResultItem { HasThumbnail: true } sri) { }
-
-		Image = GetFromCache(item);
+		return [.. options.Select(seo => new ReactiveEnumOption<SearchEngineOptions>(seo, values, getValue, setValue))];
 	}
 
-	private IAvImage GetFromCache(IResultItem item)
+#region Commands
+
+	[ReactiveCommand(CanExecute = nameof(m_canUpload))]
+	private async Task<bool> UploadAsync()
 	{
-		// todo
+		ErrorMessage = null;
 
-		// Use query image if item does not have an image
-		if (item is not IAllocImageView<IAllocImage> { AllocImage: { HasImage: true } allocImg } allocImgView) {
-			var hasQueryImg = s_imageCache.TryGetValue(Query.AllocImage, out var queryImg);
-
-			// Must have query image here
-			return queryImg;
-		}
-
-		// Use cached image
-		if (s_imageCache.TryGetValue(allocImg, out var cached)) {
-			return cached;
-		}
-
-		// Add/update cached image
-		using var stream = allocImg.GetSource();
-		var       bitmap = new Bitmap(stream);
-
-		s_imageCache.AddOrUpdate(allocImg, bitmap);
-
-		return bitmap;
-	}
-
-	[RelayCommand]
-	public async Task LoadItemAsync(IResultItem item)
-	{
-		if (item is not IScannableItem { } scannable) {
-			return;
-		}
-
-		var ok = await scannable.ScanAsync(m_cts.Token);
-
-		if (!ok) {
-			return;
-		}
-
-		scannable.TryCalculateSimilarity(Query.AllocImage);
-
-		// ScanAsync returns early (true) if the item was already scanned,
-		// so only insert children that are not already displayed
-		var toAdd = scannable.ScannedItems.Where(x => !Items.Contains(x)).ToList();
-
-		if (toAdd.Count > 0) {
-			Items.AddOrInsertRange(toAdd, Items.IndexOf(scannable) + 1);
-		}
-	}
-
-	[ReactiveCommand]
-	public async Task HashItemAsync(IResultItem item)
-	{
-		if (item is ScannedResultItem { HasHash: false } scnItem) {
-			// Hashing reads and decodes the image, so keep it off the UI thread
-			await Task.Run(scnItem.CalculateHash);
-		}
-
-		// SearchResultItem/ScannedResultItem raise PropertyChanged for Similarity/Hash themselves
-		if (item is { HasHash: true, HasSimilarity: false }) {
-			item.TryCalculateSimilarity(Query.AllocImage);
-		}
-	}
-
-	[RelayCommand]
-	public async Task GalleryDLItemAsync(object item)
-	{
-		if (item is not IScannableItem { HasScannedItems: false } sri) {
-			return;
-		}
-
-		var token   = m_cts.Token;
-		var ch      = Channel.CreateUnbounded<Url>();
-		var gdlTask = ImageScanner.RunGalleryDLAsync(((IUrl) sri).Url, ch.Writer, token);
-
-		// Release the reader if gallery-dl fails or is cancelled without completing the writer
-		_ = gdlTask.ContinueWith(static (_, state) => (((ChannelWriter<Url>) state)).TryComplete(),
-		                         ch.Writer, TaskScheduler.Default);
-
-		try {
-			while (await ch.Reader.WaitToReadAsync(token)) {
-				var res = await ch.Reader.ReadAsync(token);
-
-				if (res is not null) {
-					var resAi = await AllocImageStream.FromSourceAsync(res, ct: token);
-
-					if (resAi is { HasImage: true }) {
-						var scn = new ScannedResultItem(sri, resAi);
-						sri.ScannedItems.Add(scn);
-						sri.TryCalculateSimilarity(Query.AllocImage);
-
-						// Insert after the parent and any previously inserted children, preserving order
-						Items.Insert(Items.IndexOf(sri) + sri.ScannedItems.Count, scn);
-					}
-				}
-			}
-		}
-		finally {
-			await gdlTask;
-		}
-	}
-
-	public async Task<bool> UploadInputAsync()
-	{
 		Query = await SearchQuery.TryCreateAsync(Input?.Trim('\"'));
+
 		var isReady = await Query.TryUploadAsync(UploadEngine);
 
 		if (isReady) {
 			Trace.Assert(Query.Upload != null);
 
-			// IsReady = Query.IsUploaded;
-			Image = Bitmap.DecodeToWidth(Query.AllocImage.GetSource(), Query.AllocImage.Image.Width);
-			var ai = Query.AllocImage;
-			s_imageCache.AddOrUpdate(Query.AllocImage, Image);
+			var allocImg = Query.AllocImage;
 
+			Image = Bitmap.DecodeToWidth(allocImg.GetSource(), allocImg.Image.Width);
+			s_imageCache.AddOrUpdate(allocImg, Image);
 		}
 
 		return isReady;
 	}
 
-
-	public async Task RunSearchAsync()
+	[ReactiveCommand(CanExecute = nameof(m_canSearch))]
+	private async Task SearchAsync()
 	{
-		// Capture once: m_cts is replaced by CancelAsync/ClearAsync
+		// Capture once: m_cts is replaced by Cancel/Clear
 		var token = m_cts.Token;
 
+		ErrorMessage = null;
+		Progress     = 0;
+
+		// New search replaces any previous results
+		Items.Clear();
+
 		try {
-			ErrorMessage = null;
-			Progress     = 0;
-
-			// New search replaces any previous results
-			Items.Clear();
-
 			var searchTask = Client.RunSearchAsync(Query, token);
 
 			// RunSearchAsync opens the channel synchronously, before its first await
@@ -400,21 +269,18 @@ public partial class MainWindowViewModel : ViewModelBase
 		catch (OperationCanceledException) {
 			// Cancelled by the user
 		}
-		catch (Exception e) {
-			Logger.Sink?.Log(LogEventLevel.Error, nameof(RunSearchAsync), this, $"{e}");
-			ErrorMessage = $"Search failed: {e.Message}";
-		}
-
 	}
 
-	public async Task CancelAsync()
+	[ReactiveCommand]
+	private async Task CancelAsync()
 	{
 		await m_cts.CancelAsync();
 		m_cts.Dispose();
 		m_cts = new CancellationTokenSource();
 	}
 
-	public async Task ClearAsync()
+	[ReactiveCommand]
+	private async Task ClearAsync()
 	{
 		await CancelAsync();
 
@@ -430,39 +296,189 @@ public partial class MainWindowViewModel : ViewModelBase
 		Client = new SearchClient(Config);
 
 		Image = null;
+	}
 
-		if (Config.Clipboard) {
-			m_cbDispatch.Start();
+	[ReactiveCommand]
+	private async Task ReloadAsync()
+	{
+		await CancelAsync();
+
+		/*Items.Clear();
+		Input        = null;*/
+		
+		Client.Dispose();
+		Client = new SearchClient(Config);
+		
+		// Image = null;
+	}
+
+	[ReactiveCommand(CanExecute = nameof(m_canOpenItem))]
+	private void OpenItem()
+	{
+		if (SelectedItem?.Url is { } url) {
+			SearchClient.OpenResult(url);
 		}
 	}
 
-	private async void ClipboardTick(object? sender, EventArgs args)
+	[ReactiveCommand]
+	private async Task LoadItemAsync(IResultItem? item)
+	{
+		if (item is not IScannableItem scannable) {
+			return;
+		}
+
+		var ok = await scannable.ScanAsync(m_cts.Token);
+
+		if (!ok) {
+			return;
+		}
+
+		scannable.TryCalculateSimilarity(Query?.AllocImage);
+
+		// ScanAsync returns early (true) if the item was already scanned,
+		// so only insert children that are not already displayed
+		var index = Items.IndexOf(scannable) + 1;
+
+		foreach (var child in scannable.ScannedItems.Where(x => !Items.Contains(x)).ToList()) {
+			Items.Insert(index++, child);
+		}
+	}
+
+	[ReactiveCommand]
+	private async Task HashItemAsync(IResultItem? item)
+	{
+		if (item is ScannedResultItem { HasHash: false } scnItem) {
+			await Task.Run(scnItem.CalculateHash);
+		}
+
+		// SearchResultItem/ScannedResultItem raise PropertyChanged for Similarity/Hash themselves
+		if (item is { HasHash: true, HasSimilarity: false }) {
+			item.TryCalculateSimilarity(Query?.AllocImage);
+		}
+	}
+
+	[ReactiveCommand]
+	private async Task GalleryDLItemAsync(IResultItem? item)
+	{
+		if (item is not IScannableItem { HasScannedItems: false } sri) {
+			return;
+		}
+
+		var token   = m_cts.Token;
+		var ch      = Channel.CreateUnbounded<Url>();
+		var gdlTask = ImageScanner.RunGalleryDLAsync(((IUrl) sri).Url, ch.Writer, token);
+
+		// Release the reader if gallery-dl fails or is cancelled without completing the writer
+		_ = gdlTask.ContinueWith(static (_, state) => ((ChannelWriter<Url>) state!).TryComplete(),
+		                         ch.Writer, TaskScheduler.Default);
+
+		try {
+			while (await ch.Reader.WaitToReadAsync(token)) {
+				var res = await ch.Reader.ReadAsync(token);
+
+				if (res is null) {
+					continue;
+				}
+
+				var resAi = await AllocImageStream.FromSourceAsync(res, ct: token);
+
+				if (resAi is { HasImage: true }) {
+					var scn = new ScannedResultItem(sri, resAi);
+					sri.ScannedItems.Add(scn);
+					sri.TryCalculateSimilarity(Query?.AllocImage);
+
+					Items.Insert(Items.IndexOf(sri) + sri.ScannedItems.Count, scn);
+				}
+			}
+		}
+		finally {
+			await gdlTask;
+		}
+	}
+
+#endregion
+
+	private static IObservable<(string Operation, Exception Exception)> ThrownExceptions(
+		IReactiveCommand command, string operation)
+	{
+		return command.ThrownExceptions.Select(e => (operation, e));
+	}
+
+	private void OnCommandError((string Operation, Exception Exception) error)
+	{
+		var (operation, e) = error;
+
+		if (e is OperationCanceledException) {
+			return;
+		}
+
+		Logger.Sink?.Log(LogEventLevel.Error, operation, this, $"{e}");
+		ErrorMessage = $"{operation} failed: {e.Message}";
+	}
+
+	private IAvImage? GetImage(IResultItem item)
+	{
+		// Use query image if item does not have an image
+		if (item is not IAllocImageView<IAllocImage> { AllocImage: { HasImage: true } allocImg }) {
+			return Query?.AllocImage is { } queryAlloc && s_imageCache.TryGetValue(queryAlloc, out var queryImg)
+				       ? queryImg
+				       : null;
+		}
+
+		// Use cached image
+		if (s_imageCache.TryGetValue(allocImg, out var cached)) {
+			return cached;
+		}
+
+		// Add/update cached image
+		using var stream = allocImg.GetSource();
+		var       bitmap = new Bitmap(stream);
+
+		s_imageCache.AddOrUpdate(allocImg, bitmap);
+
+		return bitmap;
+	}
+
+	/// <returns>A valid input from the clipboard, or <c>null</c> if there is none</returns>
+	private async Task<string?> ReadClipboardAsync()
 	{
 		try {
+			var clipboard = Application.Current?.GetTopLevel()?.Clipboard;
 
-			var tl        = Application.Current?.GetTopLevel();
-			var clipboard = tl?.Clipboard;
+			if (clipboard == null) {
+				return null;
+			}
 
-			if (clipboard == null)
-				return;
+			// Text takes precedence over a copied file
+			var clipText = await clipboard.TryGetTextAsync();
+
+			if (IsValidInput(clipText)) {
+				return clipText;
+			}
 
 			var clipFile = await clipboard.TryGetFileAsync();
 
-			if (clipFile?.TryGetLocalPath() is { } lp && InputPredicate(lp)) {
-				Input = lp;
-				m_cbDispatch.Stop();
-			}
-
-			var clipText = await clipboard.TryGetTextAsync();
-
-			if (InputPredicate(clipText)) {
-				Input = clipText;
-				m_cbDispatch.Stop();
+			if (clipFile?.TryGetLocalPath() is { } lp && IsValidInput(lp)) {
+				return lp;
 			}
 		}
 		catch (Exception e) {
-			Logger.Sink?.Log(LogEventLevel.Error, nameof(ClipboardTick), this, $"{e}");
+			Logger.Sink?.Log(LogEventLevel.Error, nameof(ReadClipboardAsync), this, $"{e}");
 		}
+
+		return null;
+	}
+
+	protected override void Dispose(bool disposing)
+	{
+		if (disposing && !IsDisposed) {
+			m_cts.Cancel();
+			m_cts.Dispose();
+			Query?.Dispose();
+			Client.Dispose();
+		}
+
+		base.Dispose(disposing);
 	}
 
 }

@@ -6,7 +6,6 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:ui="clr-namespace:SmartImage.UI2"
     xmlns:uiVm="using:SmartImage.UI2.ViewModels"
-    xmlns:uiModels="using:SmartImage.UI2.Models"
     xmlns:lib="using:SmartImage.Lib"
     xmlns:libModels="using:SmartImage.Lib.Model"
     xmlns:libEngineResults="using:SmartImage.Lib.Engines.Results"
@@ -37,6 +36,7 @@
                             <TextBox Name="Tb_Input" MinWidth="100" MaxHeight="50" Text="{Binding Input}" BorderThickness="2" />
                             <Button Command="{Binding UploadCommand}" Content="Upload" Foreground="Aqua" />
                             <Button Command="{Binding SearchCommand}" Content="Search" Foreground="LawnGreen" />
+                            <Button Command="{Binding ReloadCommand}" Content="Reload" Foreground="Orange" />
                             <Button Command="{Binding ClearCommand}" Content="Clear" />
                             <Button Command="{Binding CancelCommand}" Content="Cancel" Foreground="Red" />
 
@@ -69,9 +69,9 @@
 
                 </Panel>
 
-                <ListBox x:Name="Lb_Items" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Grid.RowSpan="2" MinHeight="300" MinWidth="1000"
+                <ListBox x:Name="Lb_Items" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Grid.RowSpan="2" MinHeight="300" MinWidth="700"
                          Background="#1C1C1C" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}"
-                         SelectionMode="Single" DoubleTapped="Lb_Items_OnDoubleTapped">
+                         SelectionMode="Single">
 
                     <ListBox.ContextMenu>
                         <ContextMenu>
@@ -218,6 +218,49 @@
 
                     </ListBox.DataTemplates>
                 </ListBox>
+
+                <!-- Selected item metadata -->
+                <Border Grid.Row="1" Grid.Column="2" Grid.RowSpan="2" Width="300" Margin="5,0,0,0" Padding="8"
+                        Background="#1C1C1C" CornerRadius="4">
+
+                    <Grid RowDefinitions="Auto,*">
+
+                        <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="6" Margin="0,0,0,8">
+                            <Image Height="20" Width="20" VerticalAlignment="Center"
+                                   IsVisible="{Binding SelectedItemMetadata, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                   Source="{Binding SelectedItemMetadata.Item.Root.Engine.Option, Converter={StaticResource SearchEngineOptionsToIconConverter}, FallbackValue={x:Null}}" />
+                            <TextBlock Text="Details" FontSize="16" FontWeight="Bold" Foreground="DeepSkyBlue"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+
+                        <TextBlock Grid.Row="1" Text="Select a result to view its metadata" Foreground="#808080" FontSize="13"
+                                   TextWrapping="Wrap"
+                                   IsVisible="{Binding SelectedItemMetadata, Converter={x:Static ObjectConverters.IsNull}}" />
+
+                        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled"
+                                      IsVisible="{Binding SelectedItemMetadata, Converter={x:Static ObjectConverters.IsNotNull}}">
+
+                            <ItemsControl ItemsSource="{Binding SelectedItemMetadata.Entries, FallbackValue={x:Null}}"
+                                          Grid.IsSharedSizeScope="True">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="uiVm:ResultMetadataEntry">
+                                        <Grid Margin="0,2">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" SharedSizeGroup="MetadataName" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <TextBlock Grid.Column="0" Text="{Binding Name}" Foreground="#808080" FontSize="13"
+                                                       Margin="0,0,10,0" VerticalAlignment="Top" />
+                                            <SelectableTextBlock Grid.Column="1" Text="{Binding Value}" Foreground="#E0E0E0"
+                                                                 FontSize="13" TextWrapping="Wrap" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
 
             </Grid>
         </TabItem>
