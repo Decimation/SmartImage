@@ -243,8 +243,7 @@
                                    IsVisible="{Binding SelectedItemMetadata, Converter={x:Static ObjectConverters.IsNotNull}}"
                                    Source="{Binding SelectedItemMetadata.Item.Root.Engine.Option, Converter={StaticResource SearchEngineOptionsToIconConverter}, 
                                    FallbackValue={x:Null}}" />
-                            <TextBlock Text="Details" FontSize="16" FontWeight="Bold" Foreground="DeepSkyBlue"
-                                       VerticalAlignment="Center" />
+                            <TextBlock Text="Details" FontSize="16" FontWeight="Bold" Foreground="DeepSkyBlue" VerticalAlignment="Center" />
                         </StackPanel>
 
                         <TextBlock Grid.Row="1" Text="Select a result to view its metadata" Foreground="#808080" FontSize="13"
