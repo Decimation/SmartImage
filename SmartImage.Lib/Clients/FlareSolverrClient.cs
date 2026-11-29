@@ -10,7 +10,7 @@ using SmartImage.Lib.Utilities;
 
 namespace SmartImage.Lib.Clients;
 
-public sealed class FlareSolverrClient : IDisposable, ISearchConfigReceiver
+public sealed class FlareSolverrClient : IDisposable
 {
 
 	[MNNW(true, nameof(Clearance))]
@@ -22,7 +22,16 @@ public sealed class FlareSolverrClient : IDisposable, ISearchConfigReceiver
 	public ClearanceHandler Clearance { get; private set; }
 
 
+	public const string FLARE_SOLVERR_API_URL_DEFAULT = "http://localhost:8191";
+
 	private static readonly ILogger s_logger = AppSupport.Factory.CreateLogger("FlareSolverr");
+
+	public FlareSolverrClient([CBN] string api = FLARE_SOLVERR_API_URL_DEFAULT)
+	{
+		Configure(api);
+	}
+
+	static FlareSolverrClient() { }
 
 	public bool Configure(string api)
 	{
@@ -36,39 +45,11 @@ public sealed class FlareSolverrClient : IDisposable, ISearchConfigReceiver
 		return IsInitialized;
 	}
 
-	public FlareSolverrClient([CBN] string api = FLARE_SOLVERR_API_URL_DEFAULT)
-	{
-		Configure(api);
-	}
-
-	public FlareSolverrClient() { }
-
-	static FlareSolverrClient() { }
-
 	public async ValueTask<FlareSolverrIndexResponse> GetIndexAsync()
 	{
 		return (await Clearance.Solverr.GetIndexAsync());
 	}
 
-	public async ValueTask<bool> ApplyConfigAsync(SearchConfig cfg, CancellationToken ct = default)
-	{
-		var ok = false;
-
-		FlareSolverrIndexResponse idx = null;
-
-		if (!cfg.FlareSolverr) {
-			return false;
-		}
-
-		idx = await FlareSolverr.TryGetIndexAsync(new Uri(cfg.FlareSolverrApiUrl));
-
-		ok = idx != null && Configure(cfg.FlareSolverrApiUrl);
-
-		return ok;
-	}
-
-
-	public const string FLARE_SOLVERR_API_URL_DEFAULT = "http://localhost:8191";
 
 	public void Dispose()
 	{

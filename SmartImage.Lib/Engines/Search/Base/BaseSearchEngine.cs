@@ -16,6 +16,7 @@ using SmartImage.Lib.Model;
 using SmartImage.Lib.Utilities;
 using SmartImage.Shared;
 using SmartImage.Lib.Engines.Results.Enums;
+
 #pragma warning disable CS0612 // Type or member is obsolete
 
 [assembly: InternalsVisibleTo(ProjectConstants.PROJ_SMARTIMAGE_TEST)]
@@ -26,31 +27,13 @@ namespace SmartImage.Lib.Engines.Search.Base;
 #pragma warning disable CA1822
 #nullable disable
 
-public abstract class BaseSearchEngine : INamedEnumOption<SearchEngineOptions>, IDisposable, IEquatable<BaseSearchEngine>, IUrl, IMaxLength, ITimeout, ISearchConfigReceiver
+public abstract class BaseSearchEngine : INamedEnumOption<SearchEngineOptions>, IDisposable, IEquatable<BaseSearchEngine>, IUrl, IMaxLength, ITimeout,
+                                         ISearchConfigReceiver
 {
 
 	protected static readonly ILogger Logger = AppSupport.Factory.CreateLogger(nameof(BaseSearchEngine));
 
-	/// <summary>
-	/// Base URI
-	/// </summary>
-
-	public virtual Url Url { get; }
-
-	// Url IUrl.Url => Url;
-
-	public virtual string Name => Option.ToString();
-
-	public abstract SearchEngineOptions Option { get; }
-
-	[JI]
-	public TimeSpan Timeout { get; protected init; }
-
-	[JI]
-	public long? MaxLength { get; protected init; }
-
-	protected static IFlurlClient Client {get;}
-
+	protected static IFlurlClient Client { get; }
 
 	static BaseSearchEngine()
 	{
@@ -75,12 +58,27 @@ public abstract class BaseSearchEngine : INamedEnumOption<SearchEngineOptions>, 
 		});
 	}
 
+	/// <summary>
+	/// Base URI
+	/// </summary>
+	public virtual Url Url { get; }
+
+	public virtual string Name => Option.ToString();
+
+	public abstract SearchEngineOptions Option { get; }
+
+	[JI]
+	public TimeSpan Timeout { get; protected set; }
+
+	[JI]
+	public long? MaxLength { get; protected init; }
+
+
 	protected BaseSearchEngine([NN] Url url)
 	{
 		Url       = url;
 		Timeout   = TimeSpan.FromSeconds(30);
 		MaxLength = null;
-		
 	}
 
 
@@ -116,10 +114,10 @@ public abstract class BaseSearchEngine : INamedEnumOption<SearchEngineOptions>, 
 	protected virtual Url GetRawUrl(SearchQuery query)
 	{
 		if (!query.IsUploaded) {
-			throw new SmartImageException($"{query} not uploaded");
+			throw new ArgumentException("Query was not uploaded", nameof(query));
 		}
 
-		Url u = (Url + query.Upload);
+		Url u = Url + query.Upload;
 
 		return u;
 	}
@@ -135,15 +133,10 @@ public abstract class BaseSearchEngine : INamedEnumOption<SearchEngineOptions>, 
 		return b;
 	}
 
-	/*public int GetHashCode(BaseSearchEngine obj)
-	{
-		return (int) Option;
-	}*/
-
-
+	///<remarks>All bits matching <see cref="SearchEngineOptions.Obsolete"/> are stripped</remarks>
 	public static IEnumerable<BaseSearchEngine> GetSelectedEngines(SearchEngineOptions options)
 	{
-		// todo: add SearchConfig parameter for DI
+		// idea: add SearchConfig parameter for DI
 		options &= ~SearchEngineOptions.Obsolete;
 
 		if (options.HasFlag(SearchEngineOptions.SauceNao))
@@ -195,15 +188,11 @@ public abstract class BaseSearchEngine : INamedEnumOption<SearchEngineOptions>, 
 			yield return new GoogleLensEngine();
 	}
 
-	public override string ToString()
-	{
-		return $"{Name}: {Url} {Timeout}";
-	}
-
 	public virtual ValueTask<bool> ApplyConfigAsync(SearchConfig cfg, CancellationToken ct = default)
 	{
 		try {
 			if (this is ICookiesReceiver receiver) {
+				Logger.LogTrace("Applying cookies to {Engine}", Name);
 				receiver.CookiesSource ??= cfg.GetCookiesSource();
 			}
 
@@ -212,6 +201,11 @@ public abstract class BaseSearchEngine : INamedEnumOption<SearchEngineOptions>, 
 		catch (Exception exception) {
 			return ValueTask.FromException<bool>(exception);
 		}
+	}
+
+	public override string ToString()
+	{
+		return $"{Name}: {Url} {Timeout}";
 	}
 
 

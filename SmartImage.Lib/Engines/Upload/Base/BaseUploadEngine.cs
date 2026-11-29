@@ -63,6 +63,7 @@ public abstract class BaseUploadEngine : IUploadEngine, IDisposable
 
 	public static readonly UploadEngineOption[] ObsoleteUploadEngines = [UploadEngineOption.Pomf, UploadEngineOption.ImgOps];
 
+	/// <remarks>If <paramref name="option"/> is obsolete (in <see cref="ObsoleteUploadEngines"/>), the default (<see cref="SearchConfig.UE_DEFAULT"/>) will be used.</remarks>
 	public static IUploadEngine GetUploadEngine(UploadEngineOption option)
 	{
 		if (ObsoleteUploadEngines.Contains(option)) {

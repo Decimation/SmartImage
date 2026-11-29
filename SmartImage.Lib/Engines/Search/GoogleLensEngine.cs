@@ -70,13 +70,13 @@ public class GoogleLensEngine : WebSearchEngine<GoogleLensItem, IList<INode>>, I
 		return br;
 	}
 
-	protected override ValueTask<IList<INode>> ParseDataAsync(IDocument src)
+	protected override ValueTask<IList<INode>> ParseSourceToData(IDocument src)
 	{
 		var nodes = src.QuerySelectorAll(".LBcIee").OfType<INode>().ToList();
 		return ValueTask.FromResult<IList<INode>>(nodes);
 	}
 
-	protected override ValueTask<IEnumerable<GoogleLensItem>> ParseItemsAsync(IList<INode> source, SearchResult r)
+	protected override ValueTask<IEnumerable<GoogleLensItem>> ParseDataToItems(IList<INode> source, SearchResult r)
 	{
 		var buf = new List<GoogleLensItem>(source.Count);
 

@@ -146,7 +146,7 @@ public sealed class EHentaiEngine : WebSearchEngine<EhResult, IList<INode>>, ICo
 		return await parser.ParseDocumentAsync(content, token).ConfigureAwait(false);
 	}
 
-	protected override ValueTask<IList<INode>> ParseDataAsync(IDocument src)
+	protected override ValueTask<IList<INode>> ParseSourceToData(IDocument src)
 	{
 		// Index 0 is table header
 		var array = src.Body.SelectNodes(Serialization.S_EHentai);
@@ -158,7 +158,7 @@ public sealed class EHentaiEngine : WebSearchEngine<EhResult, IList<INode>>, ICo
 		return ValueTask.FromResult((IList<INode>) array);
 	}
 
-	protected override ValueTask<IEnumerable<EhResult>> ParseItemsAsync(IList<INode> source, SearchResult r)
+	protected override ValueTask<IEnumerable<EhResult>> ParseDataToItems(IList<INode> source, SearchResult r)
 	{
 		return ValueTask.FromResult(source.Select(node => EhResult.ParseSource(node, r)));
 	}

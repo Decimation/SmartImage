@@ -17,7 +17,7 @@ using SmartImage.Lib.Model;
 #pragma warning disable CS0162, CS2255
 namespace SmartImage.Lib;
 
-public sealed class SearchClient : IDisposable, ISearchConfigReceiver, INotifyPropertyChanged
+public sealed class SearchClient : IDisposable /*ISearchConfigReceiver*/
 {
 
 	public SearchConfig Config { get; private set; }
@@ -26,7 +26,10 @@ public sealed class SearchClient : IDisposable, ISearchConfigReceiver, INotifyPr
 
 	public IEnumerable<BaseSearchEngine> Engines { get; private set; }
 
-	public bool ReloadConfigSet { get; set; }
+	/// <summary>
+	/// Toggle to <see cref="LoadEnginesAsync"/> regardless of <see cref="ConfigApplied"/> after which <see cref="ReapplyConfigSet"/> value is toggled
+	/// </summary>
+	public bool ReapplyConfigSet { get; set; }
 
 	public bool ConfigApplied { get; private set; }
 
@@ -98,10 +101,10 @@ public sealed class SearchClient : IDisposable, ISearchConfigReceiver, INotifyPr
 		SearchResult[] results;
 
 		try {
-			if (ConfigApplied || ReloadConfigSet) {
-				await ApplyConfigAsync(Config, token);
+			if (!ConfigApplied || ReapplyConfigSet) {
+				await LoadEnginesAsync(Config, token);
 				ConfigApplied   = true;
-				ReloadConfigSet = false;
+				ReapplyConfigSet = false;
 			}
 
 			var tasks = GetSearchTasks(query, token);
@@ -126,29 +129,22 @@ public sealed class SearchClient : IDisposable, ISearchConfigReceiver, INotifyPr
 
 		return true;
 	}
-
-	/// <inheritdoc />
-	public async ValueTask<bool> ApplyConfigAsync(SearchConfig cfg, CancellationToken ct = default)
+	
+	private async ValueTask<bool> LoadEnginesAsync(SearchConfig cfg, CancellationToken ct = default)
 	{
 		Config = cfg;
 		s_logger.LogTrace("Loading engines");
+		var ok = false;
 
 		foreach (BaseSearchEngine engine in Engines) {
-			if (engine is ISearchConfigReceiver rcvr) {
-				s_logger.LogTrace("Applying config to {Engine}", engine.Name);
-				await rcvr.ApplyConfigAsync(Config, ct);
-
-			}
-
-			if (engine is ICookiesReceiver ck) {
-				s_logger.LogTrace("Applying cookies to {Engine}", engine.Name);
-				ck.CookiesSource = Config.GetCookiesSource();
-			}
+			var engOk = await engine.ApplyConfigAsync(Config, ct);
+			s_logger.LogTrace("Applying config to {Engine} -> {Ok}", engine.Name, engOk);
+			ok |= engOk;
 		}
 
 		s_logger.LogDebug("Loaded engines");
 
-		return true;
+		return ok;
 	}
 
 	[return: MN]
@@ -217,7 +213,6 @@ public sealed class SearchClient : IDisposable, ISearchConfigReceiver, INotifyPr
 
 	public IEnumerable<Task<SearchResult>> GetSearchTasks(SearchQuery query, CancellationToken token)
 	{
-
 		return Engines.Select(e =>
 		{
 			var res = e.GetResultAsync(query, ct: token).ContinueWith((c, tk) =>
@@ -232,23 +227,6 @@ public sealed class SearchClient : IDisposable, ISearchConfigReceiver, INotifyPr
 		});
 	}
 
-	public event PropertyChangedEventHandler PropertyChanged;
-
-	private void OnPropertyChanged([CMN] string propertyName = null)
-	{
-		PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-	}
-
-	private bool SetField<T>(ref T field, T value, [CMN] string propertyName = null)
-	{
-		if (EqualityComparer<T>.Default.Equals(field, value))
-			return false;
-
-		field = value;
-		OnPropertyChanged(propertyName);
-		return true;
-	}
-
 	public void Dispose()
 	{
 		s_logger.LogDebug("Disposing {Cfg}", Config);
@@ -261,7 +239,7 @@ public sealed class SearchClient : IDisposable, ISearchConfigReceiver, INotifyPr
 
 
 		ConfigApplied = false;
-		ReloadConfigSet = false;
+		ReapplyConfigSet = false;
 		CompleteSearchAsync();
 	}
 

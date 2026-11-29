@@ -50,9 +50,9 @@ public partial class MainWindowViewModel : ViewModelBase
 
 	// todo: use different CTS for different operations
 
-	private CancellationTokenSource m_superCts     = new();
-	private CancellationTokenSource m_scanCts = new();
-	private CancellationTokenSource m_gdlCts     = new();
+	private CancellationTokenSource m_superCts = new();
+	private CancellationTokenSource m_scanCts  = new();
+	private CancellationTokenSource m_gdlCts   = new();
 
 	/* Command CanExecute sources; must be assigned before the commands are first accessed */
 
@@ -70,12 +70,12 @@ public partial class MainWindowViewModel : ViewModelBase
 
 	public ObservableCollection<IResultItem> Items { get; } = [];
 
-	public SearchConfig Config { get; }
+	private SearchClient m_client;
 
 #region Reactive properties
 
 	[Reactive]
-	public partial SearchClient Client { get; private set; }
+	public partial SearchConfig Config { get; private set; }
 
 	[Reactive]
 	public partial SearchQuery? Query { get; private set; }
@@ -115,7 +115,6 @@ public partial class MainWindowViewModel : ViewModelBase
 	public MainWindowViewModel()
 	{
 		Config = new SearchConfig();
-		Client = new SearchClient(Config);
 
 		SearchEngineItems = ReactiveEnumUtilities.CreateOptions(ValidSearchOptions, this.WhenAnyValue(static x => x.Config.SearchEngines),
 		                                                        () => { return Config.SearchEngines; }, v => { Config.SearchEngines = v; });
@@ -161,7 +160,7 @@ public partial class MainWindowViewModel : ViewModelBase
 		                                  .ToProperty(this, static mwvm => mwvm.SelectedItemMetadata)
 		                                  .DisposeWith(Disposables);
 
-		this.WhenAnyValue(static x => x.SelectedItem)
+		this.WhenAnyValue(static mwvm => mwvm.SelectedItem)
 		    .KeepNotNull()
 		    .Subscribe(item => Image = GetImage(item))
 		    .DisposeWith(Disposables);
@@ -182,7 +181,7 @@ public partial class MainWindowViewModel : ViewModelBase
 		      .DisposeWith(Disposables);
 
 		/* Errors from any command */
-		
+
 		Signal.Merge(ThrownExceptions(UploadCommand, "Upload"),
 		             ThrownExceptions(SearchCommand, "Search"),
 		             ThrownExceptions(ClearCommand, "Clear"),
@@ -193,6 +192,7 @@ public partial class MainWindowViewModel : ViewModelBase
 		      )
 		      .Subscribe(OnCommandError)
 		      .DisposeWith(Disposables);
+
 	}
 
 #region Commands
@@ -230,18 +230,20 @@ public partial class MainWindowViewModel : ViewModelBase
 		// New search replaces any previous results
 		Items.Clear();
 
+		m_client = new SearchClient(Config);
+
 		try {
-			var searchTask = Client.RunSearchAsync(Query, token);
+			var searchTask = m_client.RunSearchAsync(Query, token);
 
 			// RunSearchAsync opens the channel synchronously, before its first await
-			var reader = Client.ResultChannel.Reader;
-			var writer = Client.ResultChannel.Writer;
+			var reader = m_client.ResultChannel.Reader;
+			var writer = m_client.ResultChannel.Writer;
 
 			// Release the reader if the search fails before completing the channel
 			_ = searchTask.ContinueWith(static (_, state) => ((ChannelWriter<SearchResult>) state!).TryComplete(),
 			                            writer, TaskScheduler.Default);
 
-			var count = Client.Engines.Count();
+			var count = m_client.Engines.Count();
 			int c     = 0;
 
 			while (await reader.WaitToReadAsync(token)) {
@@ -285,8 +287,8 @@ public partial class MainWindowViewModel : ViewModelBase
 		Query?.Dispose();
 		Query = null;
 
-		Client.Dispose();
-		Client = new SearchClient(Config);
+		m_client.Dispose();
+		m_client = new SearchClient(Config);
 
 		Image = null;
 	}
@@ -299,10 +301,10 @@ public partial class MainWindowViewModel : ViewModelBase
 		/*Items.Clear();
 		Input        = null;*/
 
-		Client.Dispose();
-		Client.ReloadConfigSet = true;
+		m_client.Dispose();
+		m_client.ReapplyConfigSet = true;
 
-		Client = new SearchClient(Config);
+		m_client = new SearchClient(Config);
 
 	}
 

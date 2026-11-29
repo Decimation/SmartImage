@@ -110,7 +110,7 @@ public class IqdbEngine : WebSearchEngine<IqdbItem, IEnumerable<IHtmlCollection<
 
 	
 
-	protected override ValueTask<IEnumerable<IHtmlCollection<IElement>>> ParseDataAsync(IDocument src)
+	protected override ValueTask<IEnumerable<IHtmlCollection<IElement>>> ParseSourceToData(IDocument src)
 	{
 		var pages  = src.Body.SelectSingleNode(Serialization.S_Iqdb_Pages);
 		var tables = ((IHtmlElement) pages)?.SelectNodes(Serialization.S_Iqdb_DivTable);
@@ -124,7 +124,7 @@ public class IqdbEngine : WebSearchEngine<IqdbItem, IEnumerable<IHtmlCollection<
 		return ValueTask.FromResult(select);
 	}
 
-	protected override ValueTask<IEnumerable<IqdbItem>> ParseItemsAsync(IEnumerable<IHtmlCollection<IElement>> source, SearchResult r)
+	protected override ValueTask<IEnumerable<IqdbItem>> ParseDataToItems(IEnumerable<IHtmlCollection<IElement>> source, SearchResult r)
 	{
 		var buf = new List<IqdbItem>();
 

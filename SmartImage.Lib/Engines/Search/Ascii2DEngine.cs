@@ -6,6 +6,7 @@ using AngleSharp.Dom;
 using AngleSharp.Html.Dom;
 using AngleSharp.Html.Parser;
 using AngleSharp.XPath;
+using FlareSolverrSharp.Exceptions;
 using FlareSolverrSharp.Types;
 using Flurl.Http;
 using Kantan.Net.Utilities;
@@ -22,10 +23,12 @@ using SmartImage.Lib.Model;
 
 namespace SmartImage.Lib.Engines.Search;
 
-// todo
+// todo: fix after Cloudflare blocking
 
 public sealed class Ascii2DEngine : WebSearchEngine<Ascii2DItem, IList<INode>>, ICookiesReceiver, ISearchConfigReceiver
 {
+
+	private static readonly TimeSpan s_defaultTimeout = TimeSpan.FromSeconds(30);
 
 	public override SearchEngineOptions Option => SearchEngineOptions.Ascii2D;
 
@@ -35,19 +38,19 @@ public sealed class Ascii2DEngine : WebSearchEngine<Ascii2DItem, IList<INode>>, 
 
 	public const string MAIN_URL = "https://ascii2d.net/search/url/";
 
+	public ICookiesSource CookiesSource { get; set; }
+
 	private readonly FlareSolverrClient m_fsClient;
 
 	public Ascii2DEngine(ICookiesSource cookiesSource = null) : base(MAIN_URL)
 	{
-		Timeout       = TimeSpan.FromSeconds(30);
+		Timeout       = s_defaultTimeout;
 		MaxLength     = 10_000_000;
 		Jar           = new CookieJar();
 		m_fsClient    = new FlareSolverrClient();
 		CookiesSource = cookiesSource ?? new ListCookiesSource();
 
 	}
-
-	public ICookiesSource CookiesSource { get; set; }
 
 	// public const int MAX_WIDTH = 1000;
 
@@ -72,7 +75,7 @@ public sealed class Ascii2DEngine : WebSearchEngine<Ascii2DItem, IList<INode>>, 
 	}
 
 
-	protected override ValueTask<IList<INode>> ParseDataAsync(IDocument src)
+	protected override ValueTask<IList<INode>> ParseSourceToData(IDocument src)
 	{
 		var nodes = src.Body.SelectNodes(Serialization.S_Ascii2D_Images2);
 
@@ -88,7 +91,7 @@ public sealed class Ascii2DEngine : WebSearchEngine<Ascii2DItem, IList<INode>>, 
 		return ValueTask.FromResult<IList<INode>>(nodes);
 	}
 
-	protected override ValueTask<IEnumerable<Ascii2DItem>> ParseItemsAsync(IList<INode> source, SearchResult r)
+	protected override ValueTask<IEnumerable<Ascii2DItem>> ParseDataToItems(IList<INode> source, SearchResult r)
 	{
 		return ValueTask.FromResult(source.Select(node => Ascii2DItem.ParseSource(node, r)));
 	}
@@ -105,47 +108,49 @@ public sealed class Ascii2DEngine : WebSearchEngine<Ascii2DItem, IList<INode>>, 
 
 			if (m_fsClient.IsInitialized) {
 
-				try {
-					var msg = new HttpRequestMessage(HttpMethod.Get, origin);
+				using var msg = new HttpRequestMessage(HttpMethod.Get, origin);
 
-					var fsr     = await m_fsClient.Clearance.Solverr.SolveAsync(msg).ConfigureAwait(false);
-					var cookies = fsr.Solution.Cookies;
-					var newUrl  = fsr.Solution.Url;
+				var fsr     = await m_fsClient.Clearance.Solverr.SolveAsync(msg).ConfigureAwait(false);
+				var cookies = fsr.Solution.Cookies;
+				var newUrl  = fsr.Solution.Url;
 
-					Logger.LogTrace("{Name} using {Fs}: {CookieCnt} {NewUrl}", Name, fsr, cookies.Length, newUrl);
+				Logger.LogTrace("{Name} using {Fs}: {CookieCnt} {NewUrl}", Name, fsr, cookies.Length, newUrl);
 
-					foreach (FlareSolverrCookie cookie in cookies) {
-						Jar.AddOrReplace(new FlurlCookie(cookie.Name, cookie.Value, fsr.Solution.Url));
-					}
+				foreach (FlareSolverrCookie cookie in cookies) {
+					Jar.AddOrReplace(new FlurlCookie(cookie.Name, cookie.Value, fsr.Solution.Url));
 				}
-				catch (Exception e) {
-					Logger.LogError(e, "{Name}", Name);
-				}
+				
+				str = fsr.Solution.Response;
 			}
+			else {
+				using var res = await GetResponseByUrlAsync(origin, token).ConfigureAwait(false);
 
-			using var res = await GetResponseByUrlAsync(origin, token).ConfigureAwait(false);
+				/*if (res.StatusCode == (int) HttpStatusCode.BadGateway) {
+					return null;
+				}*/
 
-			if (res.StatusCode == (int) HttpStatusCode.BadGateway) {
-				return null;
+				str = await res.GetStringAsync().ConfigureAwait(false);
 			}
-
-			str = await res.GetStringAsync().ConfigureAwait(false);
 
 			var document = await parser.ParseDocumentAsync(str, token).ConfigureAwait(false);
 
 			return document;
 		}
-		catch (ArgumentException) {
-			return null;
+		catch (FlareSolverrException fse) {
+			Logger.LogError(fse, "FlareSolverr exception");
 		}
-		catch (TaskCanceledException) {
-			return null;
-
+		catch (ArgumentException argE) {
+			Logger.LogError(argE, "Argument exception");
+		}
+		catch (TaskCanceledException tc) {
+			Logger.LogError(tc, "Task cancelled exception");
 		}
 		catch (FlurlHttpException e) {
 			Logger.LogError(e, "{Name} error in {Fn}", Name, nameof(GetSourceAsync));
-			return null;
 		}
+
+	ret:
+		return null;
 	}
 
 	private async Task<IFlurlResponse> GetResponseByUrlAsync(Url origin, CancellationToken token)
@@ -161,11 +166,16 @@ public sealed class Ascii2DEngine : WebSearchEngine<Ascii2DItem, IList<INode>>, 
 
 	public override async ValueTask<bool> ApplyConfigAsync(SearchConfig cfg, CancellationToken ct = default)
 	{
-		var b = await base.ApplyConfigAsync(cfg, ct);
+		var ok = await base.ApplyConfigAsync(cfg, ct);
 
-		b |= await m_fsClient.ApplyConfigAsync(cfg, ct);
+		var fsOk = m_fsClient.Configure(cfg.FlareSolverrApiUrl);
+		ok |= fsOk;
 
-		return b;
+		if (fsOk) {
+			Timeout = s_defaultTimeout + TimeSpan.FromMilliseconds(m_fsClient.Clearance.MaxTimeout);
+		}
+
+		return ok;
 	}
 
 	public override void Dispose()

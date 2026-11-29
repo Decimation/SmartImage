@@ -39,7 +39,7 @@ public partial class MainWindowViewModel
 			m_scanCts.Cancel();
 			m_scanCts.Dispose();
 			Query?.Dispose();
-			Client.Dispose();
+			m_client.Dispose();
 		}
 
 		base.Dispose(disposing);

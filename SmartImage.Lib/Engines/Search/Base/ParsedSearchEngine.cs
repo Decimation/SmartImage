@@ -34,8 +34,8 @@ public abstract class ParsedSearchEngine<TItem, TData, TSource> : BaseSearchEngi
 			goto ret;
 		}
 
-		var inter = await ParseDataAsync(src);
-		var items = await ParseItemsAsync(inter, res);
+		var inter = await ParseSourceToData(src);
+		var items = await ParseDataToItems(inter, res);
 
 		if (items is IEnumerable<IResultItem> { } items2) {
 			res.Results.AddRange(items2);
@@ -57,9 +57,9 @@ public abstract class ParsedSearchEngine<TItem, TData, TSource> : BaseSearchEngi
 		return res;
 	}
 
-	protected abstract ValueTask<TData> ParseDataAsync(TSource src);
+	protected abstract ValueTask<TData> ParseSourceToData(TSource src);
 
-	protected abstract ValueTask<IEnumerable<TItem>> ParseItemsAsync(TData source, SearchResult r);
+	protected abstract ValueTask<IEnumerable<TItem>> ParseDataToItems(TData source, SearchResult r);
 
 	[ICBN]
 	[MURV]

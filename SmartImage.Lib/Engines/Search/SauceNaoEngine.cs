@@ -80,8 +80,8 @@ public sealed class SauceNaoEngine : WebSearchEngine<SauceNaoResultItem, IList<I
 			var src = await GetSourceAsync(result, query, ct).ConfigureAwait(false);
 
 			if (src is not null && result is not { ResponseFlags: SearchResponseFlags.Cooldown }) {
-				var source = await ParseDataAsync(src);
-				var items  = await ParseItemsAsync(source, result);
+				var source = await ParseSourceToData(src);
+				var items  = await ParseDataToItems(source, result);
 				result.Results.AddRange(items);
 			}
 		}
@@ -105,14 +105,14 @@ public sealed class SauceNaoEngine : WebSearchEngine<SauceNaoResultItem, IList<I
 		return GetHtmlResultsAsync(sr, query, token);
 	}
 
-	protected override ValueTask<IList<INode>> ParseDataAsync(IDocument src)
+	protected override ValueTask<IList<INode>> ParseSourceToData(IDocument src)
 	{
 		var results = src.Body.SelectNodes(Serialization.S_SauceNao_Result);
 
 		return ValueTask.FromResult<IList<INode>>(results);
 	}
 
-	protected override ValueTask<IEnumerable<SauceNaoResultItem>> ParseItemsAsync(IList<INode> source, SearchResult r)
+	protected override ValueTask<IEnumerable<SauceNaoResultItem>> ParseDataToItems(IList<INode> source, SearchResult r)
 	{
 		var buf = new List<SauceNaoResultItem>(source.Count);
 
