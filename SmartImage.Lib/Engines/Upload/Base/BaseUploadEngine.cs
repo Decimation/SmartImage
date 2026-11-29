@@ -63,7 +63,6 @@ public abstract class BaseUploadEngine : IUploadEngine, IDisposable
 
 	public static readonly UploadEngineOption[] ObsoleteUploadEngines = [UploadEngineOption.Pomf, UploadEngineOption.ImgOps];
 
-
 	public static IUploadEngine GetUploadEngine(UploadEngineOption option)
 	{
 		if (ObsoleteUploadEngines.Contains(option)) {

@@ -26,6 +26,8 @@ public sealed class SearchClient : IDisposable, ISearchConfigReceiver, INotifyPr
 
 	public IEnumerable<BaseSearchEngine> Engines { get; private set; }
 
+	public bool ReloadConfigSet { get; set; }
+
 	public bool ConfigApplied { get; private set; }
 
 	public bool IsRunning { get; private set; }
@@ -96,10 +98,10 @@ public sealed class SearchClient : IDisposable, ISearchConfigReceiver, INotifyPr
 		SearchResult[] results;
 
 		try {
-			if (!ConfigApplied) {
+			if (ConfigApplied || ReloadConfigSet) {
 				await ApplyConfigAsync(Config, token);
-				ConfigApplied = true;
-
+				ConfigApplied   = true;
+				ReloadConfigSet = false;
 			}
 
 			var tasks = GetSearchTasks(query, token);
@@ -259,6 +261,7 @@ public sealed class SearchClient : IDisposable, ISearchConfigReceiver, INotifyPr
 
 
 		ConfigApplied = false;
+		ReloadConfigSet = false;
 		CompleteSearchAsync();
 	}
 

@@ -3,6 +3,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using Kantan.Utilities;
 using ReactiveUI;
@@ -19,6 +20,7 @@ namespace SmartImage.UI2.Controls;
 /// <see cref="IsChecked"/> follows <c>values</c>; setting <see cref="IsChecked"/> writes the updated flags
 /// back through <c>setValue</c>.
 /// </remarks>
+[DebuggerDisplay($"{{{nameof(GetDebuggerDisplay)}(),nq}}")]
 public sealed class ReactiveEnumOption<TEnum> : ViewModelBase where TEnum : struct, Enum
 {
 
@@ -69,6 +71,13 @@ public sealed class ReactiveEnumOption<TEnum> : ViewModelBase where TEnum : stru
 		      .DisposeWith(Disposables);
 	}
 
-	
+	public override string ToString()
+	{
+		return $"[{Option}] ({Name}) : {IsChecked} ({m_isChecked})";
+	}
 
+	private string GetDebuggerDisplay()
+	{
+		return ToString();
+	}
 }

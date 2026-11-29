@@ -32,8 +32,12 @@ public partial class MainWindowViewModel
 	protected override void Dispose(bool disposing)
 	{
 		if (disposing && !IsDisposed) {
-			m_cts.Cancel();
-			m_cts.Dispose();
+			m_superCts.Cancel();
+			m_superCts.Dispose();
+			m_gdlCts.Cancel();
+			m_gdlCts.Dispose();
+			m_scanCts.Cancel();
+			m_scanCts.Dispose();
 			Query?.Dispose();
 			Client.Dispose();
 		}

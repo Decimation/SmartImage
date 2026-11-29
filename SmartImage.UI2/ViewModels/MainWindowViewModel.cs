@@ -46,11 +46,13 @@ public partial class MainWindowViewModel : ViewModelBase
 
 	private static readonly ConditionalWeakTable<IAllocImage, IAvImage> s_imageCache = new();
 
-	private static readonly TimeSpan ClipboardPollInterval = TimeSpan.FromSeconds(1);
+	private static readonly TimeSpan s_clipboardPollInterval = TimeSpan.FromSeconds(1);
 
 	// todo: use different CTS for different operations
 
-	private CancellationTokenSource m_cts = new();
+	private CancellationTokenSource m_superCts     = new();
+	private CancellationTokenSource m_scanCts = new();
+	private CancellationTokenSource m_gdlCts     = new();
 
 	/* Command CanExecute sources; must be assigned before the commands are first accessed */
 
@@ -60,15 +62,15 @@ public partial class MainWindowViewModel : ViewModelBase
 
 	private readonly IObservable<bool> m_canOpenItem;
 
-	public SearchConfig Config { get; }
-
-	public IReadOnlyList<UploadEngineOption> UploadEngineOptions => ValidUploadOptions;
+	public IReadOnlyList<UploadEngineOption> UploadEngineOptions { get; }
 
 	public IReadOnlyList<ReactiveEnumOption<SearchEngineOptions>> SearchEngineItems { get; }
 
 	public IReadOnlyList<ReactiveEnumOption<SearchEngineOptions>> PriorityEngineItems { get; }
 
 	public ObservableCollection<IResultItem> Items { get; } = [];
+
+	public SearchConfig Config { get; }
 
 #region Reactive properties
 
@@ -116,10 +118,11 @@ public partial class MainWindowViewModel : ViewModelBase
 		Client = new SearchClient(Config);
 
 		SearchEngineItems = ReactiveEnumUtilities.CreateOptions(ValidSearchOptions, this.WhenAnyValue(static x => x.Config.SearchEngines),
-		                                                        () => Config.SearchEngines, v => { Config.SearchEngines = v; });
+		                                                        () => { return Config.SearchEngines; }, v => { Config.SearchEngines = v; });
 
 		PriorityEngineItems = ReactiveEnumUtilities.CreateOptions(ValidPriorityOptions, this.WhenAnyValue(static x => x.Config.PriorityEngines),
-		                                                          () => Config.PriorityEngines, v => Config.PriorityEngines = v);
+		                                                          () => { return Config.PriorityEngines; }, v => { Config.PriorityEngines = v; });
+
 
 		/* Command conditions */
 
@@ -128,16 +131,21 @@ public partial class MainWindowViewModel : ViewModelBase
 		var isUploaded = Signal.Switch(this.WhenAnyValue(static x => x.Query)
 		                                   .Select(static q => q?.WhenAnyValueUnsafe(static y => y.IsUploaded)
 		                                                       ?? Signal.Emit(false)));
+		/* Can search item */
 
 		m_canSearch = m_canUpload.CombineLatest(isUploaded, static (input, uploaded) => input && uploaded);
+
+		/* Can open item */
 
 		m_canOpenItem = this.WhenAnyValue(static x => x.SelectedItem, static item => item?.Url is not null);
 
 		/* Upload engine: dispose the previous engine whenever the selection changes */
 
+		UploadEngineOptions = ValidUploadOptions;
+
 		var uploadEngineLifetime = new SwapDisposable().DisposeWith(Disposables);
 
-		_uploadEngineHelper = this.WhenAnyValue(static x => x.Config.UploadEngine)
+		_uploadEngineHelper = this.WhenAnyValue(static mwvm => mwvm.Config.UploadEngine)
 		                          .Select(static ue => BaseUploadEngine.GetUploadEngine(ue))
 		                          .Do(ue => uploadEngineLifetime.Disposable = ue)
 		                          .ToProperty(this, static x => x.UploadEngine)
@@ -147,10 +155,10 @@ public partial class MainWindowViewModel : ViewModelBase
 
 		var metadataLifetime = new SwapDisposable().DisposeWith(Disposables);
 
-		_selectedItemMetadataHelper = this.WhenAnyValue(static x => x.SelectedItem)
+		_selectedItemMetadataHelper = this.WhenAnyValue(static mwvm => mwvm.SelectedItem)
 		                                  .Select(static item => item is null ? null : new ResultItemViewModel(item))
 		                                  .Do(vm => metadataLifetime.Disposable = vm)
-		                                  .ToProperty(this, static x => x.SelectedItemMetadata)
+		                                  .ToProperty(this, static mwvm => mwvm.SelectedItemMetadata)
 		                                  .DisposeWith(Disposables);
 
 		this.WhenAnyValue(static x => x.SelectedItem)
@@ -160,26 +168,29 @@ public partial class MainWindowViewModel : ViewModelBase
 
 		/* Clipboard: poll while enabled and there is no valid input yet */
 
-		var shouldPoll = this.WhenAnyValue(static x => x.Config.Clipboard, static x => x.Input,
+		var shouldPoll = this.WhenAnyValue(static mwvm => mwvm.Config.Clipboard, static mwvm => mwvm.Input,
 		                                   static (clipboard, input) => clipboard && !IsValidInput(input))
 		                     .DistinctUntilChanged();
 
-		Signal.Switch(shouldPoll.Select(poll => poll ? Signal.Every(ClipboardPollInterval, RxSchedulers.MainThreadScheduler)
-		                                                     .Select(_ => Signal.FromAsync(ReadClipboardAsync))
-		                                                     .Concat()
+		Signal.Switch(shouldPoll.Select(poll => poll
+			                                        ? Signal.Every(s_clipboardPollInterval, RxSchedulers.MainThreadScheduler)
+			                                                .Select(_ => Signal.FromAsync(ReadClipboardAsync))
+			                                                .Concat()
 			                                        : Signal.Emit<string?>(null)))
 		      .KeepNotNull()
 		      .Subscribe(input => Input = input)
 		      .DisposeWith(Disposables);
 
 		/* Errors from any command */
-
+		
 		Signal.Merge(ThrownExceptions(UploadCommand, "Upload"),
 		             ThrownExceptions(SearchCommand, "Search"),
 		             ThrownExceptions(ClearCommand, "Clear"),
 		             ThrownExceptions(LoadItemCommand, "Scan"),
 		             ThrownExceptions(HashItemCommand, "Hash"),
-		             ThrownExceptions(GalleryDLItemCommand, "gallery-dl"))
+		             ThrownExceptions(GalleryDLItemCommand, "gallery-dl"),
+		             ThrownExceptions(ReloadCommand, "Reload")
+		      )
 		      .Subscribe(OnCommandError)
 		      .DisposeWith(Disposables);
 	}
@@ -196,8 +207,8 @@ public partial class MainWindowViewModel : ViewModelBase
 		var isReady = await Query.TryUploadAsync(UploadEngine);
 
 		if (isReady) {
+			// todo: verify
 			Trace.Assert(Query.Upload != null);
-			
 			var allocImg = Query.AllocImage;
 
 			Image = Bitmap.DecodeToWidth(allocImg.GetSource(), allocImg.Image.Width);
@@ -210,8 +221,8 @@ public partial class MainWindowViewModel : ViewModelBase
 	[ReactiveCommand(CanExecute = nameof(m_canSearch))]
 	private async Task SearchAsync()
 	{
-		// Capture once: m_cts is replaced by Cancel/Clear
-		var token = m_cts.Token;
+		// Capture once: m_superCts is replaced by Cancel/Clear
+		var token = m_superCts.Token;
 
 		ErrorMessage = null;
 		Progress     = 0;
@@ -256,9 +267,9 @@ public partial class MainWindowViewModel : ViewModelBase
 	[ReactiveCommand]
 	private async Task CancelAsync()
 	{
-		await m_cts.CancelAsync();
-		m_cts.Dispose();
-		m_cts = new CancellationTokenSource();
+		await m_superCts.CancelAsync();
+		m_superCts.Dispose();
+		m_superCts = new CancellationTokenSource();
 	}
 
 	[ReactiveCommand]
@@ -289,9 +300,10 @@ public partial class MainWindowViewModel : ViewModelBase
 		Input        = null;*/
 
 		Client.Dispose();
+		Client.ReloadConfigSet = true;
+
 		Client = new SearchClient(Config);
 
-		// Image = null;
 	}
 
 	[ReactiveCommand(CanExecute = nameof(m_canOpenItem))]
@@ -309,7 +321,7 @@ public partial class MainWindowViewModel : ViewModelBase
 			return;
 		}
 
-		var ok = await scannable.ScanAsync(m_cts.Token);
+		var ok = await scannable.ScanAsync(m_superCts.Token);
 
 		if (!ok) {
 			return;
@@ -346,9 +358,9 @@ public partial class MainWindowViewModel : ViewModelBase
 			return;
 		}
 
-		var token   = m_cts.Token;
+		var token   = m_superCts.Token;
 		var ch      = Channel.CreateUnbounded<Url>();
-		var gdlTask = ImageScanner.RunGalleryDLAsync(((IUrl) sri).Url, ch.Writer, token);
+		var gdlTask = ImageScanner.RunGalleryDLAsync(sri.Url, ch.Writer, token);
 
 		// Release the reader if gallery-dl fails or is cancelled without completing the writer
 		_ = gdlTask.ContinueWith(static (_, state) => ((ChannelWriter<Url>) state!).TryComplete(),
