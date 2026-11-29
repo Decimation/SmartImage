@@ -1,4 +1,7 @@
+using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
+using Avalonia.Interactivity;
 using ReactiveUI;
 using ReactiveUI.Avalonia;
 using ReactiveUI.Binding;
@@ -24,6 +27,13 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
 			      .InvokeCommand(ViewModel!.OpenItemCommand)
 			      .DisposeWith(disposables);
 		});
+	}
+
+	private async void CopyLink_Click(object? sender, RoutedEventArgs e)
+	{
+		if (sender is MenuItem { Tag: string link } && Clipboard is { } clipboard) {
+			await clipboard.SetTextAsync(link);
+		}
 	}
 
 }
