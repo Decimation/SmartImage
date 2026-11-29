@@ -26,7 +26,6 @@ global using CA = JetBrains.Annotations.ContractAnnotationAttribute;
 
 using Avalonia;
 using System;
-using System.Reflection;
 using ReactiveUI.Avalonia;
 using SmartImage.UI2.ViewModels;
 
@@ -51,15 +50,12 @@ public class Program
 		             .LogToTrace()
 		             .UseReactiveUI(builder =>
 		             {
-			             //
-			             builder.WithViewsFromAssembly(Assembly.GetExecutingAssembly())
-			                    .WithRegistration(locator =>
-			                    {
-				                    //
-				                    // locator.RegisterLazySingleton(() => new MainWindowViewModel());
-			                    })
-			                    .BuildApp();
+			             // NOTE: UseReactiveUI builds the ReactiveUI app itself; don't call BuildApp() here
+			             builder.WithRegistration(locator =>
+			             {
+				             // locator.RegisterLazySingleton(() => new MainWindowViewModel());
+			             });
 		             })
-		             .RegisterReactiveUIViewsFromEntryAssembly();
+		             .RegisterReactiveUIViewsFromAssemblyOf<App>();
 
 }

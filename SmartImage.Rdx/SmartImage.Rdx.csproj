@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <DefineConstants>JETBRAINS_ANNOTATIONS;TRACE</DefineConstants>
@@ -57,22 +57,20 @@
     <PackageReference Include="CommunityToolkit.HighPerformance" Version="8.4.2" />
     <PackageReference Include="Flurl.Http" Version="4.0.2" />
     <PackageReference Include="JetBrains.Annotations" Version="2026.2.0" />
-    <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.1" />
-    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.14" />
-    <PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="10.0.14" />
-    <PackageReference Include="Microsoft.Extensions.Configuration" Version="10.0.14" />
-    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.14" />
-    <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="10.0.14" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.14" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.14" />
-    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.14" />
-    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.14" />
-    <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.14" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="10.0.14" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.14" />
-    <PackageReference Include="Microsoft.Extensions.Logging.TraceSource" Version="10.0.14" />
-    <PackageReference Include="Microsoft.NETCore.Platforms" Version="8.0.0-preview.7.23375.6" />
-    <PackageReference Include="Microsoft.VisualStudio.Validation" Version="17.13.22" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.TraceSource" Version="11.0.0" />
     <!-- <PackageReference Include="Microsoft.Win32.Primitives" Version="4.3.0" /> -->
     <PackageReference Include="SixLabors.ImageSharp" Version="3.1.12" />
     <PackageReference Include="Spectre.Console" Version="0.57.2" />
@@ -82,12 +80,11 @@
     </PackageReference>
     <PackageReference Include="Spectre.Console.Ansi" Version="0.57.2" />
     <PackageReference Include="Spectre.Console.Cli" Version="0.57.2" />
-    <PackageReference Include="Spectre.Console.Cli.Extensions.DependencyInjection" Version="0.32.0" />
+    <PackageReference Include="Spectre.Console.Cli.Extensions.DependencyInjection" Version="0.34.0" />
     <PackageReference Include="Spectre.Console.ImageSharp" Version="0.57.2" />
-    <PackageReference Include="System.Configuration.ConfigurationManager" Version="10.0.14" />
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="11.0.0" />
     <!-- <PackageReference Include="System.Net.Primitives" Version="4.3.1" /> -->
     <!-- <PackageReference Include="System.Text.Json" Version="10.0.1" /> -->
-    <PackageReference Include="Verify.Flurl" Version="2.0.0" />
   </ItemGroup>
 
   <ItemGroup>
@@ -99,16 +96,16 @@
       <HintPath>..\..\..\VSProjects\FlareSolverrSharp\src\FlareSolverrSharp\bin\Release\net10.0\FlareSolverrSharp.dll</HintPath>
     </Reference>
     <Reference Include="Kantan">
-      <HintPath>..\..\..\VSProjects\Kantan\Kantan\bin\Release\net10.0\Kantan.dll</HintPath>
+      <HintPath>..\..\..\VSProjects\Kantan\Kantan\bin\Release\net11.0\Kantan.dll</HintPath>
     </Reference>
     <Reference Include="Kantan.Net">
-      <HintPath>..\..\..\VSProjects\Kantan\Kantan.Net\bin\Release\net10.0\Kantan.Net.dll</HintPath>
+      <HintPath>..\..\..\VSProjects\Kantan\Kantan.Net\bin\Release\net11.0\Kantan.Net.dll</HintPath>
     </Reference>
     <Reference Include="Kantan.Console">
-      <HintPath>..\..\..\VSProjects\Kantan\Kantan.Console\bin\Release\net10.0\Kantan.Console.dll</HintPath>
+      <HintPath>..\..\..\VSProjects\Kantan\Kantan.Console\bin\Release\net11.0\Kantan.Console.dll</HintPath>
     </Reference>
     <Reference Include="Novus">
-      <HintPath>..\..\..\VSProjects\Novus\Novus\bin\Release\net10.0\Novus.dll</HintPath>
+      <HintPath>..\..\..\VSProjects\Novus\Novus\bin\Release\net11.0\Novus.dll</HintPath>
     </Reference>
     <!--
     <Reference Include="Novus">
