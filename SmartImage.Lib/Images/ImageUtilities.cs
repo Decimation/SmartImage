@@ -23,8 +23,6 @@ namespace SmartImage.Lib.Images;
 public static class ImageUtilities
 {
 
-	public static IImageHash Hasher { get; set; } = new PerceptualHash();
-
 	public static SizeIS ResizeByFactor(this SizeIS cs, SizeIS newSize)
 	{
 		int origWidth  = cs.Width;
@@ -79,18 +77,6 @@ public static class ImageUtilities
 		return new(w, h);
 	}
 
-	extension(Stream stream)
-	{
-
-		public async ValueTask<byte[]> CopyToArrayAsync(CancellationToken ct)
-		{
-			using var ms = new MemoryStream();
-			await stream.CopyToAsync(ms, ct);
-			byte[] data = ms.ToArray();
-			
-			return data;
-		}
-		
-	}
+	
 
 }

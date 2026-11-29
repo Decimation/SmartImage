@@ -53,7 +53,7 @@ public class TmpFilesEngine : BaseUploadEngine
 	public override async Task<IUploadResult> ProcessResponseAsync(IFlurlResponse response, CancellationToken ct = default)
 	{
 		var str    = await response.GetStringAsync();
-		var tmpRes = JsonSerializer.Deserialize<TmpFilesResponse>(str, HttpUtil.DefaultSerializerOptions);
+		var tmpRes = JsonSerializer.Deserialize<TmpFilesResponse>(str, HttpDataUtilities.DefaultSerializerOptions);
 
 		var       page   = await tmpRes.Data.Url.GetStringAsync(cancellationToken: ct);
 		var       parser = new HtmlParser();

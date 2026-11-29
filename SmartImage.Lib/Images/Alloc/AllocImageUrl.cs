@@ -21,7 +21,7 @@ public class AllocImageUrl : AllocImageStream, IUrl
 	// public override string Name => Url?.GetFileName();
 
 
-	internal AllocImageUrl(Url url) : base(url?.ToString(), AllocImageType.Uri)
+	internal AllocImageUrl(Url url) : base(url?.ToString(), AllocImageType.Url)
 	{
 		Url = url;
 	}

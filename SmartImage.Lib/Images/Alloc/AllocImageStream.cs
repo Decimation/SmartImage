@@ -10,7 +10,6 @@ using System.ComponentModel;
 using System.Diagnostics;
 using CoenM.ImageHash;
 using Microsoft.Extensions.Logging;
-using Microsoft.IO;
 using Novus.FileTypes.Uni;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats;
@@ -18,6 +17,8 @@ using SmartImage.Lib.Model;
 using SmartImage.Lib.Utilities;
 
 namespace SmartImage.Lib.Images.Alloc;
+
+public union AllocImage(AllocImageStream, AllocImageUrl, AllocImageFile);
 
 /// <summary>
 /// Represents an image dynamically loaded from a described source
@@ -27,8 +28,6 @@ public class AllocImageStream : IAllocImage, IEquatable<AllocImageStream>, IAllo
 {
 
 	private protected static readonly ILogger s_logger = AppSupport.Factory.CreateLogger(nameof(AllocImageStream));
-
-	internal static readonly RecyclableMemoryStreamManager MemMgr = new(new RecyclableMemoryStreamManager.Options { });
 
 	/// <summary>
 	/// Name of <see cref="Value"/>
@@ -48,7 +47,7 @@ public class AllocImageStream : IAllocImage, IEquatable<AllocImageStream>, IAllo
 	[MNNW(true, nameof(LocalFilePath))]
 	public bool HasLocalFilePath => File.Exists(LocalFilePath);
 
-	public bool IsUri => Type == AllocImageType.Uri;
+	public bool IsUri => Type == AllocImageType.Url;
 
 	public bool IsFile => Type == AllocImageType.File;
 
@@ -145,7 +144,8 @@ public class AllocImageStream : IAllocImage, IEquatable<AllocImageStream>, IAllo
 			return Stream.Null;
 		}
 
-		return new MemoryStream(Source, 0, Source.Length, writable: false, publiclyVisible: true);	
+		return new MemoryStream(Source, 0, Source.Length, writable: false, publiclyVisible: true);
+
 		// return MemMgr.GetStream(Name, Source);
 	}
 
@@ -167,9 +167,9 @@ public class AllocImageStream : IAllocImage, IEquatable<AllocImageStream>, IAllo
 				}
 
 				await using var stream = GetSource();
-				
+
 				Image = await ImImage.LoadAsync(stream, ct);
-				
+
 				CalculateHash();
 			}
 			catch (Exception exception) {
@@ -186,7 +186,7 @@ public class AllocImageStream : IAllocImage, IEquatable<AllocImageStream>, IAllo
 	{
 		if (!Hash.HasValue) {
 			using var hashStream = GetSource();
-			Hash = ImageUtilities.Hasher.Hash(hashStream);
+			Hash = HashExtensions.Hasher.Hash(hashStream);
 		}
 
 		return Hash.HasValue;
@@ -195,8 +195,7 @@ public class AllocImageStream : IAllocImage, IEquatable<AllocImageStream>, IAllo
 	/// <summary>
 	/// Attempts to create the appropriate <see cref="AllocImageStream" /> for <paramref name="src" />.
 	/// </summary>
-	public static async Task<IAllocImage> FromSourceAsync(object            src, bool autoInit = true, bool autoDisposeOnError = true,
-	                                                      CancellationToken ct = default)
+	public static async Task<IAllocImage> FromSourceAsync(object src, bool autoInit = true, bool autoDisposeOnError = true, CancellationToken ct = default)
 	{
 		AllocImageStream ui = null;
 
@@ -214,7 +213,7 @@ public class AllocImageStream : IAllocImage, IEquatable<AllocImageStream>, IAllo
 			}
 			else if (IsStreamType(src, out Stream stream)) {
 
-				byte[] data = await ImageUtilities.CopyToArrayAsync(stream, ct);
+				byte[] data = await stream.CopyToArrayAsync(ct);
 
 				ui = new AllocImageStream($"<stream> {data.Length}", AllocImageType.Stream)
 				{
@@ -227,9 +226,10 @@ public class AllocImageStream : IAllocImage, IEquatable<AllocImageStream>, IAllo
 			}
 
 			if (autoInit) {
-				bool allocOk    = await ui.AllocSourceAsync(ct);
+				bool allocOk = await ui.AllocSourceAsync(ct);
 
 				bool allocImgOk = allocOk;
+
 				if (allocImgOk) {
 					allocImgOk = await ui.AllocImageAsync(ct);
 				}
@@ -255,7 +255,7 @@ public class AllocImageStream : IAllocImage, IEquatable<AllocImageStream>, IAllo
 	public static bool IsStreamType(object o, out Stream stream)
 	{
 		stream = o as Stream;
-		return stream is {CanRead: true};
+		return stream is { CanRead: true };
 	}
 
 	public static bool IsValidSourceType([CBN] object o)
@@ -268,7 +268,7 @@ public class AllocImageStream : IAllocImage, IEquatable<AllocImageStream>, IAllo
 		bool isUri    = AllocImageUrl.IsUrlType(o, out var url);
 		bool isStream = AllocImageStream.IsStreamType(o, out Stream stream);
 
-		bool ok       = isFile || isUri || isStream;
+		bool ok = isFile || isUri || isStream;
 
 		return ok;
 	}
@@ -332,33 +332,6 @@ public class AllocImageStream : IAllocImage, IEquatable<AllocImageStream>, IAllo
 	{
 		return $"{Type} : {Value} {Length} bytes of type {(HasImageFormat ? ImageFormat.Name : "?")}";
 	}
-
-	/*public virtual object Clone()
-	{
-		object clone = this;
-
-		if (IsFile && this is AllocImageFile uif) {
-			var ui = new AllocImageFile(uif.LocalFileInfo);
-			clone = ui;
-		}
-		else if (IsUri && this is AllocImageUrl uiu) {
-			var ui = new AllocImageUrl(uiu.Url)
-			{
-				Source = Source
-			};
-			clone = ui;
-		}
-
-		if (clone is AllocImage ui2 && ui2 != this) {
-			ui2.Source = Source;
-			ui2.LocalFilePath = LocalFilePath;
-			Similarity = Similarity;
-			Hash = Hash;
-			Image = Image;
-		}
-
-		return clone;
-	}*/
 
 #region Equality members
 
@@ -426,7 +399,7 @@ public enum AllocImageType
 	/// <summary>
 	/// <see cref="AllocImageUrl"/>
 	/// </summary>
-	Uri,
+	Url,
 
 	/// <summary>
 	/// <see cref="AllocImageStream"/>

@@ -28,5 +28,4 @@ public interface IAllocImage : IImage, ILength, IAllocSource, IDisposable
 	/// </summary>
 	Task<bool> AllocImageAsync(CancellationToken ct = default);
 
-	// AllocSourceFlags Flags { get; }
 }

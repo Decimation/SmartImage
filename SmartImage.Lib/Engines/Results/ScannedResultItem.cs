@@ -135,7 +135,7 @@ public class ScannedResultItem : IChildResultItem, IAllocImageView<IAllocImage>,
 	{
 		if (!HasHash && AllocImage is {HasSource: true}) {
 			using var hashStream = AllocImage.GetSource();
-			Hash = ImageUtilities.Hasher.Hash(hashStream);
+			Hash = HashExtensions.Hasher.Hash(hashStream);
 		}
 
 		return HasHash;

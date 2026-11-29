@@ -6,7 +6,7 @@ using Microsoft.Net.Http.Headers;
 
 namespace SmartImage.Lib.Utilities;
 
-public static class HttpUtil
+public static class HttpDataUtilities
 {
 
 	internal static bool TryParseIndex<T>(this IList<T> col, string s, out int i, out T val)
@@ -19,6 +19,20 @@ public static class HttpUtil
 		}
 
 		return false;
+	}
+
+	extension(Stream stream)
+	{
+
+		public async ValueTask<byte[]> CopyToArrayAsync(CancellationToken ct)
+		{
+			using var ms = new MemoryStream();
+			await stream.CopyToAsync(ms, ct);
+			byte[] data = ms.ToArray();
+			
+			return data;
+		}
+		
 	}
 
 	extension(CapturedMultipartContent content)
