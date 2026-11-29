@@ -5,6 +5,8 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Globalization;
+using Kantan.Text;
+using Kantan.Utilities;
 using ReactiveUI;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Signals;
@@ -12,13 +14,10 @@ using ReactiveUI.SourceGenerators;
 using SmartImage.Lib.Engines.Results;
 using SmartImage.Lib.Engines.Search.Base;
 using SmartImage.Lib.Images.Alloc;
+using SmartImage.UI2.Model;
+using SmartImage.UI2.Utilities;
 
 namespace SmartImage.UI2.ViewModels;
-
-/// <summary>
-/// A single name/value metadata row.
-/// </summary>
-public sealed record ResultMetadataEntry(string Name, string Value);
 
 /// <summary>
 /// Exposes the metadata of a specific <see cref="IResultItem"/> for display.
@@ -143,21 +142,6 @@ public sealed partial class ResultItemViewModel : ViewModelBase
 	{
 		var list = new List<ResultMetadataEntry>();
 
-		void Add(string name, object? value)
-		{
-			var str = value switch
-			{
-				null           => null,
-				string s       => s,
-				IFormattable f => f.ToString(null, CultureInfo.CurrentCulture),
-				_              => value.ToString()
-			};
-
-			if (!String.IsNullOrWhiteSpace(str)) {
-				list.Add(new ResultMetadataEntry(name, str));
-			}
-		}
-
 		Add("Engine", EngineName);
 		Add("URL", Url);
 		Add("Title", Title);
@@ -174,35 +158,30 @@ public sealed partial class ResultItemViewModel : ViewModelBase
 		Add("Thumbnail", Thumbnail);
 		Add("Thumbnail title", ThumbnailTitle);
 		Add("Format", ImageFormat);
-		Add("File size", FileSize is { } len ? FormatBytes(len) : null);
+		Add("File size", FileSize is { } len ? FormatHelper.FormatBytes(len) : null);
 		Add("Scanned items", ScannedCount > 0 ? ScannedCount : null);
 		Add("Parent", Parent?.Url);
 		Add("Raw", IsRaw ? "Yes" : null);
 		Add("Extra data", ExtraData);
 
 		return list;
+
+		void Add(string name, object? value)
+		{
+			string? str = DataUtilities.PrettyPrint(value);
+
+			if (!String.IsNullOrWhiteSpace(str)) {
+				list.Add(new ResultMetadataEntry(name, str));
+			}
+		}
 	}
 
 	private static IObservable<PropertyChangedEventArgs> PropertyChanges(INotifyPropertyChanged source)
 	{
 		return Signal.FromEventPattern<PropertyChangedEventHandler, PropertyChangedEventArgs>(
-			                 h => source.PropertyChanged += h,
-			                 h => source.PropertyChanged -= h)
+			             h => source.PropertyChanged += h,
+			             h => source.PropertyChanged -= h)
 		             .Select(static e => e.EventArgs);
-	}
-
-	private static string FormatBytes(long bytes)
-	{
-		string[] units = ["B", "KB", "MB", "GB"];
-		double   size  = bytes;
-		int      i     = 0;
-
-		while (size >= 1024 && i < units.Length - 1) {
-			size /= 1024;
-			i++;
-		}
-
-		return $"{size:0.##} {units[i]}";
 	}
 
 }

@@ -2,9 +2,12 @@
 // Date: 2026/08/22 @ 03:08:03
 
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Kantan.Utilities;
 using ReactiveUI;
 using ReactiveUI.Primitives;
+using SmartImage.Lib.Engines.Search.Base;
 using SmartImage.UI2.ViewModels;
 
 namespace SmartImage.UI2.Controls;
@@ -65,5 +68,7 @@ public sealed class ReactiveEnumOption<TEnum> : ViewModelBase where TEnum : stru
 		      .Subscribe(isChecked => this.RaiseAndSetIfChanged(ref m_isChecked, isChecked, nameof(IsChecked)))
 		      .DisposeWith(Disposables);
 	}
+
+	
 
 }

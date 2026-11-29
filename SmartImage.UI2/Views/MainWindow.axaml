@@ -12,6 +12,7 @@
     mc:Ignorable="d"
     xmlns:asyncImageLoader="clr-namespace:AsyncImageLoader;assembly=AsyncImageLoader.Avalonia"
     xmlns:uiConverters="clr-namespace:SmartImage.UI2.Converters"
+    xmlns:model="clr-namespace:SmartImage.UI2.Model"
     x:DataType="uiVm:MainWindowViewModel"
     Title="SmartImage">
 
@@ -228,7 +229,8 @@
                         <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="6" Margin="0,0,0,8">
                             <Image Height="20" Width="20" VerticalAlignment="Center"
                                    IsVisible="{Binding SelectedItemMetadata, Converter={x:Static ObjectConverters.IsNotNull}}"
-                                   Source="{Binding SelectedItemMetadata.Item.Root.Engine.Option, Converter={StaticResource SearchEngineOptionsToIconConverter}, FallbackValue={x:Null}}" />
+                                   Source="{Binding SelectedItemMetadata.Item.Root.Engine.Option, Converter={StaticResource SearchEngineOptionsToIconConverter}, 
+                                   FallbackValue={x:Null}}" />
                             <TextBlock Text="Details" FontSize="16" FontWeight="Bold" Foreground="DeepSkyBlue"
                                        VerticalAlignment="Center" />
                         </StackPanel>
@@ -243,7 +245,7 @@
                             <ItemsControl ItemsSource="{Binding SelectedItemMetadata.Entries, FallbackValue={x:Null}}"
                                           Grid.IsSharedSizeScope="True">
                                 <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="uiVm:ResultMetadataEntry">
+                                    <DataTemplate x:DataType="model:ResultMetadataEntry">
                                         <Grid Margin="0,2">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto" SharedSizeGroup="MetadataName" />

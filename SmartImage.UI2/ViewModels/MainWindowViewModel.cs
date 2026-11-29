@@ -35,6 +35,7 @@ using SmartImage.Lib.Images;
 using SmartImage.Lib.Images.Alloc;
 using SmartImage.Lib.Model;
 using SmartImage.UI2.Controls;
+using SmartImage.UI2.Utilities;
 
 // ReSharper disable InconsistentNaming
 
@@ -114,19 +115,11 @@ public partial class MainWindowViewModel : ViewModelBase
 		Config = new SearchConfig();
 		Client = new SearchClient(Config);
 
-		SearchEngineItems = CreateEngineOptions(ValidSearchOptions,
-		                                        this.WhenAnyValue(static x => x.Config.SearchEngines),
-		                                        () =>
-		                                        {
-			                                        return Config.SearchEngines;
-		                                        }, v =>
-		                                        {
-			                                        Config.SearchEngines = v;
-		                                        });
+		SearchEngineItems = ReactiveEnumUtilities.CreateOptions(ValidSearchOptions, this.WhenAnyValue(static x => x.Config.SearchEngines),
+		                                                        () => Config.SearchEngines, v => { Config.SearchEngines = v; });
 
-		PriorityEngineItems = CreateEngineOptions(ValidPriorityOptions,
-		                                          this.WhenAnyValue(static x => x.Config.PriorityEngines),
-		                                          () => Config.PriorityEngines, v => Config.PriorityEngines = v);
+		PriorityEngineItems = ReactiveEnumUtilities.CreateOptions(ValidPriorityOptions, this.WhenAnyValue(static x => x.Config.PriorityEngines),
+		                                                          () => Config.PriorityEngines, v => Config.PriorityEngines = v);
 
 		/* Command conditions */
 
@@ -191,18 +184,6 @@ public partial class MainWindowViewModel : ViewModelBase
 		      .DisposeWith(Disposables);
 	}
 
-	private static bool IsValidInput(string? x)
-	{
-		return AllocImageStream.IsValidSourceType(x);
-	}
-
-	private static ReactiveEnumOption<SearchEngineOptions>[] CreateEngineOptions(
-		IEnumerable<SearchEngineOptions> options, IObservable<SearchEngineOptions> values,
-		Func<SearchEngineOptions> getValue, Action<SearchEngineOptions> setValue)
-	{
-		return [.. options.Select(seo => new ReactiveEnumOption<SearchEngineOptions>(seo, values, getValue, setValue))];
-	}
-
 #region Commands
 
 	[ReactiveCommand(CanExecute = nameof(m_canUpload))]
@@ -216,7 +197,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
 		if (isReady) {
 			Trace.Assert(Query.Upload != null);
-
+			
 			var allocImg = Query.AllocImage;
 
 			Image = Bitmap.DecodeToWidth(allocImg.GetSource(), allocImg.Image.Width);
@@ -306,10 +287,10 @@ public partial class MainWindowViewModel : ViewModelBase
 
 		/*Items.Clear();
 		Input        = null;*/
-		
+
 		Client.Dispose();
 		Client = new SearchClient(Config);
-		
+
 		// Image = null;
 	}
 
@@ -399,22 +380,9 @@ public partial class MainWindowViewModel : ViewModelBase
 
 #endregion
 
-	private static IObservable<(string Operation, Exception Exception)> ThrownExceptions(
-		IReactiveCommand command, string operation)
+	private static bool IsValidInput(string? x)
 	{
-		return command.ThrownExceptions.Select(e => (operation, e));
-	}
-
-	private void OnCommandError((string Operation, Exception Exception) error)
-	{
-		var (operation, e) = error;
-
-		if (e is OperationCanceledException) {
-			return;
-		}
-
-		Logger.Sink?.Log(LogEventLevel.Error, operation, this, $"{e}");
-		ErrorMessage = $"{operation} failed: {e.Message}";
+		return AllocImageStream.IsValidSourceType(x);
 	}
 
 	private IAvImage? GetImage(IResultItem item)
@@ -468,18 +436,6 @@ public partial class MainWindowViewModel : ViewModelBase
 		}
 
 		return null;
-	}
-
-	protected override void Dispose(bool disposing)
-	{
-		if (disposing && !IsDisposed) {
-			m_cts.Cancel();
-			m_cts.Dispose();
-			Query?.Dispose();
-			Client.Dispose();
-		}
-
-		base.Dispose(disposing);
 	}
 
 }
