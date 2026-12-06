@@ -47,15 +47,13 @@
                     <GroupBox Header="Search" Margin="5" Foreground="DeepSkyBlue">
 
                         <WrapPanel>
-                            <Label Content="Query" VerticalContentAlignment="Center" Background="#121212"></Label>
+                            <Label Content="Query" VerticalContentAlignment="Center" Background="#121212" />
                             <TextBox Name="Tb_Input" MinWidth="100" MaxHeight="50" Text="{Binding Input}" BorderThickness="2" />
                             <Button Command="{Binding UploadCommand}" Content="Upload" Foreground="Aqua" />
                             <Button Command="{Binding SearchCommand}" Content="Search" Foreground="LawnGreen" />
                             <Button Command="{Binding ReloadCommand}" Content="Reload" Foreground="Orange" />
                             <Button Command="{Binding ClearCommand}" Content="Clear" />
                             <Button Command="{Binding CancelCommand}" Content="Cancel" Foreground="Red" />
-
-
                         </WrapPanel>
                     </GroupBox>
 
@@ -83,55 +81,64 @@
                 <GridSplitter Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="4" ResizeDirection="Rows"
                               Background="#2A2A2A" />
 
-                <Panel Grid.Row="0" Grid.Column="3" Grid.RowSpan="1">
+                <Panel Grid.Row="0" Grid.Column="3">
                     <Rectangle Fill="#303030" />
                     <asyncImageLoader:AdvancedImage Stretch="Uniform" Source="{Binding Image}" />
                     <ProgressBar Value="{Binding Progress}" VerticalAlignment="Bottom" Foreground="LawnGreen" x:Name="Pb_Busy" />
 
                 </Panel>
 
-                <ListBox x:Name="Lb_Items" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
-                         Background="#1C1C1C" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}"
-                         SelectionMode="Single">
+                <TreeView x:Name="Lb_Items" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
+                          Background="#1C1C1C" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedNode}"
+                          SelectionMode="Single"
+                          ScrollViewer.HorizontalScrollBarVisibility="Disabled">
 
-                    <ListBox.ContextMenu>
+                    <TreeView.Styles>
+                        <!-- Child (scanned) items collapse under their parent result -->
+                        <Style Selector="TreeViewItem" x:DataType="model:ResultNode">
+                            <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+                        </Style>
+
+                        <!-- Stretch the header so item content is constrained to (and wraps at) the list width -->
+                        <Style Selector="TreeViewItem /template/ ContentPresenter#PART_HeaderPresenter">
+                            <Setter Property="HorizontalAlignment" Value="Stretch" />
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        </Style>
+                    </TreeView.Styles>
+
+                    <TreeView.ContextMenu>
                         <ContextMenu>
-                            <MenuItem Command="{Binding GalleryDLItemCommand}" Header="gallery-dl" CommandParameter="{Binding SelectedItem}"></MenuItem>
-                            <MenuItem Command="{Binding ScanItemCommand}" Header="Scan" CommandParameter="{Binding SelectedItem}"></MenuItem>
-                            <MenuItem Command="{Binding HashItemCommand}" Header="Hash" CommandParameter="{Binding SelectedItem}"></MenuItem>
+                            <MenuItem Command="{Binding GalleryDLItemCommand}" Header="gallery-dl" CommandParameter="{Binding SelectedItem}" />
+                            <MenuItem Command="{Binding ScanItemCommand}" Header="Scan" CommandParameter="{Binding SelectedItem}" />
+                            <MenuItem Command="{Binding HashItemCommand}" Header="Hash" CommandParameter="{Binding SelectedItem}" />
                         </ContextMenu>
-                    </ListBox.ContextMenu>
+                    </TreeView.ContextMenu>
 
-                    <ListBox.DataTemplates>
+                    <TreeView.DataTemplates>
+
+                        <TreeDataTemplate DataType="{x:Type model:ResultNode}" ItemsSource="{Binding Children}">
+                            <ContentControl Content="{Binding Item}" />
+                        </TreeDataTemplate>
 
                         <DataTemplate DataType="{x:Type libEngineResults:SearchResultItem}">
                             <Border Margin="4" Padding="3" Background="#252525" CornerRadius="4">
 
-                                <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                                <!-- Grids (not horizontal StackPanels) so text gets a finite width and wraps -->
+                                <Grid ColumnDefinitions="Auto,*" VerticalAlignment="Center">
 
-                                    <!--<asyncImageLoader:AdvancedImage Width="100" Height="100" Margin="0,0,8,0"
-                                                                    Source="{Binding Thumbnail, Mode=OneWay}"
-                                                                    IsVisible="{Binding $parent, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />-->
+                                    <asyncImageLoader:AdvancedImage Grid.Column="0" Source="{Binding Thumbnail, Mode=OneWay}"
+                                                                    Width="100" Height="100" Margin="0,0,20,0" x:Name="Img_Thumbnail" />
 
-                                    <asyncImageLoader:AdvancedImage Source="{Binding Thumbnail, Mode=OneWay}"
-                                                                    Width="100" Height="100" Margin="0,0,8,0" x:Name="Img_Thumbnail" />
+                                    <StackPanel Grid.Column="1" Orientation="Vertical" Spacing="2">
 
-                                    <StackPanel Orientation="Vertical" Spacing="2">
-
-                                        <StackPanel Orientation="Horizontal">
-                                            <Image Height="24" Width="24"
+                                        <Grid ColumnDefinitions="Auto,*">
+                                            <Image Grid.Column="0" Height="24" Width="24"
                                                    Source="{Binding Root.Engine.Option, Converter={StaticResource SearchEngineOptionsToIconConverter}}"
                                                    HorizontalAlignment="Left" VerticalAlignment="Center" />
 
-                                            <TextBlock Text="{Binding Url}" VerticalAlignment="Center" Foreground="#4FC3F7" FontSize="12"
-                                                       TextWrapping="Wrap" FontWeight="Bold" />
-                                            <!--
-                                            <TextBlock Text="{Binding Thumbnail}" Foreground="#4FC3F7" FontSize="10" TextWrapping="Wrap"
-                                                       IsVisible="{Binding HasThumbnail}" />
-                                                       -->
-
-                                        </StackPanel>
-
+                                            <TextBlock Grid.Column="1" Text="{Binding Url}" VerticalAlignment="Center" Foreground="#4FC3F7"
+                                                       FontSize="14" TextWrapping="WrapWithOverflow" FontWeight="Bold" />
+                                        </Grid>
 
                                         <StackPanel Orientation="Horizontal" Spacing="8"
                                                     IsVisible="{Binding Similarity, Converter={x:Static ObjectConverters.IsNotNull}}">
@@ -149,50 +156,49 @@
                                             <TextBlock Text="{Binding Height}" Foreground="#E0E0E0" />
                                         </StackPanel>
 
-                                        <StackPanel Orientation="Horizontal" Spacing="8"
-                                                    IsVisible="{Binding Artist, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                                            <TextBlock Text="Artist:" Foreground="#808080" />
-                                            <TextBlock Text="{Binding Artist}" Foreground="#E0E0E0" />
+                                        <Grid ColumnDefinitions="Auto,*"
+                                              IsVisible="{Binding Artist, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                            <TextBlock Grid.Column="0" Text="Artist:" Foreground="#808080" Margin="0,0,8,0" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Artist}" Foreground="#E0E0E0" TextWrapping="Wrap" />
+                                        </Grid>
 
-                                        </StackPanel>
+                                        <Grid ColumnDefinitions="Auto,*"
+                                              IsVisible="{Binding Source, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                            <TextBlock Grid.Column="0" Text="Source:" Foreground="#808080" Margin="0,0,8,0" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Source}" Foreground="#E0E0E0" TextWrapping="Wrap" />
+                                        </Grid>
 
-                                        <StackPanel Orientation="Horizontal" Spacing="8"
-                                                    IsVisible="{Binding Source, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                                            <TextBlock Text="Source:" Foreground="#808080" />
-                                            <TextBlock Text="{Binding Source}" Foreground="#E0E0E0" TextWrapping="Wrap" />
-                                        </StackPanel>
-                                        <StackPanel Orientation="Horizontal" Spacing="8"
-                                                    IsVisible="{Binding Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                                            <TextBlock Text="Title:" Foreground="#808080" />
-                                            <TextBlock Text="{Binding Title}" Foreground="#E0E0E0" TextWrapping="Wrap" />
-                                        </StackPanel>
+                                        <Grid ColumnDefinitions="Auto,*"
+                                              IsVisible="{Binding Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                            <TextBlock Grid.Column="0" Text="Title:" Foreground="#808080" Margin="0,0,8,0" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Title}" Foreground="#E0E0E0" TextWrapping="Wrap" />
+                                        </Grid>
 
                                     </StackPanel>
 
-                                </StackPanel>
+                                </Grid>
                             </Border>
                         </DataTemplate>
 
                         <DataTemplate DataType="{x:Type libEngineResults:ScannedResultItem}">
-                            <Border Margin="24,2,4,2" Padding="3" Background="#1E2620" CornerRadius="4" BorderBrush="#3A3A3A"
+                            <Border Margin="4,2" Padding="3" Background="#1E2620" CornerRadius="4" BorderBrush="#3A3A3A"
                                     BorderThickness="1,0,0,0">
 
-                                <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                                <Grid ColumnDefinitions="Auto,*" VerticalAlignment="Center">
 
-                                    <asyncImageLoader:AdvancedImage Width="80" Height="80" Margin="0,0,8,0" x:Name="Img_Scanned"
+                                    <asyncImageLoader:AdvancedImage Grid.Column="0" Width="80" Height="80" Margin="0,0,20,0" x:Name="Img_Scanned"
                                                                     Source="{Binding AllocImage, Converter={StaticResource AllocImageConverter}, Mode=OneWay}" />
 
-                                    <StackPanel Orientation="Vertical" Spacing="2">
+                                    <StackPanel Grid.Column="1" Orientation="Vertical" Spacing="2">
 
-                                        <StackPanel Orientation="Horizontal">
-                                            <Image Height="20" Width="20"
+                                        <Grid ColumnDefinitions="Auto,*">
+                                            <Image Grid.Column="0" Height="20" Width="20"
                                                    Source="{Binding Root.Engine.Option, Converter={StaticResource SearchEngineOptionsToIconConverter}}"
                                                    HorizontalAlignment="Left" VerticalAlignment="Center" />
 
-                                            <TextBlock Text="{Binding Url}" VerticalAlignment="Center" Foreground="#81C784" FontSize="12"
-                                                       TextWrapping="Wrap" FontWeight="Bold" />
-
-                                        </StackPanel>
+                                            <TextBlock Grid.Column="1" Text="{Binding Url}" VerticalAlignment="Center" Foreground="#81C784"
+                                                       FontSize="14" TextWrapping="WrapWithOverflow" FontWeight="Bold" />
+                                        </Grid>
 
                                         <StackPanel Orientation="Horizontal" Spacing="8"
                                                     IsVisible="{Binding Similarity, Converter={x:Static ObjectConverters.IsNotNull}}">
@@ -210,32 +216,32 @@
                                             <TextBlock Text="{Binding Height}" Foreground="#E0E0E0" />
                                         </StackPanel>
 
-                                        <StackPanel Orientation="Horizontal" Spacing="8"
-                                                    IsVisible="{Binding Artist, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                                            <TextBlock Text="Artist:" Foreground="#808080" />
-                                            <TextBlock Text="{Binding Artist}" Foreground="#E0E0E0" />
-                                        </StackPanel>
+                                        <Grid ColumnDefinitions="Auto,*"
+                                              IsVisible="{Binding Artist, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                            <TextBlock Grid.Column="0" Text="Artist:" Foreground="#808080" Margin="0,0,8,0" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Artist}" Foreground="#E0E0E0" TextWrapping="Wrap" />
+                                        </Grid>
 
-                                        <StackPanel Orientation="Horizontal" Spacing="8"
-                                                    IsVisible="{Binding Source, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                                            <TextBlock Text="Source:" Foreground="#808080" />
-                                            <TextBlock Text="{Binding Source}" Foreground="#E0E0E0" TextWrapping="Wrap" />
-                                        </StackPanel>
+                                        <Grid ColumnDefinitions="Auto,*"
+                                              IsVisible="{Binding Source, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                            <TextBlock Grid.Column="0" Text="Source:" Foreground="#808080" Margin="0,0,8,0" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Source}" Foreground="#E0E0E0" TextWrapping="Wrap" />
+                                        </Grid>
 
-                                        <StackPanel Orientation="Horizontal" Spacing="8"
-                                                    IsVisible="{Binding Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                                            <TextBlock Text="Title:" Foreground="#808080" />
-                                            <TextBlock Text="{Binding Title}" Foreground="#E0E0E0" TextWrapping="Wrap" />
-                                        </StackPanel>
+                                        <Grid ColumnDefinitions="Auto,*"
+                                              IsVisible="{Binding Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                            <TextBlock Grid.Column="0" Text="Title:" Foreground="#808080" Margin="0,0,8,0" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Title}" Foreground="#E0E0E0" TextWrapping="Wrap" />
+                                        </Grid>
 
                                     </StackPanel>
 
-                                </StackPanel>
+                                </Grid>
                             </Border>
                         </DataTemplate>
 
-                    </ListBox.DataTemplates>
-                </ListBox>
+                    </TreeView.DataTemplates>
+                </TreeView>
 
                 <!-- Selected item metadata -->
                 <Border Grid.Row="2" Grid.Column="3" Padding="8"

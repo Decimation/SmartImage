@@ -10,6 +10,7 @@ global using IAvImage = Avalonia.Media.IImage;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.Diagnostics;
 using System.Linq;
 using System.Runtime.CompilerServices;
@@ -36,6 +37,7 @@ using SmartImage.Lib.Images.Alloc;
 using SmartImage.Lib.Model;
 using SmartImage.Lib.Utilities.Diagnostics;
 using SmartImage.UI2.Controls;
+using SmartImage.UI2.Model;
 using SmartImage.UI2.Utilities;
 
 // ReSharper disable InconsistentNaming
@@ -63,13 +65,24 @@ public partial class MainWindowViewModel : ViewModelBase
 
 	private readonly IObservable<bool> m_notSearching;
 
+	private readonly IObservable<bool> m_canScan;
+
+	private readonly IObservable<bool> m_canGalleryDL;
+
+	private readonly IObservable<bool> m_isBusy;
+
+	private readonly IObservable<bool> m_isNotBusy;
+
 	public IReadOnlyList<UploadEngineOption> UploadEngineOptions { get; }
 
 	public IReadOnlyList<ReactiveEnumOption<SearchEngineOptions>> SearchEngineItems { get; }
 
 	public IReadOnlyList<ReactiveEnumOption<SearchEngineOptions>> PriorityEngineItems { get; }
 
-	public ObservableCollection<IResultItem> Items { get; } = [];
+	/// <summary>
+	/// Top-level result nodes; scanned items are nested as <see cref="ResultNode.Children"/>.
+	/// </summary>
+	public ObservableCollection<ResultNode> Items { get; } = [];
 
 	private readonly List<string> m_inputBlacklist;
 
@@ -95,8 +108,17 @@ public partial class MainWindowViewModel : ViewModelBase
 	[Reactive]
 	public partial double Progress { get; private set; }
 
+	/// <summary>
+	/// Selected node in the results tree.
+	/// </summary>
 	[Reactive]
-	public partial IResultItem? SelectedItem { get; set; }
+	public partial ResultNode? SelectedNode { get; set; }
+
+	/// <summary>
+	/// Item of <see cref="SelectedNode"/>.
+	/// </summary>
+	[ObservableAsProperty]
+	public partial IResultItem? SelectedItem { get; }
 
 	/// <summary>
 	/// <see cref="ResultItemViewModel"/>> of <see cref="SelectedItem"/>, or <c>null</c> if nothing is selected.
@@ -122,13 +144,13 @@ public partial class MainWindowViewModel : ViewModelBase
 	{
 		m_inputBlacklist = new List<string>();
 
-		Config           = new SearchConfig();
+		Config = new SearchConfig();
 
-		SearchEngineItems = ReactiveEnumUtilities.CreateOptions(ValidSearchOptions, this.WhenAnyValue(static x => x.Config.SearchEngines),
-		                                                        () => { return Config.SearchEngines; }, v => { Config.SearchEngines = v; });
+		SearchEngineItems = ReactiveEnumUtilities.CreateOptions(ValidSearchOptions, this.WhenAnyValue(static mwvm => mwvm.Config.SearchEngines),
+		                                                        () => Config.SearchEngines, sv => { Config.SearchEngines = sv; });
 
-		PriorityEngineItems = ReactiveEnumUtilities.CreateOptions(ValidPriorityOptions, this.WhenAnyValue(static x => x.Config.PriorityEngines),
-		                                                          () => { return Config.PriorityEngines; }, v => { Config.PriorityEngines = v; });
+		PriorityEngineItems = ReactiveEnumUtilities.CreateOptions(ValidPriorityOptions, this.WhenAnyValue(static mwvm => mwvm.Config.PriorityEngines),
+		                                                          () => { return Config.PriorityEngines; }, sv => { Config.PriorityEngines = sv; });
 
 
 		/* Command conditions */
@@ -143,6 +165,12 @@ public partial class MainWindowViewModel : ViewModelBase
 
 		m_canUpload = inputValid.CombineLatest(isUploaded, static (input, uploaded) => input && !uploaded);
 
+		/* Selected item; must be assigned before m_canOpenItem observes it */
+
+		_selectedItemHelper = this.WhenAnyValue(static mwvm => mwvm.SelectedNode, static node => node?.Item)
+		                          .ToProperty(this, static mwvm => mwvm.SelectedItem)
+		                          .DisposeWith(Disposables);
+
 		/* Can search item */
 
 		m_canSearch = inputValid.CombineLatest(isUploaded, static (input, uploaded) => input && uploaded);
@@ -154,6 +182,39 @@ public partial class MainWindowViewModel : ViewModelBase
 		/* Is not searching */
 
 		m_notSearching = SearchCommand.IsExecuting.Select(static executing => !executing);
+
+		/* Can scan / gallery-dl*/
+
+		var selectedScanItem = Signal.Switch(this.WhenAnyValue(static mwvm => mwvm.SelectedNode)
+		                                         .Select(static node => node is null
+			                                                                ? Signal.Emit<IResultItem?>(null)
+			                                                                : ChildrenChanged(node)
+			                                                                  .Select(IResultItem? (_) => node.Item)
+			                                                                  .StartWith(node.Item)));
+
+		m_canScan = selectedScanItem.Select(static item => item is IScannableItem { HasScannedItems: false })
+		                            .DistinctUntilChanged();
+
+		m_canGalleryDL = selectedScanItem.Select(static item => item is IScannableItem
+		                                 {
+			                                 /*HasScannedItems: false,*/ Url: not null
+		                                 })
+		                                 .DistinctUntilChanged();
+
+		/* Is busy */
+
+		m_isBusy = new[]
+		           {
+			           SearchCommand.IsExecuting,
+			           UploadCommand.IsExecuting,
+			           ScanItemCommand.IsExecuting,
+			           GalleryDLItemCommand.IsExecuting,
+			           HashItemCommand.IsExecuting,
+		           }
+		           .CombineLatest(static states => states.Any(static x => x))
+		           .DistinctUntilChanged();
+
+		m_isNotBusy = m_isBusy.Select(static x => !x);
 
 		/* Upload engine: dispose the previous engine whenever the selection changes */
 
@@ -186,7 +247,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
 		var shouldPoll = this.WhenAnyValue(static mwvm => mwvm.Input, static mwvm => mwvm.Config.Clipboard,
 		                                   (input, clipboard) => clipboard && !IsValidInput(input))
-		                     .CombineLatest(isUploaded, static (inpCb, uploaded)=> inpCb && !uploaded)
+		                     .CombineLatest(m_isNotBusy, static (inpCb, notBusy) => inpCb && notBusy)
 		                     .DistinctUntilChanged();
 
 		Signal.Switch(shouldPoll.Select(poll => poll
@@ -278,7 +339,7 @@ public partial class MainWindowViewModel : ViewModelBase
 				token.ThrowIfCancellationRequested();
 
 				foreach (var item in res.Results) {
-					Items.Add(item);
+					Items.Add(new ResultNode(item));
 				}
 
 				Progress = (++c / (double) count) * 100d;
@@ -343,10 +404,10 @@ public partial class MainWindowViewModel : ViewModelBase
 		}
 	}
 
-	[ReactiveCommand]
+	[ReactiveCommand(CanExecute = nameof(m_canScan))]
 	private async Task ScanItemAsync(IResultItem? item)
 	{
-		if (item is not IScannableItem scannable || scannable is {HasScannedItems: true}) {
+		if (item is not IScannableItem scannable || scannable is { HasScannedItems: true }) {
 			return;
 		}
 
@@ -355,15 +416,19 @@ public partial class MainWindowViewModel : ViewModelBase
 			SingleWriter = true,
 		});
 
-		var task  =  ImageScanner.ScanAsync(scannable, ch.Writer, m_scanCts.Token);
-		var index = Items.IndexOf(scannable) + 1;
+		var task = ImageScanner.ScanAsync(scannable, ch.Writer, m_scanCts.Token);
+		var node = FindNode(scannable);
 
 		while (await ch.Reader.WaitToReadAsync(m_scanCts.Token)) {
 			if (ch.Reader.TryRead(out var scnItem)) {
 				scannable.ScannedItems.Add(scnItem);
-				Items.Insert(index++, scnItem);
+
+				// scannable.TryCalculateSimilarity(Query?.AllocImage);
+				await HashItemAsync(scnItem);
+				AddChild(node, scnItem);
 			}
 		}
+
 		await task;
 	}
 
@@ -382,16 +447,20 @@ public partial class MainWindowViewModel : ViewModelBase
 
 	}
 
-	[ReactiveCommand]
+	[ReactiveCommand(CanExecute = nameof(m_canGalleryDL))]
 	private async Task GalleryDLItemAsync(IResultItem? item)
 	{
-		if (item is not IScannableItem { HasScannedItems: false } sri) {
+		if (item is not IScannableItem
+		    {
+			    /*HasScannedItems: false*/
+		    } sri) {
 			return;
 		}
 
 		var token   = m_superCts.Token;
 		var ch      = Channel.CreateUnbounded<Url>();
 		var gdlTask = ImageScanner.RunGalleryDLAsync(sri.Url, ch.Writer, token);
+		var node    = FindNode(sri);
 
 		// Release the reader if gallery-dl fails or is cancelled without completing the writer
 		_ = gdlTask.ContinueWith(static (_, state) => ((ChannelWriter<Url>) state!).TryComplete(),
@@ -412,7 +481,7 @@ public partial class MainWindowViewModel : ViewModelBase
 					sri.ScannedItems.Add(scn);
 					sri.TryCalculateSimilarity(Query?.AllocImage);
 
-					Items.Insert(Items.IndexOf(sri) + sri.ScannedItems.Count, scn);
+					AddChild(node, scn);
 				}
 			}
 		}
@@ -422,6 +491,48 @@ public partial class MainWindowViewModel : ViewModelBase
 	}
 
 #endregion
+
+	/// <returns>The node displaying <paramref name="item"/>, or <c>null</c> if it is not in the results tree</returns>
+	private ResultNode? FindNode(IResultItem item)
+	{
+		// Prefer the selected node (the usual command target) before searching the tree
+		if (ReferenceEquals(SelectedNode?.Item, item)) {
+			return SelectedNode;
+		}
+
+		foreach (var root in Items) {
+			if (ReferenceEquals(root.Item, item)) {
+				return root;
+			}
+
+			foreach (var child in root.Children) {
+				if (ReferenceEquals(child.Item, item)) {
+					return child;
+				}
+			}
+		}
+
+		return null;
+	}
+
+	/// <summary>
+	/// Nests <paramref name="child"/> under <paramref name="parent"/>, expanding it when the first child arrives.
+	/// </summary>
+	private static void AddChild(ResultNode? parent, IResultItem child)
+	{
+		if (parent is null) {
+			// Parent was removed (e.g. results cleared) while scanning
+			return;
+		}
+
+		parent.Children.Add(new ResultNode(child));
+
+		if (parent.Children.Count == 1) {
+			parent.IsExpanded = true;
+		}
+	}
+
+	
 
 	private bool IsValidInput(string? x)
 	{
@@ -447,7 +558,7 @@ public partial class MainWindowViewModel : ViewModelBase
 	{
 		try {
 			var clipboard = Application.Current?.GetTopLevel()?.Clipboard;
-			
+
 			if (clipboard == null) {
 				return null;
 			}
