@@ -3,10 +3,6 @@
 
 // ReSharper disable UnusedMember.Global
 
-#region
-
-#endregion
-
 // ReSharper disable StringLiteralTypo
 
 using SmartImage.Lib.Engines.Search.Base;

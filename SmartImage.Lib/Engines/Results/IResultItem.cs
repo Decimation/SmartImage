@@ -3,8 +3,6 @@
 
 using SmartImage.Lib.Model;
 using System.ComponentModel;
-using Microsoft.Extensions.Logging;
-using SixLabors.ImageSharp.Formats;
 
 namespace SmartImage.Lib.Engines.Results;
 

@@ -4,6 +4,7 @@
 
 using System.Runtime.CompilerServices;
 using Flurl.Http;
+using Flurl.Http.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.Net.Http.Headers;
 using SmartImage.Lib;
@@ -34,31 +35,6 @@ public abstract class BaseSearchEngine : INamedEnumOption<SearchEngineOptions>, 
 
 	protected static readonly ILogger Logger = AppSupport.Factory.CreateLogger(nameof(BaseSearchEngine));
 
-	protected static IFlurlClient Client { get; }
-
-	static BaseSearchEngine()
-	{
-		Client = FlurlHttp.Clients.GetOrAdd(nameof(BaseSearchEngine), null, static builder =>
-		{
-			builder.Headers.AddOrReplace(HeaderNames.UserAgent, R1.UserAgent1);
-
-			// builder.Settings.JsonSerializer = new DefaultJsonSerializer();
-
-			builder.Settings.AllowedHttpStatusRange = "*";
-			builder.Settings.HttpVersion            = "2.0";
-
-			builder.OnError(static f =>
-			{
-				// Debugger.Break();
-				Logger.LogError(f.Exception, "Request: {Req}", f.Request);
-
-			});
-
-			// builder.AddMiddleware(static () => new HttpLoggingHandler(_logger));
-
-		});
-	}
-
 	/// <summary>
 	/// Base URI
 	/// </summary>
@@ -73,6 +49,8 @@ public abstract class BaseSearchEngine : INamedEnumOption<SearchEngineOptions>, 
 
 	[JI]
 	public long? MaxLength { get; protected init; }
+
+	protected IFlurlClient Client => FlurlHttp.Clients.GetOrAdd(Name, null, ConfigureClient);
 
 
 	protected BaseSearchEngine([NN] Url url)
@@ -134,6 +112,40 @@ public abstract class BaseSearchEngine : INamedEnumOption<SearchEngineOptions>, 
 		return b;
 	}
 
+	protected virtual void ConfigureClient(IFlurlClientBuilder builder)
+	{
+		builder.Headers.AddOrReplace(HeaderNames.UserAgent, R1.UserAgent1);
+
+		// builder.Settings.JsonSerializer = new DefaultJsonSerializer();
+
+		builder.Settings.AllowedHttpStatusRange = "*";
+		builder.Settings.HttpVersion            = "2.0";
+
+		builder.OnError(f =>
+		{
+			Logger.LogError(f.Exception, "[{Eng}] | Error: {Req}", Name, f.Request);
+		});
+		
+		builder.WithTimeout(Timeout);
+
+		// builder.AddMiddleware(static () => new HttpLoggingHandler(_logger));
+	}
+
+	public virtual ValueTask<bool> ApplyConfigAsync(SearchConfig cfg, CancellationToken ct = default)
+	{
+		try {
+			if (this is ICookiesReceiver receiver) {
+				Logger.LogTrace("Applying cookies to {Engine}", Name);
+				receiver.CookiesSource ??= cfg.GetCookiesSource();
+			}
+
+			return ValueTask.FromResult(true);
+		}
+		catch (Exception exception) {
+			return ValueTask.FromException<bool>(exception);
+		}
+	}
+
 	///<remarks>All bits matching <see cref="SearchEngineOptions.Obsolete"/> are stripped</remarks>
 	public static IEnumerable<BaseSearchEngine> GetSelectedEngines(SearchEngineOptions options)
 	{
@@ -187,21 +199,6 @@ public abstract class BaseSearchEngine : INamedEnumOption<SearchEngineOptions>, 
 
 		if (options.HasFlag(SearchEngineOptions.GoogleLens))
 			yield return new GoogleLensEngine();
-	}
-
-	public virtual ValueTask<bool> ApplyConfigAsync(SearchConfig cfg, CancellationToken ct = default)
-	{
-		try {
-			if (this is ICookiesReceiver receiver) {
-				Logger.LogTrace("Applying cookies to {Engine}", Name);
-				receiver.CookiesSource ??= cfg.GetCookiesSource();
-			}
-
-			return ValueTask.FromResult(true);
-		}
-		catch (Exception exception) {
-			return ValueTask.FromException<bool>(exception);
-		}
 	}
 
 	public override string ToString()

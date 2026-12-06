@@ -68,6 +68,17 @@ public class SearchResult : IDisposable, INotifyPropertyChanged
 		Results = [RawResultItem];
 	}
 
+	[CBN]
+	public virtual IResultItem GetBestResult()
+	{
+		// TODO *? IMPROVE
+
+		return Results.Where(static r => Url.IsValid(r.Url))
+		              .OrderByDescending(static r => r.Similarity)
+		              .ThenByDescending(static r => r is SearchResultItem sri ? sri.Score : 0)
+		              .FirstOrDefault();
+	}
+
 #region
 
 	public event PropertyChangedEventHandler PropertyChanged;
@@ -89,17 +100,6 @@ public class SearchResult : IDisposable, INotifyPropertyChanged
 
 #endregion
 
-	[CBN]
-	public virtual IResultItem GetBestResult()
-	{
-		// TODO *? IMPROVE
-
-		return Results.Where(static r => Url.IsValid(r.Url))
-		              .OrderByDescending(static r => r.Similarity)
-		              .ThenByDescending(static r => r is SearchResultItem sri ? sri.Score : 0)
-		              .FirstOrDefault();
-	}
-
 	public override string ToString()
 	{
 		return $"[{Engine.Name}] {RawUrl} | {Results.Count} | {ResponseFlags} {ErrorMessage}";
@@ -108,7 +108,7 @@ public class SearchResult : IDisposable, INotifyPropertyChanged
 	public void Dispose()
 	{
 		GC.SuppressFinalize(this);
-		Debug.WriteLine($"Disposing {Engine.Name} with {Results.Count}", LogCategories.C_VERBOSE);
+		Trace.WriteLine($"Disposing {Engine.Name} with {Results.Count}", LogCategories.C_VERBOSE);
 
 		foreach (var item in Results) {
 			item.Dispose();

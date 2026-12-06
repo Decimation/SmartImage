@@ -2,7 +2,6 @@
 // Date: 2026/02/26 @ 22:02:21
 
 using System.ComponentModel;
-using Microsoft.Extensions.Logging;
 using System.Threading.Channels;
 using CoenM.ImageHash;
 using SmartImage.Lib.Images;
@@ -16,11 +15,14 @@ using SmartImage.Lib.Utilities;
 
 namespace SmartImage.Lib.Engines.Results;
 
-public class ScannedResultItem : IChildResultItem, IAllocImageView<IAllocImage>, IAllocSourceItem<ScannedResultItem, IResultItem>, IDisposable, IResultItem,
-                                 INotifyPropertyChanged
+public interface IScannedParse<out T> where T : IFromSourceItem<T, IResultItem>
 {
+	static abstract T Parse(IResultItem paItem, IAllocImage allocImage);
+}
 
-	private static readonly ILogger s_logger = AppSupport.Factory.CreateLogger(nameof(ScannedResultItem));
+public class ScannedResultItem : IChildResultItem, IAllocImageView<IAllocImage>, IFromSourceItem<ScannedResultItem, IResultItem>, IDisposable, IResultItem,
+                                 INotifyPropertyChanged, IScannedParse<ScannedResultItem>
+{
 
 	public SearchResult Root { get; }
 
@@ -41,6 +43,11 @@ public class ScannedResultItem : IChildResultItem, IAllocImageView<IAllocImage>,
 		Root       = parent.Root;
 		IsChild    = true;
 		AllocImage = allocImg ?? new AllocImageUrl(parent.Url);
+	}
+
+	public static ScannedResultItem Parse(IResultItem paItem, IAllocImage allocImage)
+	{
+		return new ScannedResultItem(paItem, allocImage);
 	}
 
 	public int? Width

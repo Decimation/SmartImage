@@ -3,7 +3,6 @@
 
 using CoenM.ImageHash;
 using Flurl.Http;
-using Microsoft.Extensions.Logging;
 using Microsoft.IO;
 using SmartImage.Lib.Images;
 using SmartImage.Lib.Images.Alloc;
@@ -30,8 +29,6 @@ public record SearchResultItem : IResultItem, IComparable<SearchResultItem>, ICo
 		IsRaw        = isRaw;
 		ScannedItems = [];
 	}
-
-	private static readonly ILogger s_logger = AppSupport.Factory.CreateLogger(nameof(SearchResultItem));
 
 
 	/// <summary>
@@ -227,7 +224,7 @@ public record SearchResultItem : IResultItem, IComparable<SearchResultItem>, ICo
 				ThumbnailImage = await ImImage.LoadAsync(responseStr, ct);
 			}
 			catch (Exception e) {
-				s_logger.LogError(e, "Could not load {Thumb}", Thumbnail);
+				Trace.TraceError($"Could not load {Thumbnail}");
 			}
 		}
 
@@ -292,7 +289,7 @@ public record SearchResultItem : IResultItem, IComparable<SearchResultItem>, ICo
 	{
 		GC.SuppressFinalize(this);
 
-		s_logger.LogDebug("Disposing {Item} of {Name}", Url, Root.Engine.Name);
+		Trace.TraceError($"Disposing {Url} of {Root.Engine.Name}");
 		ThumbnailImage?.Dispose();
 
 		foreach (var scnItem in ScannedItems) {

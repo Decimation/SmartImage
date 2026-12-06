@@ -6,6 +6,6 @@ namespace SmartImage.Lib.Model;
 public interface IParseableSource<in TSource, in TData, out TItem>
 {
 
-	public static abstract TItem ParseSource(TSource n, TData data);
+	static abstract TItem ParseSource(TSource source, TData data);
 
 }

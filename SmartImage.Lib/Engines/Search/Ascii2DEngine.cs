@@ -23,8 +23,6 @@ using SmartImage.Lib.Model;
 
 namespace SmartImage.Lib.Engines.Search;
 
-// todo: fix after Cloudflare blocking
-
 public sealed class Ascii2DEngine : WebSearchEngine<Ascii2DItem, IList<INode>>, ICookiesReceiver, ISearchConfigReceiver
 {
 

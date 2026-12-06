@@ -21,7 +21,6 @@ public abstract class WebSearchEngine<TItem, TData> : ParsedSearchEngine<TItem, 
 
 		using var res = await Client.Request(sr.RawUrl)
 		                            .WithCookies(out var cj)
-		                            .WithTimeout(Timeout)
 		                            .GetAsync(cancellationToken: token);
 
 		var str = await res.GetStreamAsync();

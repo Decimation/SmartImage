@@ -18,13 +18,13 @@ using SmartImage.Lib.Utilities;
 
 namespace SmartImage.Lib.Images.Alloc;
 
-public union AllocImage(AllocImageStream, AllocImageUrl, AllocImageFile);
+// public union AllocImage(AllocImageStream, AllocImageUrl, AllocImageFile);
 
 /// <summary>
 /// Represents an image dynamically loaded from a described source
 /// <seealso cref="UniSource"/>
 /// </summary>	
-public class AllocImageStream : IAllocImage, IEquatable<AllocImageStream>, IAllocFromSource<IAllocImage>
+public class AllocImageStream : IAllocImage, IEquatable<AllocImageStream>, IFromSource<IAllocImage>
 {
 
 	private protected static readonly ILogger s_logger = AppSupport.Factory.CreateLogger(nameof(AllocImageStream));

@@ -208,7 +208,6 @@ public sealed class EHentaiEngine : WebSearchEngine<EhResult, IList<INode>>, ICo
 			Jar.AddOrReplace(fc);
 		}
 
-		
 		return await LoginAsync().ConfigureAwait(false);
 	}
 

@@ -9,5 +9,4 @@ public interface IScannableItem : IResultItem
 
 	bool HasScannedItems { get; }
 
-	ValueTask<bool> ScanAsync(CancellationToken ct = default);
 }

@@ -78,6 +78,16 @@ public partial class ArchiveMoeEngine : WebSearchEngine<ChanPost, IList<INode>>
 		GC.SuppressFinalize(this);
 	}
 
+	public override async ValueTask<bool> ApplyConfigAsync(SearchConfig cfg, CancellationToken ct = default)
+	{
+		var ok = await base.ApplyConfigAsync(cfg, ct);
+
+		if (cfg.FlareSolverr) {
+			//todo	
+		}
+		return ok;
+	}
+
 }
 
 public record ChanPost : SearchResultItem, IParseableResultItem<INode, ChanPost>
