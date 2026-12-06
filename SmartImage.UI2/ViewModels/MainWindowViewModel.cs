@@ -88,6 +88,8 @@ public partial class MainWindowViewModel : ViewModelBase
 
 	private SearchClient m_client;
 
+	private ImageScannerBase m_scanner;
+
 #region Reactive properties
 
 	[Reactive]
@@ -144,7 +146,8 @@ public partial class MainWindowViewModel : ViewModelBase
 	{
 		m_inputBlacklist = new List<string>();
 
-		Config = new SearchConfig();
+		Config    = new SearchConfig();
+		m_scanner = new ImageScannerBase() { Options = ImageScannerOptions.Heuristic };
 
 		SearchEngineItems = ReactiveEnumUtilities.CreateOptions(ValidSearchOptions, this.WhenAnyValue(static mwvm => mwvm.Config.SearchEngines),
 		                                                        () => Config.SearchEngines, sv => { Config.SearchEngines = sv; });
@@ -416,7 +419,7 @@ public partial class MainWindowViewModel : ViewModelBase
 			SingleWriter = true,
 		});
 
-		var task = ImageScanner.ScanAsync(scannable, ch.Writer, m_scanCts.Token);
+		var task = m_scanner.ScanAsync(scannable, ch.Writer, m_scanCts.Token);
 		var node = FindNode(scannable);
 
 		while (await ch.Reader.WaitToReadAsync(m_scanCts.Token)) {
@@ -532,7 +535,6 @@ public partial class MainWindowViewModel : ViewModelBase
 		}
 	}
 
-	
 
 	private bool IsValidInput(string? x)
 	{

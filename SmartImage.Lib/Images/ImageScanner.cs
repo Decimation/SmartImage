@@ -131,7 +131,6 @@ public static partial class ImageScanner
 
 	internal const char URL_DELIM = '/';
 
-	// todo: create IImageScanner type
 
 	/// <summary>
 	/// Parses image URLs using adapted <em><c>gallery-dl</c></em> regex 
@@ -202,7 +201,7 @@ public static partial class ImageScanner
 		return union;
 	}
 
-	public static async Task<bool> ScanAsync(IScannableItem item, ChannelWriter<ScannedResultItem> cw, CancellationToken ct = default)
+	/*public static async Task<bool> ScanAsync(IScannableItem item, ChannelWriter<ScannedResultItem> cw, CancellationToken ct = default)
 	{
 		var ai = await AllocImageStream.FromSourceAsync(item.Url, autoInit: true, autoDisposeOnError: false, ct);
 
@@ -242,7 +241,7 @@ public static partial class ImageScanner
 
 	ret:
 		return cw.TryComplete() && ok;
-	}
+	}*/
 
 	public static async ValueTask<IFlurlResponse> GetResponseAsync(Url value, CancellationToken ct)
 	{

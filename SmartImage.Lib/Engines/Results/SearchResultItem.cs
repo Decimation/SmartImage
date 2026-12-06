@@ -240,7 +240,7 @@ public record SearchResultItem : IResultItem, IComparable<SearchResultItem>, ICo
 	[MNNW(true, nameof(ScannedItems))]
 	public bool HasScannedItems => ScannedItems is { Count: > 0 };
 
-	public virtual async ValueTask<bool> ScanAsync(CancellationToken ct = default)
+	/*public virtual async ValueTask<bool> ScanAsync(CancellationToken ct = default)
 	{
 		if (HasScannedItems) {
 			return true;
@@ -262,7 +262,7 @@ public record SearchResultItem : IResultItem, IComparable<SearchResultItem>, ICo
 		var b = await task;
 
 		return b;
-	}
+	}*/
 
 #endregion
 

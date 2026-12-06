@@ -77,6 +77,16 @@ public static class ImageUtilities
 		return new(w, h);
 	}
 
-	
+	public static readonly SizeIS SizeIsMin = new(Int32.MinValue, Int32.MinValue);
+	public static readonly SizeIS SizeIsMax = new(Int32.MaxValue, Int32.MaxValue);
+
+	extension(SizeIS)
+	{
+
+		public static SizeIS Maximum => SizeIsMax;
+
+		public static SizeIS Minimum => SizeIsMin;
+
+	}
 
 }
