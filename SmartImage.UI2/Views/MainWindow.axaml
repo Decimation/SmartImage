@@ -27,7 +27,16 @@
     <TabControl Background="#0C0C0C">
         <TabItem Header="Search" Foreground="White" FontSize="20">
 
-            <Grid Background="#202020" RowDefinitions="Auto,*,*" Margin="10">
+            <Grid Background="#202020" Margin="10">
+
+                <Grid.RowDefinitions>
+                    <!-- Top: search controls & preview -->
+                    <RowDefinition Height="300" MinHeight="120" />
+                    <!-- Splitter -->
+                    <RowDefinition Height="6" />
+                    <!-- Bottom: results list & details -->
+                    <RowDefinition Height="*" MinHeight="150" />
+                </Grid.RowDefinitions>
 
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -57,7 +66,7 @@
                     <GroupBox Header="Upload" Margin="5" Foreground="DeepSkyBlue">
 
                         <WrapPanel>
-                            <Label Content="URL" VerticalContentAlignment="Center" Background="#121212"></Label>
+                            <Label Content="URL" VerticalContentAlignment="Center" Background="#121212" />
 
                             <TextBox Name="Tb_QueryUploadUrl" MinWidth="100" MaxHeight="50" MaxWidth="400"
                                      Text="{Binding Query?.Upload?.Url, Mode=OneWay, TargetNullValue='', FallbackValue=''}"
@@ -75,14 +84,17 @@
                 <GridSplitter Grid.Row="0" Grid.Column="2" Grid.RowSpan="3" ResizeDirection="Columns"
                               Background="Transparent" />
 
-                <Panel Grid.Row="0" Grid.Column="3" Grid.RowSpan="1" Height="300">
+                <GridSplitter Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="4" ResizeDirection="Rows"
+                              Background="#2A2A2A" />
+
+                <Panel Grid.Row="0" Grid.Column="3" Grid.RowSpan="1">
                     <Rectangle Fill="#303030" />
                     <Image Stretch="Uniform" Source="{Binding Image}" />
                     <ProgressBar Value="{Binding Progress}" VerticalAlignment="Bottom" Foreground="LawnGreen" x:Name="Pb_Busy" />
 
                 </Panel>
 
-                <ListBox x:Name="Lb_Items" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Grid.RowSpan="2" MinHeight="300"
+                <ListBox x:Name="Lb_Items" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
                          Background="#1C1C1C" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}"
                          SelectionMode="Single">
 
@@ -233,27 +245,27 @@
                 </ListBox>
 
                 <!-- Selected item metadata -->
-                <Border Grid.Row="1" Grid.Column="3" Grid.RowSpan="2" Margin="0,5,0,0" Padding="8"
+                <Border Grid.Row="2" Grid.Column="3" Padding="8"
                         Background="#1C1C1C" CornerRadius="4">
 
                     <Grid RowDefinitions="Auto,*">
 
                         <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="6" Margin="0,0,0,8">
                             <Image Height="20" Width="20" VerticalAlignment="Center"
-                                   IsVisible="{Binding SelectedItemMetadata, Converter={x:Static ObjectConverters.IsNotNull}}"
-                                   Source="{Binding SelectedItemMetadata.Item.Root.Engine.Option, Converter={StaticResource SearchEngineOptionsToIconConverter}, 
+                                   IsVisible="{Binding SelectedItemViewModel, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                   Source="{Binding SelectedItemViewModel.Item.Root.Engine.Option, Converter={StaticResource SearchEngineOptionsToIconConverter}, 
                                    FallbackValue={x:Null}}" />
                             <TextBlock Text="Details" FontSize="16" FontWeight="Bold" Foreground="DeepSkyBlue" VerticalAlignment="Center" />
                         </StackPanel>
 
                         <TextBlock Grid.Row="1" Text="Select a result to view its metadata" Foreground="#808080" FontSize="13"
                                    TextWrapping="Wrap"
-                                   IsVisible="{Binding SelectedItemMetadata, Converter={x:Static ObjectConverters.IsNull}}" />
+                                   IsVisible="{Binding SelectedItemViewModel, Converter={x:Static ObjectConverters.IsNull}}" />
 
                         <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled"
-                                      IsVisible="{Binding SelectedItemMetadata, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                      IsVisible="{Binding SelectedItemViewModel, Converter={x:Static ObjectConverters.IsNotNull}}">
 
-                            <ItemsControl ItemsSource="{Binding SelectedItemMetadata.Entries, FallbackValue={x:Null}}"
+                            <ItemsControl ItemsSource="{Binding SelectedItemViewModel.Entries, FallbackValue={x:Null}}"
                                           Grid.IsSharedSizeScope="True">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="model:ResultMetadataEntry">

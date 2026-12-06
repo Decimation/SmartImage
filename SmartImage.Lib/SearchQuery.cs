@@ -75,7 +75,7 @@ public sealed class SearchQuery : IDisposable, IEquatable<SearchQuery>, INotifyP
 	private SearchQuery(AllocImageStream img, UploadResult upload)
 	{
 		AllocImage = img;
-		Upload = upload;
+		Upload     = upload;
 
 		// Length = Uni == null ? default : Uni.Stream.Length;
 	}
@@ -90,8 +90,15 @@ public sealed class SearchQuery : IDisposable, IEquatable<SearchQuery>, INotifyP
 	{
 		var ui = (AllocImageStream) await AllocImageStream.FromSourceAsync(o, ct: t);
 
-		return ui != null ? new SearchQuery(ui) : Null;
+		var isValid = ui is { HasImage: true, HasSource: true };
 
+		if (isValid) {
+			return new SearchQuery(ui);
+		}
+		else {
+			ui?.Dispose();
+			return Null;
+		}
 	}
 
 	public async ValueTask<bool> TryUploadAsync(IUploadEngine ue = null, CancellationToken ct = default)

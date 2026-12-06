@@ -7,6 +7,7 @@ using Flurl.Http;
 using Microsoft.Extensions.Logging;
 using Microsoft.Net.Http.Headers;
 using SmartImage.Lib;
+using SmartImage.Lib.Clients;
 using SmartImage.Lib.Cookies;
 using SmartImage.Lib.Engines.Results;
 using SmartImage.Lib.Engines.Search;

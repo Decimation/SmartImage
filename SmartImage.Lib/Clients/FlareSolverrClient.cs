@@ -21,20 +21,20 @@ public sealed class FlareSolverrClient : IDisposable
 
 	public ClearanceHandler Clearance { get; private set; }
 
-
-	public const string FLARE_SOLVERR_API_URL_DEFAULT = "http://localhost:8191";
-
 	private static readonly ILogger s_logger = AppSupport.Factory.CreateLogger("FlareSolverr");
 
-	public FlareSolverrClient([CBN] string api = FLARE_SOLVERR_API_URL_DEFAULT)
+	public const string API_URL_DEFAULT = "http://localhost:8191";
+
+	public FlareSolverrClient([CBN] string api = API_URL_DEFAULT)
 	{
 		Configure(api);
 	}
 
-	static FlareSolverrClient() { }
 
 	public bool Configure(string api)
 	{
+		Dispose();
+
 		Clearance = new ClearanceHandler(api)
 		{
 			EnsureResponseIntegrity = false,
@@ -45,10 +45,8 @@ public sealed class FlareSolverrClient : IDisposable
 		return IsInitialized;
 	}
 
-	public async ValueTask<FlareSolverrIndexResponse> GetIndexAsync()
-	{
-		return (await Clearance.Solverr.GetIndexAsync());
-	}
+	public Task<FlareSolverrIndexResponse> GetIndexAsync()
+		=> Clearance.Solverr.GetIndexAsync();
 
 
 	public void Dispose()

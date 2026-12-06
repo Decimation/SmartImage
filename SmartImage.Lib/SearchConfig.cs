@@ -55,6 +55,11 @@ public sealed class SearchConfig : INotifyPropertyChanged
 	public const bool FLARESOLVERR_DEFAULT = false;
 
 	/// <summary>
+	/// Default value for <see cref="FlareSolverrApiUrl"/>
+	/// </summary>
+	public const string FLARESOLVERR_API_URL_DEFAULT = FlareSolverrClient.API_URL_DEFAULT;
+
+	/// <summary>
 	/// Default value for <see cref="UploadEngine"/>
 	/// </summary>	
 	public const UploadEngineOption UE_DEFAULT = UploadEngineOption.TmpFiles;
@@ -166,7 +171,7 @@ public sealed class SearchConfig : INotifyPropertyChanged
 #region FlareSolverr
 
 	/// <remarks>
-	/// 
+	/// Whether to use <see cref="FlareSolverrClient"/> when necessary
 	/// </remarks>
 	public bool FlareSolverr
 	{
@@ -176,11 +181,11 @@ public sealed class SearchConfig : INotifyPropertyChanged
 
 
 	/// <remarks>
-	/// 
+	/// API URL for <see cref="FlareSolverrClient.Clearance"/>
 	/// </remarks>
 	public string FlareSolverrApiUrl
 	{
-		get => Get(FlareSolverrClient.FLARE_SOLVERR_API_URL_DEFAULT);
+		get => Get(FLARESOLVERR_API_URL_DEFAULT);
 		set => Set(value);
 	}
 

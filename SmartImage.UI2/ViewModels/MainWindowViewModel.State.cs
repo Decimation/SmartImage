@@ -11,7 +11,6 @@ namespace SmartImage.UI2.ViewModels;
 public partial class MainWindowViewModel
 {
 
-
 	private static IObservable<(string Operation, Exception Exception)> ThrownExceptions(IReactiveCommand command, string operation)
 	{
 		return command.ThrownExceptions.Select(e => (operation, e));
@@ -41,6 +40,8 @@ public partial class MainWindowViewModel
 			Query?.Dispose();
 			m_client.Dispose();
 		}
+
+		m_inputBlacklist.Clear();
 
 		base.Dispose(disposing);
 	}

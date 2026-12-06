@@ -26,7 +26,7 @@ public partial class MainWindowViewModel
 	internal static readonly SearchEngineOptions[] ValidPriorityOptions =
 	[
 		.. Enum.GetValues<SearchEngineOptions>()
-		       .Where(static e => e != SearchEngineOptions.None && !e.HasFlag(SearchEngineOptions.Obsolete))
+		       .Where(static e => !e.HasFlag(SearchEngineOptions.Obsolete))
 	];
 
 }

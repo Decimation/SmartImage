@@ -8,14 +8,14 @@
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <DefineConstants>JETBRAINS_ANNOTATIONS;TRACE</DefineConstants>
     <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
-    <Authors>Read Stanton</Authors>
+    <Authors>Read Stanton (Decimation)</Authors>
     <PackageProjectUrl>https://github.com/Decimation/SmartImage</PackageProjectUrl>
     <RepositoryUrl>https://github.com/Decimation/SmartImage</RepositoryUrl>
     <PackageIcon>Icon.png</PackageIcon>
     <Title>SmartImage</Title>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <!-- <AssemblyName>SmartImage</AssemblyName> -->
-    <!--<LangVersion>preview</LangVersion>-->
+    <LangVersion>latest</LangVersion>
 
     <!-- Need to stay on vulnerable ImageSharp version due to licensing -->
     <NoWarn>$(NoWarn);NU1902;NU1903</NoWarn>
@@ -29,6 +29,7 @@
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
     <DefineConstants>TRACE;JETBRAINS_ANNOTATIONS</DefineConstants>
+    <DebugType>none</DebugType>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Test|AnyCPU'">
@@ -39,15 +40,20 @@
     <DefineConstants>DEBUG;TRACE;JETBRAINS_ANNOTATIONS;TEST</DefineConstants>
   </PropertyGroup>
 
+  <PropertyGroup Label="Avalonia">
+    <AvaloniaXamlCreateSourceInfo>False</AvaloniaXamlCreateSourceInfo>
+    <AvaloniaXamlIlDebuggerLaunch>False</AvaloniaXamlIlDebuggerLaunch>
+    <ApplicationIcon>Assets\Icon.ico</ApplicationIcon>
+    <PackageTags>search;image search;reverse image search;</PackageTags>
+  </PropertyGroup>
+
   <ItemGroup>
     <PackageReference Include="AsyncImageLoader.Avalonia" Version="4.0.0" />
-
     <PackageReference Include="Avalonia" Version="12.2.0" />
     <PackageReference Include="Avalonia.Desktop" Version="12.2.0" />
     <PackageReference Include="Avalonia.Native" Version="12.2.0" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.0" />
     <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.0" />
-
     <PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="11.0.0" />
     <PackageReference Include="ReactiveUI" Version="28.0.0" />
     <PackageReference Include="ReactiveUI.Avalonia" Version="12.1.9" />
@@ -61,8 +67,6 @@
     <PackageReference Include="CoenM.ImageSharp.ImageHash" Version="1.3.6" />
     <PackageReference Include="CommunityToolkit.Common" Version="8.4.2" />
     <PackageReference Include="CommunityToolkit.HighPerformance" Version="8.4.2" />
-    
-
     <PackageReference Include="Flurl.Http" Version="4.0.2" />
     <PackageReference Include="JetBrains.Annotations" Version="2026.2.0" />
     <PackageReference Include="Microsoft.Data.SqlClient" Version="8.0.0" />
@@ -98,6 +102,10 @@
 
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Assets\Icon.ico" />
   </ItemGroup>
 
   <Import Project="..\..\..\VSProjects\SmartImage.Shared\SmartImage.Shared.projitems" Label="Shared" />

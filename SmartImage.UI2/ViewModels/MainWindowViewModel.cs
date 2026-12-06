@@ -34,6 +34,7 @@ using SmartImage.Lib.Engines.Upload.Base;
 using SmartImage.Lib.Images;
 using SmartImage.Lib.Images.Alloc;
 using SmartImage.Lib.Model;
+using SmartImage.Lib.Utilities.Diagnostics;
 using SmartImage.UI2.Controls;
 using SmartImage.UI2.Utilities;
 
@@ -70,6 +71,8 @@ public partial class MainWindowViewModel : ViewModelBase
 
 	public ObservableCollection<IResultItem> Items { get; } = [];
 
+	private readonly List<string> m_inputBlacklist;
+
 	private SearchClient m_client;
 
 #region Reactive properties
@@ -93,6 +96,12 @@ public partial class MainWindowViewModel : ViewModelBase
 	public partial IResultItem? SelectedItem { get; set; }
 
 	/// <summary>
+	/// <see cref="ResultItemViewModel"/>> of <see cref="SelectedItem"/>, or <c>null</c> if nothing is selected.
+	/// </summary>
+	[ObservableAsProperty]
+	public partial ResultItemViewModel? SelectedItemViewModel { get; }
+
+	/// <summary>
 	/// Last error message, or <c>null</c> if there is none.
 	/// </summary>
 	[Reactive]
@@ -104,17 +113,16 @@ public partial class MainWindowViewModel : ViewModelBase
 	[ObservableAsProperty]
 	public partial IUploadEngine? UploadEngine { get; }
 
-	/// <summary>
-	/// Metadata of <see cref="SelectedItem"/>, or <c>null</c> if nothing is selected.
-	/// </summary>
-	[ObservableAsProperty]
-	public partial ResultItemViewModel? SelectedItemMetadata { get; }
+	[Reactive]
+	public partial bool IsPrimed {get; private set;}
 
 #endregion
 
 	public MainWindowViewModel()
 	{
-		Config = new SearchConfig();
+		m_inputBlacklist = new List<string>();
+
+		Config           = new SearchConfig();
 
 		SearchEngineItems = ReactiveEnumUtilities.CreateOptions(ValidSearchOptions, this.WhenAnyValue(static x => x.Config.SearchEngines),
 		                                                        () => { return Config.SearchEngines; }, v => { Config.SearchEngines = v; });
@@ -125,14 +133,19 @@ public partial class MainWindowViewModel : ViewModelBase
 
 		/* Command conditions */
 
-		m_canUpload = this.WhenAnyValue(static x => x.Input, IsValidInput);
+		/* Can upload */
+
+		var inputValid = this.WhenAnyValue(static mwvm => mwvm.Input, IsValidInput);
 
 		var isUploaded = Signal.Switch(this.WhenAnyValue(static x => x.Query)
 		                                   .Select(static q => q?.WhenAnyValueUnsafe(static y => y.IsUploaded)
 		                                                       ?? Signal.Emit(false)));
+
+		m_canUpload = inputValid.CombineLatest(isUploaded, static (input, uploaded) => input && !uploaded);
+
 		/* Can search item */
 
-		m_canSearch = m_canUpload.CombineLatest(isUploaded, static (input, uploaded) => input && uploaded);
+		m_canSearch = inputValid.CombineLatest(isUploaded, static (input, uploaded) => input && uploaded);
 
 		/* Can open item */
 
@@ -154,11 +167,11 @@ public partial class MainWindowViewModel : ViewModelBase
 
 		var metadataLifetime = new SwapDisposable().DisposeWith(Disposables);
 
-		_selectedItemMetadataHelper = this.WhenAnyValue(static mwvm => mwvm.SelectedItem)
-		                                  .Select(static item => item is null ? null : new ResultItemViewModel(item))
-		                                  .Do(vm => metadataLifetime.Disposable = vm)
-		                                  .ToProperty(this, static mwvm => mwvm.SelectedItemMetadata)
-		                                  .DisposeWith(Disposables);
+		_selectedItemViewModelHelper = this.WhenAnyValue(static mwvm => mwvm.SelectedItem)
+		                                   .Select(static item => item is null ? null : new ResultItemViewModel(item))
+		                                   .Do(vm => metadataLifetime.Disposable = vm)
+		                                   .ToProperty(this, static mwvm => mwvm.SelectedItemViewModel)
+		                                   .DisposeWith(Disposables);
 
 		this.WhenAnyValue(static mwvm => mwvm.SelectedItem)
 		    .KeepNotNull()
@@ -167,8 +180,9 @@ public partial class MainWindowViewModel : ViewModelBase
 
 		/* Clipboard: poll while enabled and there is no valid input yet */
 
-		var shouldPoll = this.WhenAnyValue(static mwvm => mwvm.Config.Clipboard, static mwvm => mwvm.Input,
-		                                   static (clipboard, input) => clipboard && !IsValidInput(input))
+		var shouldPoll = this.WhenAnyValue(static mwvm => mwvm.Input, static mwvm => mwvm.Config.Clipboard,
+		                                   (input, clipboard) => clipboard && !IsValidInput(input))
+		                     .CombineLatest(isUploaded, static (inpCb, uploaded)=> inpCb && !uploaded)
 		                     .DistinctUntilChanged();
 
 		Signal.Switch(shouldPoll.Select(poll => poll
@@ -202,9 +216,18 @@ public partial class MainWindowViewModel : ViewModelBase
 	{
 		ErrorMessage = null;
 
-		Query = await SearchQuery.TryCreateAsync(Input?.Trim('\"'));
+		var inputTrim = Input?.Trim('\"');
+		Query = await SearchQuery.TryCreateAsync(inputTrim);
 
-		var isReady = await Query.TryUploadAsync(UploadEngine);
+		if (Query == SearchQuery.Null) {
+			m_inputBlacklist.Add(Input);
+			Input = null;
+			return false;
+		}
+
+		bool isReady = false;
+
+		isReady = await Query.TryUploadAsync(UploadEngine);
 
 		if (isReady) {
 			// todo: verify
@@ -214,6 +237,7 @@ public partial class MainWindowViewModel : ViewModelBase
 			Image = Bitmap.DecodeToWidth(allocImg.GetSource(), allocImg.Image.Width);
 			s_imageCache.AddOrUpdate(allocImg, Image);
 		}
+
 
 		return isReady;
 	}
@@ -287,8 +311,8 @@ public partial class MainWindowViewModel : ViewModelBase
 		Query?.Dispose();
 		Query = null;
 
-		m_client.Dispose();
-		m_client = new SearchClient(Config);
+		m_client?.Dispose();
+		m_inputBlacklist.Clear();
 
 		Image = null;
 	}
@@ -301,11 +325,12 @@ public partial class MainWindowViewModel : ViewModelBase
 		/*Items.Clear();
 		Input        = null;*/
 
-		m_client.Dispose();
+		m_client?.Dispose();
+
+		m_client                  = new SearchClient(Config);
 		m_client.ReapplyConfigSet = true;
 
-		m_client = new SearchClient(Config);
-
+		m_inputBlacklist.Clear();
 	}
 
 	[ReactiveCommand(CanExecute = nameof(m_canOpenItem))]
@@ -394,9 +419,9 @@ public partial class MainWindowViewModel : ViewModelBase
 
 #endregion
 
-	private static bool IsValidInput(string? x)
+	private bool IsValidInput(string? x)
 	{
-		return AllocImageStream.IsValidSourceType(x);
+		return !m_inputBlacklist.Contains(x) && AllocImageStream.IsValidSourceType(x);
 	}
 
 	private IAvImage? GetImage(IResultItem item)
@@ -427,7 +452,7 @@ public partial class MainWindowViewModel : ViewModelBase
 	{
 		try {
 			var clipboard = Application.Current?.GetTopLevel()?.Clipboard;
-
+			
 			if (clipboard == null) {
 				return null;
 			}

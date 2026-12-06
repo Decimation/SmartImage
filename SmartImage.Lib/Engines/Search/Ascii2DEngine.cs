@@ -40,14 +40,13 @@ public sealed class Ascii2DEngine : WebSearchEngine<Ascii2DItem, IList<INode>>, 
 
 	public ICookiesSource CookiesSource { get; set; }
 
-	private readonly FlareSolverrClient m_fsClient;
+	private FlareSolverrClient m_fsClient;
 
 	public Ascii2DEngine(ICookiesSource cookiesSource = null) : base(MAIN_URL)
 	{
 		Timeout       = s_defaultTimeout;
 		MaxLength     = 10_000_000;
 		Jar           = new CookieJar();
-		m_fsClient    = new FlareSolverrClient();
 		CookiesSource = cookiesSource ?? new ListCookiesSource();
 
 	}
@@ -106,7 +105,7 @@ public sealed class Ascii2DEngine : WebSearchEngine<Ascii2DItem, IList<INode>>, 
 
 			string str = null;
 
-			if (m_fsClient.IsInitialized) {
+			if (m_fsClient is { IsInitialized: true }) {
 
 				using var msg = new HttpRequestMessage(HttpMethod.Get, origin);
 
@@ -119,7 +118,7 @@ public sealed class Ascii2DEngine : WebSearchEngine<Ascii2DItem, IList<INode>>, 
 				foreach (FlareSolverrCookie cookie in cookies) {
 					Jar.AddOrReplace(new FlurlCookie(cookie.Name, cookie.Value, fsr.Solution.Url));
 				}
-				
+
 				str = fsr.Solution.Response;
 			}
 			else {
@@ -168,11 +167,15 @@ public sealed class Ascii2DEngine : WebSearchEngine<Ascii2DItem, IList<INode>>, 
 	{
 		var ok = await base.ApplyConfigAsync(cfg, ct);
 
-		var fsOk = m_fsClient.Configure(cfg.FlareSolverrApiUrl);
-		ok |= fsOk;
+		if (cfg.FlareSolverr) {
+			m_fsClient = new FlareSolverrClient(cfg.FlareSolverrApiUrl);
+			var fsOk = m_fsClient.IsInitialized;
 
-		if (fsOk) {
-			Timeout = s_defaultTimeout + TimeSpan.FromMilliseconds(m_fsClient.Clearance.MaxTimeout);
+			if (fsOk) {
+				Timeout = s_defaultTimeout + TimeSpan.FromMilliseconds(m_fsClient.Clearance.MaxTimeout);
+			}
+
+			ok |= fsOk;
 		}
 
 		return ok;
