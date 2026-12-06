@@ -45,8 +45,6 @@ namespace SmartImage.UI2.ViewModels;
 public partial class MainWindowViewModel : ViewModelBase
 {
 
-	private static readonly ConditionalWeakTable<IAllocImage, IAvImage> s_imageCache = new();
-
 	private static readonly TimeSpan s_clipboardPollInterval = TimeSpan.FromSeconds(1);
 
 	// todo: use different CTS for different operations
@@ -86,8 +84,11 @@ public partial class MainWindowViewModel : ViewModelBase
 	[Reactive]
 	public partial string? Input { get; set; }
 
+	/// <summary>
+	/// <see cref="AllocImageLoader"/> key of the displayed image (for <c>AdvancedImage.Source</c>)
+	/// </summary>
 	[Reactive]
-	public partial IAvImage? Image { get; private set; }
+	public partial string? Image { get; private set; }
 
 	[Reactive]
 	public partial double Progress { get; private set; }
@@ -112,9 +113,6 @@ public partial class MainWindowViewModel : ViewModelBase
 	/// </summary>
 	[ObservableAsProperty]
 	public partial IUploadEngine? UploadEngine { get; }
-
-	[Reactive]
-	public partial bool IsPrimed {get; private set;}
 
 #endregion
 
@@ -178,7 +176,7 @@ public partial class MainWindowViewModel : ViewModelBase
 		    .Subscribe(item => Image = GetImage(item))
 		    .DisposeWith(Disposables);
 
-		/* Clipboard: poll while enabled and there is no valid input yet */
+		/* Clipboard: poll when enabled, no valid input, and not uploaded */
 
 		var shouldPoll = this.WhenAnyValue(static mwvm => mwvm.Input, static mwvm => mwvm.Config.Clipboard,
 		                                   (input, clipboard) => clipboard && !IsValidInput(input))
@@ -199,7 +197,7 @@ public partial class MainWindowViewModel : ViewModelBase
 		Signal.Merge(ThrownExceptions(UploadCommand, "Upload"),
 		             ThrownExceptions(SearchCommand, "Search"),
 		             ThrownExceptions(ClearCommand, "Clear"),
-		             ThrownExceptions(LoadItemCommand, "Scan"),
+		             ThrownExceptions(ScanItemCommand, "Scan"),
 		             ThrownExceptions(HashItemCommand, "Hash"),
 		             ThrownExceptions(GalleryDLItemCommand, "gallery-dl"),
 		             ThrownExceptions(ReloadCommand, "Reload")
@@ -232,10 +230,7 @@ public partial class MainWindowViewModel : ViewModelBase
 		if (isReady) {
 			// todo: verify
 			Trace.Assert(Query.Upload != null);
-			var allocImg = Query.AllocImage;
-
-			Image = Bitmap.DecodeToWidth(allocImg.GetSource(), allocImg.Image.Width);
-			s_imageCache.AddOrUpdate(allocImg, Image);
+			Image = AllocImageLoader.GetKey(Query.AllocImage);
 		}
 
 
@@ -315,6 +310,7 @@ public partial class MainWindowViewModel : ViewModelBase
 		m_inputBlacklist.Clear();
 
 		Image = null;
+		AllocImageLoader.ClearCache();
 	}
 
 	[ReactiveCommand]
@@ -342,13 +338,30 @@ public partial class MainWindowViewModel : ViewModelBase
 	}
 
 	[ReactiveCommand]
-	private async Task LoadItemAsync(IResultItem? item)
+	private async Task ScanItemAsync(IResultItem? item)
 	{
-		if (item is not IScannableItem scannable) {
+		if (item is not IScannableItem scannable || scannable is {HasScannedItems: true}) {
 			return;
 		}
 
-		var ok = await scannable.ScanAsync(m_superCts.Token);
+		var ch = Channel.CreateUnbounded<ScannedResultItem>(new UnboundedChannelOptions()
+		{
+			SingleWriter = true,
+		});
+
+		var task  =  ImageScanner.ScanAsync(scannable, ch.Writer, m_scanCts.Token);
+		var index = Items.IndexOf(scannable) + 1;
+
+		while (await ch.Reader.WaitToReadAsync(m_scanCts.Token)) {
+			if (ch.Reader.TryRead(out var scnItem)) {
+				scannable.ScannedItems.Add(scnItem);
+				Items.Insert(index++, scnItem);
+			}
+		}
+		await task;
+		
+
+		/*var ok = await scannable.ScanAsync(m_superCts.Token);
 
 		if (!ok) {
 			return;
@@ -362,7 +375,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
 		foreach (var child in scannable.ScannedItems.Where(x => !Items.Contains(x)).ToList()) {
 			Items.Insert(index++, child);
-		}
+		}*/
 	}
 
 	[ReactiveCommand]
@@ -424,27 +437,18 @@ public partial class MainWindowViewModel : ViewModelBase
 		return !m_inputBlacklist.Contains(x) && AllocImageStream.IsValidSourceType(x);
 	}
 
-	private IAvImage? GetImage(IResultItem item)
+	/// <returns><see cref="AllocImageLoader"/> key for <paramref name="item"/>'s image, falling back to the query image</returns>
+	private string? GetImage(IResultItem item)
 	{
 		// Use query image if item does not have an image
-		if (item is not IAllocImageView<IAllocImage> { AllocImage: { HasImage: true } allocImg }) {
-			return Query?.AllocImage is { } queryAlloc && s_imageCache.TryGetValue(queryAlloc, out var queryImg)
-				       ? queryImg
+		if (item is not IAllocImageView<IAllocImage> { AllocImage: { HasSource: true } allocImg }) {
+			return Query?.AllocImage is { HasSource: true } queryAlloc
+				       ? AllocImageLoader.GetKey(queryAlloc)
 				       : null;
 		}
 
-		// Use cached image
-		if (s_imageCache.TryGetValue(allocImg, out var cached)) {
-			return cached;
-		}
-
-		// Add/update cached image
-		using var stream = allocImg.GetSource();
-		var       bitmap = new Bitmap(stream);
-
-		s_imageCache.AddOrUpdate(allocImg, bitmap);
-
-		return bitmap;
+		// Decoding/caching is handled by the loader pipeline
+		return AllocImageLoader.GetKey(allocImg);
 	}
 
 	/// <returns>A valid input from the clipboard, or <c>null</c> if there is none</returns>

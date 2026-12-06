@@ -1,6 +1,8 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:converters="clr-namespace:SmartImage.UI2.Converters"
+             xmlns:utilities="clr-namespace:SmartImage.UI2.Utilities"
+             xmlns:asyncImageLoader="clr-namespace:AsyncImageLoader;assembly=AsyncImageLoader.Avalonia"
              x:Class="SmartImage.UI2.App"
              RequestedThemeVariant="Default">
     <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
@@ -8,9 +10,13 @@
     <Application.Styles>
         <StyleInclude Source="avares://AsyncImageLoader.Avalonia/AdvancedImage.axaml" />
         <FluentTheme />
+
+        <!-- All AdvancedImages use the pipeline that understands alloc:// keys (and still handles URLs) -->
+        <Style Selector="asyncImageLoader|AdvancedImage">
+            <Setter Property="Loader" Value="{x:Static utilities:AllocImageLoader.Loader}" />
+        </Style>
     </Application.Styles>
     <Application.Resources>
         <converters:SearchEngineOptionToIconConverter x:Key="SearchEngineOptionsToIconConverter" />
-        <converters:AllocImageValueConverter x:Key="AllocImageConverter" />
     </Application.Resources>
 </Application>

@@ -114,7 +114,7 @@ public static partial class ImageScanner
 
 #region Scanning/parsing
 
-	public static readonly string[] UrlSegmentBlacklist = ["thumbs", ".svg", ".ico", "twitter.svg", "pinterest.svg", "favicon"];
+	public static readonly string[] UrlSegmentBlacklist = ["thumbs", ".svg", ".ico", "twitter.svg", "pinterest.svg", "favicon","logo"];
 
 	public static readonly string[] LegalSchemeWhitelist = ["http", "https"];
 
