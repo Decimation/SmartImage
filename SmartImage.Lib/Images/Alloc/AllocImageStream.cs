@@ -47,7 +47,7 @@ public class AllocImageStream : IAllocImage, IEquatable<AllocImageStream>, IAllo
 	[MNNW(true, nameof(LocalFilePath))]
 	public bool HasLocalFilePath => File.Exists(LocalFilePath);
 
-	public bool IsUri => Type == AllocImageType.Url;
+	public bool IsUrl => Type == AllocImageType.Url;
 
 	public bool IsFile => Type == AllocImageType.File;
 
@@ -234,7 +234,7 @@ public class AllocImageStream : IAllocImage, IEquatable<AllocImageStream>, IAllo
 					allocImgOk = await ui.AllocImageAsync(ct);
 				}
 
-				s_logger.LogTrace("{Value} :: {AllocSrcOk} {AllocImgOk}", src, allocOk, allocImgOk);
+				s_logger.LogTrace("[Alloc {Value}] :: Src: {AllocSrcOk} | Img: {AllocImgOk}", src, allocOk, allocImgOk);
 
 				if (autoDisposeOnError && (!allocOk || !allocImgOk)) {
 					ui?.Dispose();

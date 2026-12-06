@@ -46,12 +46,13 @@ public static partial class ImageScanner
 		Client = (FlurlClient) FlurlHttp.Clients.GetOrAdd(nameof(ImageScanner), null, static builder =>
 		{
 			builder.Settings.Redirects.ForwardAuthorizationHeader = true;
+
 			// builder.Settings.Redirects.AllowSecureToInsecure      = true;
 
 			builder.Settings.AllowedHttpStatusRange = "*";
 			builder.Settings.HttpVersion            = "2.0";
 
-			// builder.Headers.AddOrReplace(HeaderNames.UserAgent, R1.UserAgent1);
+			builder.Headers.AddOrReplace(HeaderNames.UserAgent, R1.UserAgent1);
 
 			/*builder.WithHeaders(new
 			{
@@ -64,6 +65,16 @@ public static partial class ImageScanner
 				Sec_Fetch_Dest = "document",
 				Upgrade_Insecure_Requests = "1"
 			});*/
+
+			builder.BeforeCall(call =>
+			{
+				var host = call.Request.Url.Host;
+
+				if (host == "danbooru.donmai.us") {
+					call.Request.WithHeader(HeaderNames.UserAgent, R1.Name);
+				}
+
+			});
 
 			// builder.AllowAnyHttpStatus();
 
@@ -114,7 +125,7 @@ public static partial class ImageScanner
 
 #region Scanning/parsing
 
-	public static readonly string[] UrlSegmentBlacklist = ["thumbs", ".svg", ".ico", "twitter.svg", "pinterest.svg", "favicon","logo"];
+	public static readonly string[] UrlSegmentBlacklist = ["thumbs", ".svg", ".ico", "twitter.svg", "pinterest.svg", "favicon", "logo"];
 
 	public static readonly string[] LegalSchemeWhitelist = ["http", "https"];
 
@@ -196,7 +207,7 @@ public static partial class ImageScanner
 		var ai = await AllocImageStream.FromSourceAsync(item.Url, autoInit: true, autoDisposeOnError: false, ct);
 
 		await cw.WaitToWriteAsync(ct);
-		
+
 		bool ok = false;
 
 		if (ai is { HasImage: true }) {
@@ -220,13 +231,13 @@ public static partial class ImageScanner
 
 				if (aiUrl is { HasImage: true }) {
 					var sriAiUrl = new ScannedResultItem(item, aiUrl);
-					ok=cw.TryWrite(sriAiUrl);
+					ok = cw.TryWrite(sriAiUrl);
 				}
 				else {
 					aiUrl?.Dispose();
 				}
 			});
-			
+
 		}
 
 	ret:

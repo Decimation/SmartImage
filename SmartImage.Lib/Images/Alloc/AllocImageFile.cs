@@ -3,6 +3,7 @@
 
 namespace SmartImage.Lib.Images.Alloc;
 
+
 public class AllocImageFile : AllocImageStream
 {
 

@@ -36,7 +36,7 @@ public class IqdbEngine : WebSearchEngine<IqdbItem, IEnumerable<IHtmlCollection<
 	protected IqdbEngine(string b) : base(b)
 	{
 		MaxLength = 8_388_608; // NOTE: assuming IQDB uses kilobytes instead of kibibytes
-		Timeout = TimeSpan.FromSeconds(90);
+		Timeout   = TimeSpan.FromSeconds(90);
 	}
 
 	private const string URL_BASE  = "https://iqdb.org/";
@@ -50,46 +50,36 @@ public class IqdbEngine : WebSearchEngine<IqdbItem, IEnumerable<IHtmlCollection<
 
 		try {
 			var response = await Client.Request(Endpoint)
-				               .OnError(r =>
-					               {
-						               Logger.LogError(r.Exception, "{Msg}", Name);
+			                           .OnError(r =>
+			                           {
+				                           Logger.LogError(r.Exception, "{Msg}", Name);
 
+				                           // Debugger.Break();
+				                           r.ExceptionHandled = true;
+			                           })
+			                           .WithTimeout(Timeout)
+			                           .PostMultipartAsync(m =>
+			                           {
+				                           m.AddString("MAX_FILE_SIZE", MaxLength.ToString());
 
-						               // Debugger.Break();
-						               r.ExceptionHandled = true;
+				                           if (query.AllocImage.IsUrl) {
+					                           m.AddString("url", query.Upload.Url);
+				                           }
+				                           else if (query.AllocImage.IsFile) {
+					                           m.AddFile("file", query.AllocImage.Value, fileName: "image.jpg");
+				                           }
+				                           else { }
 
-						               // var sz = await r.Response.GetStringAsync();
-					               }
-				               )
-				               .WithTimeout(Timeout)
-				               .PostMultipartAsync(m =>
-				               {
-					               m.AddString("MAX_FILE_SIZE", MaxLength.ToString());
+				                           // m.AddString("url", query.Upload.Url);
 
-					               if (query.AllocImage.IsUri) {
-						               m.AddString("url", query.Upload.Url);
-					               }
-					               else if (query.AllocImage.IsFile) {
-						               m.AddFile("file", query.AllocImage.Value, fileName: "image.jpg");
-					               }
-					               else { }
-
-					               // m.AddString("url", query.Upload.Url);
-
-					               return;
-				               }, cancellationToken: token);
+				                           return;
+			                           }, cancellationToken: token);
 
 			if (response != null) {
 				var s = await response.GetStringAsync().ConfigureAwait(false);
 
 				var parser = new HtmlParser();
 				document = await parser.ParseDocumentAsync(s, token).ConfigureAwait(false);
-
-				// goto ret;
-
-			}
-			else {
-				// Debugger.Break();
 			}
 
 			response?.Dispose();
@@ -97,7 +87,6 @@ public class IqdbEngine : WebSearchEngine<IqdbItem, IEnumerable<IHtmlCollection<
 			goto ret;
 		}
 		catch (Exception e) {
-			Debug.WriteLine($"{e.Message}!");
 			Logger.LogError(e, "{Func}: {Name}", nameof(GetSourceAsync), Name);
 			goto ret;
 		}
@@ -108,8 +97,6 @@ public class IqdbEngine : WebSearchEngine<IqdbItem, IEnumerable<IHtmlCollection<
 	}
 
 
-	
-
 	protected override ValueTask<IEnumerable<IHtmlCollection<IElement>>> ParseSourceToData(IDocument src)
 	{
 		var pages  = src.Body.SelectSingleNode(Serialization.S_Iqdb_Pages);
@@ -118,6 +105,7 @@ public class IqdbEngine : WebSearchEngine<IqdbItem, IEnumerable<IHtmlCollection<
 		if (tables is null) {
 			return ValueTask.FromResult(Enumerable.Empty<IHtmlCollection<IElement>>());
 		}
+
 		var select = tables.Select(static table => ((IHtmlElement) table)
 			                           .QuerySelectorAll(Serialization.S_Iqdb_Table)).Skip(1);
 
@@ -128,8 +116,8 @@ public class IqdbEngine : WebSearchEngine<IqdbItem, IEnumerable<IHtmlCollection<
 	{
 		var buf = new List<IqdbItem>();
 
-		foreach (var c in source) {
-			var iq = IqdbItem.ParseSource(c, r);
+		foreach (var collection in source) {
+			var iq = IqdbItem.ParseSource(collection, r);
 			buf.Add(iq);
 		}
 
@@ -256,8 +244,7 @@ public record IqdbItem : SearchResultItem, IParseableResultItem<IHtmlCollection<
 			Source         = src.TextContent,
 			Description    = caption.TextContent,
 			Thumbnail      = thumbnail,
-			ThumbnailTitle = thumbnailAlt
-
+			ThumbnailTitle = thumbnailAlt,
 		};
 		result.Site ??= uri?.Host;
 

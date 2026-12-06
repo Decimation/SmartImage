@@ -61,6 +61,8 @@ public partial class MainWindowViewModel : ViewModelBase
 
 	private readonly IObservable<bool> m_canOpenItem;
 
+	private readonly IObservable<bool> m_notSearching;
+
 	public IReadOnlyList<UploadEngineOption> UploadEngineOptions { get; }
 
 	public IReadOnlyList<ReactiveEnumOption<SearchEngineOptions>> SearchEngineItems { get; }
@@ -148,6 +150,10 @@ public partial class MainWindowViewModel : ViewModelBase
 		/* Can open item */
 
 		m_canOpenItem = this.WhenAnyValue(static x => x.SelectedItem, static item => item?.Url is not null);
+
+		/* Is not searching */
+
+		m_notSearching = SearchCommand.IsExecuting.Select(static executing => !executing);
 
 		/* Upload engine: dispose the previous engine whenever the selection changes */
 
@@ -285,7 +291,7 @@ public partial class MainWindowViewModel : ViewModelBase
 		}
 	}
 
-	[ReactiveCommand]
+	[ReactiveCommand(CanExecute = nameof(m_notSearching))]
 	private async Task CancelAsync()
 	{
 		await m_superCts.CancelAsync();
@@ -293,7 +299,7 @@ public partial class MainWindowViewModel : ViewModelBase
 		m_superCts = new CancellationTokenSource();
 	}
 
-	[ReactiveCommand]
+	[ReactiveCommand(CanExecute = nameof(m_notSearching))]
 	private async Task ClearAsync()
 	{
 		await CancelAsync();
@@ -313,7 +319,7 @@ public partial class MainWindowViewModel : ViewModelBase
 		AllocImageLoader.ClearCache();
 	}
 
-	[ReactiveCommand]
+	[ReactiveCommand(CanExecute = nameof(m_notSearching))]
 	private async Task ReloadAsync()
 	{
 		await CancelAsync();
@@ -359,23 +365,6 @@ public partial class MainWindowViewModel : ViewModelBase
 			}
 		}
 		await task;
-		
-
-		/*var ok = await scannable.ScanAsync(m_superCts.Token);
-
-		if (!ok) {
-			return;
-		}
-
-		scannable.TryCalculateSimilarity(Query?.AllocImage);
-
-		// ScanAsync returns early (true) if the item was already scanned,
-		// so only insert children that are not already displayed
-		var index = Items.IndexOf(scannable) + 1;
-
-		foreach (var child in scannable.ScannedItems.Where(x => !Items.Contains(x)).ToList()) {
-			Items.Insert(index++, child);
-		}*/
 	}
 
 	[ReactiveCommand]
@@ -386,9 +375,11 @@ public partial class MainWindowViewModel : ViewModelBase
 		}
 
 		// SearchResultItem/ScannedResultItem raise PropertyChanged for Similarity/Hash themselves
-		if (item is { HasHash: true, HasSimilarity: false }) {
+
+		if (item is { HasHash: true, /*HasSimilarity: false*/ }) {
 			item.TryCalculateSimilarity(Query?.AllocImage);
 		}
+
 	}
 
 	[ReactiveCommand]

@@ -122,7 +122,7 @@ public class GoogleLensEngine : WebSearchEngine<GoogleLensItem, IList<INode>>, I
 
 		//todo
 
-		if (query.AllocImage.IsUri) {
+		if (query.AllocImage.IsUrl) {
 			req = SearchUrlAsync(query, token);
 			res = await req.ConfigureAwait(false);
 		}

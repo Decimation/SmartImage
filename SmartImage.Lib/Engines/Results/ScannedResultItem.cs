@@ -16,7 +16,8 @@ using SmartImage.Lib.Utilities;
 
 namespace SmartImage.Lib.Engines.Results;
 
-public class ScannedResultItem : IChildResultItem, IAllocImageView<IAllocImage>, IAllocSourceItem<ScannedResultItem, IResultItem>, IDisposable, IResultItem, INotifyPropertyChanged
+public class ScannedResultItem : IChildResultItem, IAllocImageView<IAllocImage>, IAllocSourceItem<ScannedResultItem, IResultItem>, IDisposable, IResultItem,
+                                 INotifyPropertyChanged
 {
 
 	private static readonly ILogger s_logger = AppSupport.Factory.CreateLogger(nameof(ScannedResultItem));
@@ -133,7 +134,7 @@ public class ScannedResultItem : IChildResultItem, IAllocImageView<IAllocImage>,
 
 	public bool CalculateHash()
 	{
-		if (!HasHash && AllocImage is {HasSource: true}) {
+		if (!HasHash && AllocImage is { HasSource: true }) {
 			using var hashStream = AllocImage.GetSource();
 			Hash = HashExtensions.Hasher.Hash(hashStream);
 		}
@@ -164,6 +165,7 @@ public class ScannedResultItem : IChildResultItem, IAllocImageView<IAllocImage>,
 		OnPropertyChanged(propertyName);
 		return true;
 	}
+
 	public void Dispose()
 	{
 		AllocImage?.Dispose();

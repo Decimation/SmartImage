@@ -32,13 +32,13 @@ namespace SmartImage.Lib.Engines.Search;
 public sealed class YandexEngine : BaseSearchEngine, ICookiesReceiver, ISearchConfigReceiver
 {
 
-	#region 
+#region
 
 	public const string URL_YANDEX    = "https://yandex.com/";
 	public const string URL_YANDEX_RU = "https://yandex.ru/";
 	public const string HOST_YANDEX   = ".yandex";
 
-	#endregion
+#endregion
 
 	//"https://yandex.com/images/search?rpt=imageview&url="
 
@@ -102,24 +102,25 @@ public sealed class YandexEngine : BaseSearchEngine, ICookiesReceiver, ISearchCo
 			var json           = imagesAppNode.TryGetAttribute("data-state");
 
 			if (String.IsNullOrWhiteSpace(json)) {
-				throw new SmartImageException("Could not deserialize");
+				sr.ErrorMessage = "No payload returned";
+				sr.ResponseFlags = SearchResponseFlags.Error;
 			}
+			else {
+				var jsonNode = JsonNode.Parse(json);
+				var sites    = jsonNode["initialState"]["cbirSites"]["sites"];
+				var sitesObj = sites.Deserialize(YandexSiteContext.Default.YandexSiteArray);
 
+				var ocr     = jsonNode["initialState"]["cbirOcr"];
+				var ocrText = ocr["hasText"].GetValue<bool>() ? ocr["plainText"] : null;
+				sr.Overview = $"OCR: {ocrText}";
 
-			var jsonNode = JsonNode.Parse(json);
-			var sites    = jsonNode["initialState"]["cbirSites"]["sites"];
-			var sitesObj = sites.Deserialize(YandexSiteContext.Default.YandexSiteArray);
+				foreach (var site in sitesObj) {
+					// site.Root = sr;
+					var sri = site.ToItem(sr);
 
-			var ocr     = jsonNode["initialState"]["cbirOcr"];
-			var ocrText = ocr["hasText"].GetValue<bool>() ? ocr["plainText"] : null;
-			sr.Overview = $"OCR: {ocrText}";
-
-			foreach (var site in sitesObj) {
-				// site.Root = sr;
-				var sri = site.ToItem(sr);
-
-				// var sri = site;
-				sr.Results.Add(sri);
+					// var sri = site;
+					sr.Results.Add(sri);
+				}
 			}
 
 		}
@@ -218,7 +219,7 @@ public record YandexSite
 			Site        = Domain,
 			Source      = Url,
 			Thumbnail   = Thumb.Url.StartsWith("//") ? "https:" + Thumb.Url : Thumb.Url,
-			ExtraData    = this
+			ExtraData   = this
 		};
 	}
 

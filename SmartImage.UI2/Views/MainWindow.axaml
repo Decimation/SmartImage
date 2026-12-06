@@ -96,7 +96,7 @@
 
                     <ListBox.ContextMenu>
                         <ContextMenu>
-                            <MenuItem Command="{Binding GalleryDLItemCommand}" Header="gallery-dl" CommandParameter="{Binding SelectedItem }"></MenuItem>
+                            <MenuItem Command="{Binding GalleryDLItemCommand}" Header="gallery-dl" CommandParameter="{Binding SelectedItem}"></MenuItem>
                             <MenuItem Command="{Binding ScanItemCommand}" Header="Scan" CommandParameter="{Binding SelectedItem}"></MenuItem>
                             <MenuItem Command="{Binding HashItemCommand}" Header="Hash" CommandParameter="{Binding SelectedItem}"></MenuItem>
                         </ContextMenu>
@@ -180,10 +180,7 @@
                                 <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
 
                                     <asyncImageLoader:AdvancedImage Width="80" Height="80" Margin="0,0,8,0" x:Name="Img_Scanned"
-                                                                    Source="{Binding AllocImage, Converter={StaticResource AllocImageConverter}}" />
-                                    <!--
-                                    <asyncImageLoader:AdvancedImage Width="80" Height="80" Margin="0,0,8,0" x:Name="Img_Scanned"
-                                                                               Source="{Binding Url}" />-->
+                                                                    Source="{Binding AllocImage, Converter={StaticResource AllocImageConverter}, Mode=OneWay}" />
 
                                     <StackPanel Orientation="Vertical" Spacing="2">
 
