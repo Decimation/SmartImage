@@ -1,14 +1,7 @@
 ﻿using AngleSharp.Html.Dom;
-using Flurl.Http;
 using SmartImage.Lib.Engines.Results;
 using SmartImage.Lib.Images.Alloc;
-using System;
-using System.Collections.Generic;
-using System.Drawing;
-using System.Text;
-using System.Text.RegularExpressions;
 using System.Threading.Channels;
-using AngleSharp.Html.Parser;
 
 // ReSharper disable InconsistentNaming
 

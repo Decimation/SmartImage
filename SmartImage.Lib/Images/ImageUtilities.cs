@@ -2,7 +2,6 @@
 // 2023-07-08 @ 8:13 PM
 
 using AngleSharp.Html.Dom;
-using CliWrap;
 using Flurl.Http;
 using Microsoft.Extensions.Logging;
 using SixLabors.ImageSharp.Formats;
@@ -11,16 +10,8 @@ using SixLabors.ImageSharp.Formats.Gif;
 using SixLabors.ImageSharp.Formats.Jpeg;
 using SixLabors.ImageSharp.Formats.Png;
 using SmartImage.Lib.Utilities;
-using SmartImage.Lib.Utilities.Integration;
-using System.Collections.Concurrent;
-using System.Diagnostics;
-using System.Text;
 using System.Text.RegularExpressions;
-using System.Threading.Channels;
-using AngleSharp.Html.Parser;
 using AngleSharp.Io;
-using SmartImage.Lib.Engines.Results;
-using SmartImage.Lib.Images.Alloc;
 
 // ReSharper disable PrivateFieldCanBeConvertedToLocalVariable
 

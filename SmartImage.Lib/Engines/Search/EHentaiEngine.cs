@@ -1,9 +1,7 @@
 ﻿// Author: Deci | Project: SmartImage.Lib | Name: EHentaiEngine.cs
 // Date: 2024/06/06 @ 14:06:00
 
-using System.ComponentModel;
 using System.Diagnostics;
-using System.Net;
 using AngleSharp.Dom;
 using AngleSharp.Html.Parser;
 using AngleSharp.XPath;

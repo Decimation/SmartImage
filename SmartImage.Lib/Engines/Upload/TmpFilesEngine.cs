@@ -1,15 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Text.Json;
+﻿using System.Text.Json;
 using AngleSharp.Dom;
 using AngleSharp.Html.Parser;
 using Flurl.Http;
-using Kantan.Numeric;
 using SmartImage.Lib.Engines.Upload.Base;
 using SmartImage.Lib.Model;
 using SmartImage.Lib.Utilities;
-using SmartImage.Lib.Utilities.Diagnostics;
 
 namespace SmartImage.Lib.Engines.Upload;
 

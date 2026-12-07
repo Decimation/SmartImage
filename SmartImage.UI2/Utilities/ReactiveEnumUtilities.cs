@@ -1,10 +1,7 @@
-﻿using SmartImage.Lib.Engines.Search.Base;
-using SmartImage.UI2.Controls;
-using SmartImage.UI2.ViewModels;
+﻿using SmartImage.UI2.Controls;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 
 namespace SmartImage.UI2.Utilities;
 

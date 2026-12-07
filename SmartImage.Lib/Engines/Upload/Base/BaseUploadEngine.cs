@@ -3,7 +3,6 @@ using Microsoft.Extensions.Logging;
 using SmartImage.Lib.Engines.Search.Other;
 using SmartImage.Lib.Images.Alloc;
 using SmartImage.Lib.Utilities;
-using SmartImage.Lib.Utilities.Diagnostics;
 
 #pragma warning disable CS0618 // Type or member is obsolete
 #pragma warning disable CS0612

@@ -11,8 +11,6 @@ global using SizeIS = SixLabors.ImageSharp.Size;
 
 #endregion
 
-using CoenM.ImageHash;
-using CoenM.ImageHash.HashAlgorithms;
 using Kantan.Text;
 using SixLabors.ImageSharp.Processing;
 

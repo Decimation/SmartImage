@@ -1,7 +1,4 @@
-﻿using System.Net.Http.Headers;
-using System.Net.Mime;
-using Flurl.Http;
-using Microsoft.Net.Http.Headers;
+﻿using Flurl.Http;
 using SmartImage.Lib.Engines.Results;
 using SmartImage.Lib.Engines.Results.Enums;
 using SmartImage.Lib.Engines.Search.Base;

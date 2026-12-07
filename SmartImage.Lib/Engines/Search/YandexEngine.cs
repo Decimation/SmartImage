@@ -1,19 +1,15 @@
 // Author: Deci | Project: SmartImage.Lib | Name: YandexEngine.cs
 // Date: 2024/06/06 @ 14:06:00
 
-using System.Net;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
-using System.Text.RegularExpressions;
-using System.Web;
 using AngleSharp.Dom;
 using AngleSharp.Html.Parser;
 using AngleSharp.XPath;
 using Flurl;
 using Flurl.Http;
 using Kantan.Net.Utilities;
-using Kantan.Net.Web;
 using Microsoft.Extensions.Logging;
 using Microsoft.Net.Http.Headers;
 using SmartImage.Lib.Cookies;

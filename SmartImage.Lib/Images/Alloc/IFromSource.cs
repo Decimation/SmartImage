@@ -1,8 +1,6 @@
 ﻿// Author: Deci | Project: SmartImage.Lib | Name: IFromSource.cs
 // Date: 2026/02/28 @ 01:02:42
 
-using SmartImage.Lib.Engines.Results;
-
 namespace SmartImage.Lib.Images.Alloc;
 
 public interface IFromSource<TItem> /*where TItem : IAllocImage*/

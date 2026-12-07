@@ -1,9 +1,7 @@
 ﻿using Flurl.Http;
-using Flurl.Http.Content;
 using SmartImage.Lib.Engines.Search.Base;
 using SmartImage.Lib.Engines.Upload;
 using SmartImage.Lib.Model;
-using System.Collections;
 using SmartImage.Lib.Engines.Upload.Base;
 using SmartImage.Lib.Images.Alloc;
 

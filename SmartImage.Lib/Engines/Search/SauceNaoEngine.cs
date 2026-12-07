@@ -1,6 +1,5 @@
 ﻿// ReSharper disable UnusedMember.Global
 
-using System.Diagnostics;
 using System.Net;
 using System.Text.Json.Nodes;
 using AngleSharp.Dom;

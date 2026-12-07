@@ -2,10 +2,8 @@
 // Date: 2024/10/25 @ 12:10:45
 
 using FlareSolverrSharp;
-using FlareSolverrSharp.Solvers;
 using FlareSolverrSharp.Types;
 using Microsoft.Extensions.Logging;
-using SmartImage.Lib.Model;
 using SmartImage.Lib.Utilities;
 
 namespace SmartImage.Lib.Clients;

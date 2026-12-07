@@ -5,11 +5,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
-using ReactiveUI;
 using ReactiveUI.Avalonia;
-using ReactiveUI.Binding;
-using ReactiveUI.Primitives;
-using ReactiveUI.Primitives.Signals;
 using Avalonia.VisualTree;
 using SmartImage.UI2.ViewModels;
 

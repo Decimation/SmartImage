@@ -2,7 +2,6 @@
 
 // ReSharper disable UnusedMember.Global
 
-using Flurl.Http;
 using Flurl.Http.Content;
 using SmartImage.Lib.Engines.Upload.Base;
 using SmartImage.Lib.Utilities;

@@ -2,8 +2,6 @@
 using SmartImage.Lib.Engines.Results;
 using SmartImage.Lib.Images.Alloc;
 using SmartImage.Lib.Utilities.Integration;
-using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.Text;
 using System.Threading.Channels;

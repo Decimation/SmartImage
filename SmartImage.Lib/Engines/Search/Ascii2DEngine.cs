@@ -1,7 +1,6 @@
 ﻿// Author: Deci | Project: SmartImage.Lib | Name: Ascii2DEngine.cs
 // Date: 2024/06/06 @ 14:06:00
 
-using System.Net;
 using AngleSharp.Dom;
 using AngleSharp.Html.Dom;
 using AngleSharp.Html.Parser;

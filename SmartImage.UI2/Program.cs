@@ -27,7 +27,6 @@ global using CA = JetBrains.Annotations.ContractAnnotationAttribute;
 using Avalonia;
 using System;
 using ReactiveUI.Avalonia;
-using SmartImage.UI2.ViewModels;
 
 namespace SmartImage.UI2;
 

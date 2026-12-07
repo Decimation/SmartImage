@@ -11,8 +11,6 @@ using Flurl.Http;
 using Kantan.Net.Utilities;
 using Kantan.Text;
 using Microsoft.Extensions.Logging;
-using System.Diagnostics;
-using System.Text;
 using SmartImage.Lib.Engines.Results;
 using SmartImage.Lib.Engines.Search.Base;
 

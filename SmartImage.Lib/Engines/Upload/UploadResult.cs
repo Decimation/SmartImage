@@ -1,8 +1,6 @@
 ﻿// Read S SmartImage.Lib BaseUploadResponse.cs
 // 2023-05-28 @ 7:49 PM
 
-using System.Text.Json.Serialization;
-using SmartImage.Lib.Engines.Upload.Base;
 using SmartImage.Lib.Model;
 
 namespace SmartImage.Lib.Engines.Upload;

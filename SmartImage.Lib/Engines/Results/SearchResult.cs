@@ -1,11 +1,6 @@
-﻿using JetBrains.Annotations;
-using Kantan.Diagnostics;
-using SmartImage.Lib.Utilities;
+﻿using Kantan.Diagnostics;
 using System.ComponentModel;
 using System.Diagnostics;
-using System.Diagnostics.CodeAnalysis;
-using System.Threading.Channels;
-using SmartImage.Lib.Model;
 using SmartImage.Lib.Engines.Search.Base;
 using SmartImage.Lib.Engines.Results.Enums;
 

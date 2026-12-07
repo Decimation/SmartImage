@@ -5,7 +5,6 @@ using System.Globalization;
 using Flurl.Http;
 using Flurl.Http.Content;
 using Microsoft.Net.Http.Headers;
-using SmartImage.Lib.Utilities;
 
 namespace SmartImage.Lib.Engines.Upload.Base;
 

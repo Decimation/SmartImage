@@ -4,8 +4,6 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.Globalization;
-using Kantan.Text;
 using Kantan.Utilities;
 using ReactiveUI;
 using ReactiveUI.Primitives;

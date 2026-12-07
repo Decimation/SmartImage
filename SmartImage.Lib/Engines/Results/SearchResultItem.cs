@@ -2,19 +2,13 @@
 // Date: 2026/02/28 @ 19:02:49
 
 using CoenM.ImageHash;
-using Flurl.Http;
-using Microsoft.IO;
 using SmartImage.Lib.Images;
-using SmartImage.Lib.Images.Alloc;
 using SmartImage.Lib.Model;
 using SmartImage.Lib.Utilities;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Numerics;
 using System.Text;
-using System.Threading.Channels;
-using System.Xml.Linq;
-using SixLabors.ImageSharp.Formats;
 
 namespace SmartImage.Lib.Engines.Results;
 
