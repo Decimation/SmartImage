@@ -89,6 +89,7 @@ public partial class MainWindowViewModel : ViewModelBase
 	private SearchClient m_client;
 
 	private ImageScannerBase m_scanner;
+	private ImageScannerBase m_gdlSCanner;
 
 #region Reactive properties
 
@@ -146,8 +147,9 @@ public partial class MainWindowViewModel : ViewModelBase
 	{
 		m_inputBlacklist = new List<string>();
 
-		Config    = new SearchConfig();
-		m_scanner = new ImageScannerBase() { Options = ImageScannerOptions.Heuristic };
+		Config       = new SearchConfig();
+		m_scanner    = new ImageScannerBase() { Options = ImageScannerOptions.Heuristic };
+		m_gdlSCanner = new GalleryDLScanner() { Options = m_scanner.Options };
 
 		SearchEngineItems = ReactiveEnumUtilities.CreateOptions(ValidSearchOptions, this.WhenAnyValue(static mwvm => mwvm.Config.SearchEngines),
 		                                                        () => Config.SearchEngines, sv => { Config.SearchEngines = sv; });
@@ -407,8 +409,7 @@ public partial class MainWindowViewModel : ViewModelBase
 		}
 	}
 
-	[ReactiveCommand(CanExecute = nameof(m_canScan))]
-	private async Task ScanItemAsync(IResultItem? item)
+	private async Task ScanItemXAsync(IResultItem? item, ImageScannerBase scanner, CancellationToken token)
 	{
 		if (item is not IScannableItem scannable || scannable is { HasScannedItems: true }) {
 			return;
@@ -419,10 +420,10 @@ public partial class MainWindowViewModel : ViewModelBase
 			SingleWriter = true,
 		});
 
-		var task = m_scanner.ScanAsync(scannable, ch.Writer, m_scanCts.Token);
+		var task = scanner.ScanAsync(scannable, ch.Writer, token);
 		var node = FindNode(scannable);
 
-		while (await ch.Reader.WaitToReadAsync(m_scanCts.Token)) {
+		while (await ch.Reader.WaitToReadAsync(token)) {
 			if (ch.Reader.TryRead(out var scnItem)) {
 				scannable.ScannedItems.Add(scnItem);
 
@@ -433,6 +434,12 @@ public partial class MainWindowViewModel : ViewModelBase
 		}
 
 		await task;
+	}
+
+	[ReactiveCommand(CanExecute = nameof(m_canScan))]
+	private Task ScanItemAsync(IResultItem? item)
+	{
+		return ScanItemXAsync(item, m_scanner, m_scanCts.Token);
 	}
 
 	[ReactiveCommand]
@@ -451,46 +458,14 @@ public partial class MainWindowViewModel : ViewModelBase
 	}
 
 	[ReactiveCommand(CanExecute = nameof(m_canGalleryDL))]
-	private async Task GalleryDLItemAsync(IResultItem? item)
+	private Task GalleryDLItemAsync(IResultItem? item)
 	{
-		if (item is not IScannableItem
-		    {
-			    /*HasScannedItems: false*/
-		    } sri) {
-			return;
-		}
-
-		var token   = m_superCts.Token;
-		var ch      = Channel.CreateUnbounded<Url>();
-		var gdlTask = ImageScanner.RunGalleryDLAsync(sri.Url, ch.Writer, token);
-		var node    = FindNode(sri);
+		var gdlTask = ScanItemXAsync(item, m_gdlSCanner, m_gdlCts.Token);
 
 		// Release the reader if gallery-dl fails or is cancelled without completing the writer
-		_ = gdlTask.ContinueWith(static (_, state) => ((ChannelWriter<Url>) state!).TryComplete(),
-		                         ch.Writer, TaskScheduler.Default);
-
-		try {
-			while (await ch.Reader.WaitToReadAsync(token)) {
-				var res = await ch.Reader.ReadAsync(token);
-
-				if (res is null) {
-					continue;
-				}
-
-				var resAi = await AllocImageStream.FromSourceAsync(res, ct: token);
-
-				if (resAi is { HasImage: true }) {
-					var scn = new ScannedResultItem(sri, resAi);
-					sri.ScannedItems.Add(scn);
-					sri.TryCalculateSimilarity(Query?.AllocImage);
-
-					AddChild(node, scn);
-				}
-			}
-		}
-		finally {
-			await gdlTask;
-		}
+		/*_ = gdlTask.ContinueWith(static (_, state) => ((ChannelWriter<Url>) state!).TryComplete(),
+		                         ch.Writer, TaskScheduler.Default);*/
+		return gdlTask;
 	}
 
 #endregion

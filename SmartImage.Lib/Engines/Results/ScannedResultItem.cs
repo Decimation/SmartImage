@@ -178,4 +178,9 @@ public class ScannedResultItem : IChildResultItem, IAllocImageView<IAllocImage>,
 		AllocImage?.Dispose();
 	}
 
+	public override string ToString()
+	{
+		return $"[Scanned] | Parent: {Parent} | {AllocImage}";
+	}
+
 }

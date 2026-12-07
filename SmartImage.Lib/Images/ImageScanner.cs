@@ -141,9 +141,13 @@ public static partial class ImageScanner
 		var imgUrlsExt = r_imgExt().Matches(html).Select(static m => m.Value);
 		var imgUrls    = imgUrlsSrc.Concat(imgUrlsExt);
 
-		Match  baseMatch = r_imgHtml().Match(html);
-		string baseUrl;
+		if (heuristicFilter) {
+			imgUrls = imgUrls.Where(static u => !UrlSegmentBlacklist.Any(u.Contains));
+		}
 
+		Match  baseMatch = r_imgHtml().Match(html);
+
+		string baseUrl;
 		if (baseMatch.Success) {
 			baseUrl = baseMatch.Groups["url"].Value.TrimEnd(URL_DELIM);
 		}
@@ -166,10 +170,6 @@ public static partial class ImageScanner
 
 			return Url.IsValid(e);
 		});
-
-		if (heuristicFilter) {
-			imgUrls = imgUrls.Where(static u => !UrlSegmentBlacklist.Any(u.Contains));
-		}
 
 		var abs = imgUrls.Select(u =>
 		{
@@ -260,56 +260,5 @@ public static partial class ImageScanner
 	}
 
 #endregion
-
-	public static async Task RunGalleryDLAsync(Url cri, ChannelWriter<Url> cw, CancellationToken ct = default)
-	{
-		// TODO: TEST
-
-		if (!BaseOSIntegration.Integration.IsGalleryDLInstalled) {
-			goto ret;
-		}
-
-		var sbErr = new StringBuilder();
-		var sbOut = new StringBuilder();
-
-		// ReSharper disable once AssignNullToNotNullAttribute
-		var cmd = Cli.Wrap(BaseOSIntegration.Integration.GalleryDLPath)
-		             .WithArguments([$"-G", cri])
-		             .WithValidation(CommandResultValidation.None)
-		             .WithStandardOutputPipe(PipeTarget.ToDelegate(HandleLineAsync))
-		             .WithStandardErrorPipe(PipeTarget.ToStringBuilder(sbErr));
-
-
-		var cr = await cmd.ExecuteAsync(ct);
-		var s2 = sbErr.ToString().Split(Environment.NewLine);
-
-		if (!cr.IsSuccess) {
-			Debugger.Break();
-			goto ret;
-		}
-
-	ret:
-		cw.TryComplete();
-
-		return;
-
-		Task HandleLineAsync(string s)
-		{
-			return cw.WriteAsync(s).AsTask();
-		}
-
-		/*async Task HandleLineAsync(string s, CancellationToken token)
-		{
-			var uni = await AllocImage.FromSourceAsync(s, ct: token);
-
-			// var uni = await ScannedResultItem.FromResult(s, new ScannedResultItem(cri, null), token);
-			var b = cw.TryWrite(uni);
-
-			if (uni != null) {
-			}
-
-			token.ThrowIfCancellationRequested();
-		}*/
-	}
 
 }

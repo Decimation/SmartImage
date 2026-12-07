@@ -30,7 +30,7 @@ public class ImageScannerBase
 	/// <summary>
 	/// Parses image URLS using <see cref="IHtmlDocument.Links"/> and <see cref="IHtmlDocument.Images"/>
 	/// </summary>
-	public IEnumerable<string> ParseImageUrls(string html, Url url)
+	public virtual IEnumerable<string> ParseImageUrls(string html, Url url)
 	{
 		var heuristic = Options.HasFlag(ImageScannerOptions.Heuristic);
 		var heuUrls   = ImageScanner.ParseImageUrls(html, url, heuristic);
@@ -88,6 +88,7 @@ public class ImageScannerBase
 
 						if (filtOk) {
 							var srAiUrl = TAllocSource.Parse(item, curAi);
+							// item.ScannedItems.Add(srAiUrl);
 							ok = cw.TryWrite(srAiUrl); //todo
 						}
 					}
