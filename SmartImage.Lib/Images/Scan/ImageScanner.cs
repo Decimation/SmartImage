@@ -12,9 +12,9 @@ using AngleSharp.Html.Parser;
 
 // ReSharper disable InconsistentNaming
 
-namespace SmartImage.Lib.Images;
+namespace SmartImage.Lib.Images.Scan;
 
-public class ImageScannerBase
+public class ImageScanner
 {
 
 	// public IFlurlClient Client { get; protected set; }
@@ -23,7 +23,7 @@ public class ImageScannerBase
 
 	public ImageScannerOptions Options { get; set; }
 
-	public ImageScannerBase()
+	public ImageScanner()
 	{
 	}
 
@@ -33,7 +33,7 @@ public class ImageScannerBase
 	public virtual IEnumerable<string> ParseImageUrls(string html, Url url)
 	{
 		var heuristic = Options.HasFlag(ImageScannerOptions.Heuristic);
-		var heuUrls   = ImageScanner.ParseImageUrls(html, url, heuristic);
+		var heuUrls   = ImageUtilities.ParseImageUrls(html, url, heuristic);
 
 		return heuUrls;
 	}

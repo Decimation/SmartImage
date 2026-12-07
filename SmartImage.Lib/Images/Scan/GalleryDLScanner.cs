@@ -7,10 +7,11 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Text;
 using System.Threading.Channels;
+// ReSharper disable InconsistentNaming
 
-namespace SmartImage.Lib.Images;
+namespace SmartImage.Lib.Images.Scan;
 
-public class GalleryDLScanner : ImageScannerBase
+public class GalleryDLScanner : ImageScanner
 {
 
 	public GalleryDLScanner() : base() { }

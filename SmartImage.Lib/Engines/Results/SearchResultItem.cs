@@ -219,7 +219,7 @@ public record SearchResultItem : IResultItem, IComparable<SearchResultItem>, ICo
 	{
 		if (!HasThumbnail) {
 			try {
-				using var response    = await ImageScanner.GetResponseAsync(Thumbnail, ct);
+				using var response    = await ImageUtilities.GetResponseAsync(Thumbnail, ct);
 				var       responseStr = await response.GetStreamAsync();
 				ThumbnailImage = await ImImage.LoadAsync(responseStr, ct);
 			}
@@ -251,7 +251,7 @@ public record SearchResultItem : IResultItem, IComparable<SearchResultItem>, ICo
 			SingleWriter = true,
 		});
 
-		var task =  ImageScanner.ScanAsync(this, ch.Writer, ct);
+		var task =  ImageUtilities.ScanAsync(this, ch.Writer, ct);
 		 
 		while (await ch.Reader.WaitToReadAsync(ct)) {
 			if (ch.Reader.TryRead(out var scnItem)) {

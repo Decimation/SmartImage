@@ -46,7 +46,7 @@ public class AllocImageFile : AllocImageStream
 			f = new FileInfo(s);
 		}
 
-		return f != null && ImageScanner.FormatExtensions.Contains(f.Extension[1..]);
+		return f != null && ImageUtilities.FormatExtensions.Contains(f.Extension[1..]);
 	}
 
 }

@@ -32,8 +32,8 @@ using SmartImage.Lib;
 using SmartImage.Lib.Engines.Results;
 using SmartImage.Lib.Engines.Search.Base;
 using SmartImage.Lib.Engines.Upload.Base;
-using SmartImage.Lib.Images;
 using SmartImage.Lib.Images.Alloc;
+using SmartImage.Lib.Images.Scan;
 using SmartImage.Lib.Model;
 using SmartImage.Lib.Utilities.Diagnostics;
 using SmartImage.UI2.Controls;
@@ -88,8 +88,8 @@ public partial class MainWindowViewModel : ViewModelBase
 
 	private SearchClient m_client;
 
-	private ImageScannerBase m_scanner;
-	private ImageScannerBase m_gdlSCanner;
+	private ImageScanner m_scanner;
+	private ImageScanner m_gdlSCanner;
 
 #region Reactive properties
 
@@ -148,7 +148,7 @@ public partial class MainWindowViewModel : ViewModelBase
 		m_inputBlacklist = new List<string>();
 
 		Config       = new SearchConfig();
-		m_scanner    = new ImageScannerBase() { Options = ImageScannerOptions.Heuristic };
+		m_scanner    = new ImageScanner() { Options = ImageScannerOptions.Heuristic };
 		m_gdlSCanner = new GalleryDLScanner() { Options = m_scanner.Options };
 
 		SearchEngineItems = ReactiveEnumUtilities.CreateOptions(ValidSearchOptions, this.WhenAnyValue(static mwvm => mwvm.Config.SearchEngines),
@@ -409,7 +409,7 @@ public partial class MainWindowViewModel : ViewModelBase
 		}
 	}
 
-	private async Task ScanItemXAsync(IResultItem? item, ImageScannerBase scanner, CancellationToken token)
+	private async Task ScanItemXAsync(IResultItem? item, ImageScanner scanner, CancellationToken token)
 	{
 		if (item is not IScannableItem scannable || scannable is { HasScannedItems: true }) {
 			return;

@@ -34,7 +34,7 @@ public class AllocImageUrl : AllocImageStream, IUrl
 			goto ret;
 		}
 
-		response = await ImageScanner.GetResponseAsync(Url, ct);
+		response = await ImageUtilities.GetResponseAsync(Url, ct);
 
 		if (response is null or {StatusCode: 403}) {
 			goto ret;
@@ -65,7 +65,7 @@ public class AllocImageUrl : AllocImageStream, IUrl
 
 		var scheme = u.Scheme;
 
-		return ImageScanner.LegalSchemeWhitelist.Contains(scheme);
+		return ImageUtilities.LegalSchemeWhitelist.Contains(scheme);
 	}
 
 
