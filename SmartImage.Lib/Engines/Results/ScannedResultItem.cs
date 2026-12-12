@@ -13,13 +13,7 @@ using SmartImage.Lib.Utilities;
 
 namespace SmartImage.Lib.Engines.Results;
 
-public interface IScannedParse<out T> where T : IFromSourceItem<T, IResultItem>
-{
-	static abstract T Parse(IResultItem paItem, IAllocImage allocImage);
-}
-
-public class ScannedResultItem : IChildResultItem, IAllocImageView<IAllocImage>, IFromSourceItem<ScannedResultItem, IResultItem>, IDisposable, IResultItem,
-                                 INotifyPropertyChanged, IScannedParse<ScannedResultItem>
+public class ScannedResultItem : IChildResultItem, IAllocImageView<IAllocImage>, IResultItem, IParseableFromResult<ScannedResultItem>
 {
 
 	public SearchResult Root { get; }
@@ -41,11 +35,6 @@ public class ScannedResultItem : IChildResultItem, IAllocImageView<IAllocImage>,
 		Root       = parent.Root;
 		IsChild    = true;
 		AllocImage = allocImg ?? new AllocImageUrl(parent.Url);
-	}
-
-	public static ScannedResultItem Parse(IResultItem paItem, IAllocImage allocImage)
-	{
-		return new ScannedResultItem(paItem, allocImage);
 	}
 
 	public int? Width
@@ -101,7 +90,7 @@ public class ScannedResultItem : IChildResultItem, IAllocImageView<IAllocImage>,
 		get => field ?? Parent.Time;
 		internal set;
 	}
-
+	
 	public double? Similarity
 	{
 		get => field ?? Parent.Similarity;
@@ -134,6 +123,18 @@ public class ScannedResultItem : IChildResultItem, IAllocImageView<IAllocImage>,
 	public bool HasHash => Hash is not null;
 
 	public Url Url => ((AllocImageUrl) AllocImage).Url;
+
+	public static ScannedResultItem Parse(IResultItem paItem, IAllocImage allocImage)
+	{
+		return new ScannedResultItem(paItem, allocImage);
+	}
+
+	/*public static async Task<ScannedResultItem> FromSourceAsync(IResultItem       src, bool autoInit = true, bool autoDisposeOnError = true,
+	                                                            CancellationToken ct = default)
+	{
+		var ai = await AllocImageStream.FromSourceAsync(src.Url, autoInit, autoDisposeOnError, ct);
+		return new ScannedResultItem(src, ai);
+	}*/
 
 	public event PropertyChangedEventHandler PropertyChanged;
 

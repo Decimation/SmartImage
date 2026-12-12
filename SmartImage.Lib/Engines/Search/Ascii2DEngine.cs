@@ -89,7 +89,7 @@ public sealed class Ascii2DEngine : WebSearchEngine<Ascii2DItem, IList<INode>>, 
 
 	protected override ValueTask<IEnumerable<Ascii2DItem>> ParseDataToItems(IList<INode> source, SearchResult r)
 	{
-		return ValueTask.FromResult(source.Select(node => Ascii2DItem.ParseSource(node, r)));
+		return ValueTask.FromResult(source.Select(node => Ascii2DItem.Parse(node, r)));
 	}
 
 	protected override async Task<IDocument> GetSourceAsync(SearchResult sr, SearchQuery query, CancellationToken token = default)
@@ -180,12 +180,13 @@ public sealed class Ascii2DEngine : WebSearchEngine<Ascii2DItem, IList<INode>>, 
 
 	public override void Dispose()
 	{
+		base.Dispose();
 		m_fsClient?.Dispose();
 	}
 
 }
 
-public record Ascii2DItem : SearchResultItem, IParseableResultItem<INode, Ascii2DItem>
+public record Ascii2DItem : SearchResultItem, IParseableResultItem<Ascii2DItem, INode>
 {
 
 	public string HashString { get; private set; }
@@ -194,7 +195,7 @@ public record Ascii2DItem : SearchResultItem, IParseableResultItem<INode, Ascii2
 
 	private Ascii2DItem(SearchResult r) : base(r) { }
 
-	public static Ascii2DItem ParseSource(INode nx, SearchResult r)
+	public static Ascii2DItem Parse(INode nx, SearchResult r)
 	{
 		var sri = new Ascii2DItem(r);
 

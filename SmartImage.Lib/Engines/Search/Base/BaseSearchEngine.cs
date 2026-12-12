@@ -239,7 +239,10 @@ public abstract class BaseSearchEngine : INamedEnumOption<SearchEngineOptions>, 
 		return (Name != null ? Name.GetHashCode() : 0);
 	}
 
-	public abstract void Dispose();
+	public virtual void Dispose()
+	{
+		Logger.LogDebug("Disposing engine {Name}", Name);
+	}
 
 	public static bool operator ==([CBN] BaseSearchEngine left, [CBN] BaseSearchEngine right)
 		=> Equals(left, right);

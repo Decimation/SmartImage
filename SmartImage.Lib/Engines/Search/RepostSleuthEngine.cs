@@ -36,8 +36,6 @@ public sealed class RepostSleuthEngine : BaseSearchEngine, IDisposable
 
 	public override SearchEngineOptions Option => SearchEngineOptions.RepostSleuth;
 
-	public override void Dispose() { }
-
 
 	public override async Task<SearchResult> GetResultAsync(SearchQuery query, CancellationToken ct = default)
 	{

@@ -2,6 +2,7 @@
 using SmartImage.Lib.Engines.Results;
 using SmartImage.Lib.Images.Alloc;
 using System.Threading.Channels;
+using SmartImage.Lib.Model;
 
 // ReSharper disable InconsistentNaming
 
@@ -43,7 +44,7 @@ public class ImageScanner
 		=> ScanAsync<ScannedResultItem>(item, cw, ct);
 
 	public virtual async Task<bool> ScanAsync<TAllocSource>(IScannableItem item, ChannelWriter<TAllocSource> cw, CancellationToken ct = default)
-		where TAllocSource : IFromSourceItem<TAllocSource, IResultItem>, IScannedParse<TAllocSource>
+		where TAllocSource : IParseableFromResult<TAllocSource>
 	{
 		// todo: static abstract T for AllocImageStream
 		var ai = await AllocImageStream.FromSourceAsync(item.Url, autoInit: true, autoDisposeOnError: false, ct);

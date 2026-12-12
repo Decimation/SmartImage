@@ -115,7 +115,7 @@ public class IqdbEngine : WebSearchEngine<IqdbItem, IEnumerable<IHtmlCollection<
 		var buf = new List<IqdbItem>();
 
 		foreach (var collection in source) {
-			var iq = IqdbItem.ParseSource(collection, r);
+			var iq = IqdbItem.Parse(collection, r);
 			buf.Add(iq);
 		}
 
@@ -150,18 +150,18 @@ public class IqdbEngine : WebSearchEngine<IqdbItem, IEnumerable<IHtmlCollection<
 
 	public override void Dispose()
 	{
-		// base.Dispose();
+		base.Dispose();
 		GC.SuppressFinalize(this);
 	}
 
 }
 
-public record IqdbItem : SearchResultItem, IParseableResultItem<IHtmlCollection<IElement>, IqdbItem>
+public record IqdbItem : SearchResultItem, IParseableResultItem<IqdbItem, IHtmlCollection<IElement>>
 {
 
 	private IqdbItem(SearchResult r) : base(r) { }
 
-	public static IqdbItem ParseSource(IHtmlCollection<IElement> tr, SearchResult r)
+	public static IqdbItem Parse(IHtmlCollection<IElement> tr, SearchResult r)
 	{
 		var caption = tr[0];
 		var img     = tr[1];

@@ -18,7 +18,7 @@ public sealed class SearchClient : IDisposable /*ISearchConfigReceiver*/
 
 	public bool IsComplete { get; private set; }
 
-	public IEnumerable<BaseSearchEngine> Engines { get; private set; }
+	public List<BaseSearchEngine> Engines { get; private set; }
 
 	/// <summary>
 	/// Toggle to <see cref="LoadEnginesAsync"/> regardless of <see cref="ConfigApplied"/> after which <see cref="ReapplyConfigSet"/> value is toggled
@@ -36,7 +36,7 @@ public sealed class SearchClient : IDisposable /*ISearchConfigReceiver*/
 		Config        = cfg;
 		ConfigApplied = false;
 		IsRunning     = false;
-		Engines       = BaseSearchEngine.GetSelectedEngines(Config.SearchEngines);
+		Engines       = [];
 	}
 
 	static SearchClient() { }
@@ -96,8 +96,8 @@ public sealed class SearchClient : IDisposable /*ISearchConfigReceiver*/
 
 		try {
 			if (!ConfigApplied || ReapplyConfigSet) {
-				await LoadEnginesAsync(Config, token);
-				ConfigApplied   = true;
+				Engines          = await LoadEnginesAsync(Config, token);
+				ConfigApplied    = true;
 				ReapplyConfigSet = false;
 			}
 
@@ -123,14 +123,23 @@ public sealed class SearchClient : IDisposable /*ISearchConfigReceiver*/
 
 		return true;
 	}
-	
-	private async ValueTask<bool> LoadEnginesAsync(SearchConfig cfg, CancellationToken ct = default)
+
+	private async ValueTask<List<BaseSearchEngine>> LoadEnginesAsync(SearchConfig cfg, CancellationToken ct = default)
 	{
-		Config = cfg;
 		s_logger.LogTrace("Loading engines");
+
+		Config = cfg;
+
+		foreach (var engine in Engines) {
+			engine?.Dispose();
+		}
+		Engines.Clear();
+
+		var selEngines = BaseSearchEngine.GetSelectedEngines(Config.SearchEngines).ToList();
+
 		var ok = false;
 
-		foreach (BaseSearchEngine engine in Engines) {
+		foreach (BaseSearchEngine engine in selEngines) {
 			var engOk = await engine.ApplyConfigAsync(Config, ct);
 			s_logger.LogTrace("Applying config to {Engine} -> {Ok}", engine.Name, engOk);
 			ok |= engOk;
@@ -138,7 +147,7 @@ public sealed class SearchClient : IDisposable /*ISearchConfigReceiver*/
 
 		s_logger.LogDebug("Loaded engines");
 
-		return ok;
+		return selEngines;
 	}
 
 	[return: MN]
@@ -223,7 +232,7 @@ public sealed class SearchClient : IDisposable /*ISearchConfigReceiver*/
 
 	public void Dispose()
 	{
-		s_logger.LogDebug("Disposing {Cfg}", Config);
+		s_logger.LogDebug("Client: disposing {Cfg}", Config);
 
 		foreach (BaseSearchEngine engine in Engines) {
 			engine.Dispose();
@@ -232,7 +241,7 @@ public sealed class SearchClient : IDisposable /*ISearchConfigReceiver*/
 		Engines = [];
 
 
-		ConfigApplied = false;
+		ConfigApplied    = false;
 		ReapplyConfigSet = false;
 		CompleteSearchAsync();
 	}

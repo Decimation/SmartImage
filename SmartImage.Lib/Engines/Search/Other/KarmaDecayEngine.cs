@@ -15,8 +15,6 @@ public sealed class KarmaDecayEngine : BaseSearchEngine
 
 	
 
-	public override void Dispose() { }
-
 	/*protected override async Task<List<INode>> GetNodesAsync(IDocument doc)
 	{
 		var results = doc.QuerySelectorAll(NodesSelector).Cast<INode>().ToList();

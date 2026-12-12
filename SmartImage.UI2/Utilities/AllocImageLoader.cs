@@ -86,9 +86,7 @@ public static class AllocImageLoader
 				return Task.FromResult<ResolvedImageSource?>(null);
 			}
 
-			if (!s_registry.TryGetValue(src, out var weak)
-			    || !weak.TryGetTarget(out var allocImg)
-			    || !allocImg.HasSource) {
+			if (!s_registry.TryGetValue(src, out var weak) || !weak.TryGetTarget(out var allocImg) || !allocImg.HasSource) {
 				s_registry.TryRemove(src, out _);
 				throw new InvalidOperationException($"{src} is no longer available");
 			}

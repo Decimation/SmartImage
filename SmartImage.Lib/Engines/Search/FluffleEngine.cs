@@ -91,6 +91,7 @@ public class FluffleEngine : BaseSearchEngine, IDisposable
 
 	public override void Dispose()
 	{
+		base.Dispose();
 		GC.SuppressFinalize(this);
 	}
 

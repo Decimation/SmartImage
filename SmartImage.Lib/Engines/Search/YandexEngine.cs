@@ -138,8 +138,6 @@ public sealed class YandexEngine : BaseSearchEngine, ICookiesReceiver, ISearchCo
 	}
 
 
-	public override void Dispose() { }
-
 	public override async ValueTask<bool> ApplyConfigAsync(SearchConfig cfg, CancellationToken ct = default)
 	{
 		//todo

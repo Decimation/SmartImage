@@ -158,7 +158,7 @@ public sealed class EHentaiEngine : WebSearchEngine<EhResult, IList<INode>>, ICo
 
 	protected override ValueTask<IEnumerable<EhResult>> ParseDataToItems(IList<INode> source, SearchResult r)
 	{
-		return ValueTask.FromResult(source.Select(node => EhResult.ParseSource(node, r)));
+		return ValueTask.FromResult(source.Select(node => EhResult.Parse(node, r)));
 	}
 
 	/*
@@ -264,6 +264,7 @@ public sealed class EHentaiEngine : WebSearchEngine<EhResult, IList<INode>>, ICo
 
 	public override void Dispose()
 	{
+		base.Dispose();
 		// m_client.Dispose();
 		// m_clientHandler.Dispose();
 		Jar.Clear();
@@ -273,7 +274,7 @@ public sealed class EHentaiEngine : WebSearchEngine<EhResult, IList<INode>>, ICo
 
 }
 
-public sealed record EhResult : SearchResultItem, IParseableResultItem<INode, EhResult>
+public sealed record EhResult : SearchResultItem, IParseableResultItem<EhResult, INode>
 {
 
 	public string TypeString { get; private set; }
@@ -291,7 +292,7 @@ public sealed record EhResult : SearchResultItem, IParseableResultItem<INode, Eh
 		Tags = [];
 	}
 
-	public static EhResult ParseSource(INode n, SearchResult sr)
+	public static EhResult Parse(INode n, SearchResult sr)
 	{
 		// ReSharper disable InconsistentNaming
 		var eh = new EhResult(sr);

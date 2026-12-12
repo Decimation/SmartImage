@@ -283,8 +283,6 @@ public sealed class SauceNaoEngine : WebSearchEngine<SauceNaoResultItem, IList<I
 		return url.QueryParams.Contains("lookup_type");
 	}
 
-	public override void Dispose() { }
-
 }
 
 /// <summary>

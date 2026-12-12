@@ -81,7 +81,7 @@ public class GoogleLensEngine : WebSearchEngine<GoogleLensItem, IList<INode>>, I
 		var buf = new List<GoogleLensItem>(source.Count);
 
 		foreach (INode node in source) {
-			buf.Add(GoogleLensItem.ParseSource(node, r));
+			buf.Add(GoogleLensItem.Parse(node, r));
 		}
 
 		return ValueTask.FromResult<IEnumerable<GoogleLensItem>>(buf);
@@ -199,8 +199,6 @@ public class GoogleLensEngine : WebSearchEngine<GoogleLensItem, IList<INode>>, I
 		return base.GetRawUrl(query);
 	}
 
-	public override void Dispose() { }
-
 	public override async ValueTask<bool> ApplyConfigAsync(SearchConfig cfg, CancellationToken ct = default)
 	{
 		var ok = await base.ApplyConfigAsync(cfg, ct);
@@ -219,7 +217,7 @@ public class GoogleLensEngine : WebSearchEngine<GoogleLensItem, IList<INode>>, I
 
 }
 
-public record GoogleLensItem : SearchResultItem, IParseableResultItem<INode, GoogleLensItem>
+public record GoogleLensItem : SearchResultItem, IParseableResultItem<GoogleLensItem, INode>
 {
 
 	// public string SiteName { get; private set; }
@@ -231,7 +229,7 @@ public record GoogleLensItem : SearchResultItem, IParseableResultItem<INode, Goo
 
 	private GoogleLensItem(SearchResult r) : base(r) { }
 
-	public static GoogleLensItem ParseSource(INode n, SearchResult r)
+	public static GoogleLensItem Parse(INode n, SearchResult r)
 	{
 		var gli = new GoogleLensItem(r);
 

@@ -47,6 +47,4 @@ public sealed class ImgOpsEngine : BaseSearchEngine, IUploadEngine
 		throw new NotImplementedException();
 	}
 
-	public override void Dispose() { }
-
 }

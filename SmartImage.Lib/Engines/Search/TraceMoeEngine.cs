@@ -130,8 +130,6 @@ public sealed class TraceMoeEngine : BaseSearchEngine, IDisposable
 	}
 
 
-	public override void Dispose() { }
-
 }
 
 // TODO: refactor serialized objects to support polymorphism

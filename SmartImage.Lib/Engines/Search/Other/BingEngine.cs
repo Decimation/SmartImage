@@ -16,8 +16,6 @@ public sealed class BingEngine : BaseSearchEngine
 
 	public override SearchEngineOptions Option => SearchEngineOptions.Bing;
 
-	public override void Dispose() { }
-
 	// Parsing does not seem feasible ATM
 
 	public async Task<SearchResult> SearchAltQueryAsync(string query)

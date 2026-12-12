@@ -49,7 +49,7 @@ public partial class ArchiveMoeEngine : WebSearchEngine<ChanPost, IList<INode>>
 		var buf = new List<ChanPost>(source.Count);
 
 		foreach (INode node in source) {
-			buf.Add(ChanPost.ParseSource(node, r));
+			buf.Add(ChanPost.Parse(node, r));
 		}
 
 		return ValueTask.FromResult<IEnumerable<ChanPost>>(buf);
@@ -75,6 +75,7 @@ public partial class ArchiveMoeEngine : WebSearchEngine<ChanPost, IList<INode>>
 
 	public override void Dispose()
 	{
+		base.Dispose();
 		GC.SuppressFinalize(this);
 	}
 
@@ -90,7 +91,7 @@ public partial class ArchiveMoeEngine : WebSearchEngine<ChanPost, IList<INode>>
 
 }
 
-public record ChanPost : SearchResultItem, IParseableResultItem<INode, ChanPost>
+public record ChanPost : SearchResultItem, IParseableResultItem<ChanPost, INode>
 {
 
 	public string Board { get; private set; }
@@ -114,7 +115,7 @@ public record ChanPost : SearchResultItem, IParseableResultItem<INode, ChanPost>
 
 	private ChanPost(SearchResult r) : base(r) { }
 
-	public static ChanPost ParseSource(INode n, SearchResult r)
+	public static ChanPost Parse(INode n, SearchResult r)
 	{
 		var e = n as HtmlElement;
 

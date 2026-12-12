@@ -133,12 +133,6 @@ public sealed class TinEyeEngine : BaseSearchEngine
 		return base.GetRawUrl(query);
 	}
 
-	public override void Dispose()
-	{
-		// Debug.WriteLine($"Disposing {Name}");
-		Logger.LogTrace("Disposing {Name}", Name);
-	}
-
 	// Root myDeserializedClass = JsonSerializer.Deserialize<Root>(myJsonResponse);
 
 }

@@ -54,14 +54,14 @@ public class TmpFilesEngine : BaseUploadEngine
 		var       parser = new HtmlParser();
 		using var doc    = await parser.ParseDocumentAsync(page);
 
-		return TmpFilesUploadResult.ParseSource(tmpRes, doc);
+		return TmpFilesUploadResult.Parse(tmpRes, doc);
 	}
 
 }
 
 #region
 
-public class TmpFilesUploadResult : UploadResult, IParseableSource<TmpFilesResponse, IDocument, TmpFilesUploadResult>
+public class TmpFilesUploadResult : UploadResult, IParseable<TmpFilesUploadResult, TmpFilesResponse, IDocument>
 {
 
 	public string Status { get; }
@@ -75,7 +75,7 @@ public class TmpFilesUploadResult : UploadResult, IParseableSource<TmpFilesRespo
 		Status  = res.Status;
 	}
 
-	public static TmpFilesUploadResult ParseSource(TmpFilesResponse n, IDocument doc)
+	public static TmpFilesUploadResult Parse(TmpFilesResponse n, IDocument doc)
 	{
 		const string DL_ELEM_SELECTOR = ".download";
 
