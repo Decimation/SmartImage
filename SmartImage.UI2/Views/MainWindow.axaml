@@ -121,7 +121,8 @@
                         </TreeDataTemplate>
 
                         <DataTemplate DataType="{x:Type libEngineResults:SearchResultItem}">
-                            <Border Margin="4" Padding="3" Background="#252525" CornerRadius="4">
+                            <Border Margin="4" Padding="3" Background="#252525" CornerRadius="4"
+                                    DoubleTapped="ResultItem_DoubleTapped">
 
                                 <!-- Grids (not horizontal StackPanels) so text gets a finite width and wraps -->
                                 <Grid ColumnDefinitions="Auto,*" VerticalAlignment="Center">
@@ -182,7 +183,7 @@
 
                         <DataTemplate DataType="{x:Type libEngineResults:ScannedResultItem}">
                             <Border Margin="4,2" Padding="3" Background="#1E2620" CornerRadius="4" BorderBrush="#3A3A3A"
-                                    BorderThickness="1,0,0,0">
+                                    BorderThickness="1,0,0,0" DoubleTapped="ResultItem_DoubleTapped">
 
                                 <Grid ColumnDefinitions="Auto,*" VerticalAlignment="Center">
 

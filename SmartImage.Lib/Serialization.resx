@@ -158,6 +158,15 @@
   </data>
   <data name="S_EHentai" xml:space="preserve">
     <value>//table/tbody/tr</value>
+    <comment>Compact view</comment>
+  </data>
+  <data name="S_EHentai2" xml:space="preserve">
+    <value>.itg &gt; tbody &gt; tr</value>
+    <comment>Extended view</comment>
+  </data>
+  <data name="S_EHentai3" xml:space="preserve">
+    <value>//table[contains(@class,'itg')]/tbody/tr</value>
+    <comment>Extended view (XPath)</comment>
   </data>
   <data name="S_Ascii2D_Images2" xml:space="preserve">
     <value>//*[contains(@class, 'item-box')]</value>

@@ -83,8 +83,8 @@ public partial class MainWindowViewModel : ViewModelBase
 
 	private SearchClient m_client;
 
-	private ImageScanner m_scanner;
-	private ImageScanner m_gdlSCanner;
+	private readonly ImageScanner m_scanner;
+	private readonly ImageScanner m_gdlSCanner;
 
 #region Reactive properties
 
@@ -283,7 +283,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
 		var inputTrim = Input?.Trim('\"');
 		Query = await SearchQuery.TryCreateAsync(inputTrim);
-
+		
 		if (Query == SearchQuery.Null) {
 			m_inputBlacklist.Add(Input);
 			Input = null;
@@ -329,7 +329,7 @@ public partial class MainWindowViewModel : ViewModelBase
 			_ = searchTask.ContinueWith(static (_, state) => ((ChannelWriter<SearchResult>) state!).TryComplete(),
 			                            writer, TaskScheduler.Default);
 
-			var count = m_client.Engines.Count();
+			var count = m_client.Engines.Count;
 			int c     = 0;
 
 			while (await reader.WaitToReadAsync(token)) {
@@ -404,7 +404,7 @@ public partial class MainWindowViewModel : ViewModelBase
 		}
 	}
 
-	private async Task ScanItemXAsync(IResultItem? item, ImageScanner scanner, CancellationToken token)
+	private async Task ScanItemInternal(IResultItem? item, ImageScanner scanner, CancellationToken token)
 	{
 		if (item is not IScannableItem scannable || scannable is { HasScannedItems: true }) {
 			return;
@@ -434,7 +434,18 @@ public partial class MainWindowViewModel : ViewModelBase
 	[ReactiveCommand(CanExecute = nameof(m_canScan))]
 	private Task ScanItemAsync(IResultItem? item)
 	{
-		return ScanItemXAsync(item, m_scanner, m_scanCts.Token);
+		return ScanItemInternal(item, m_scanner, m_scanCts.Token);
+	}
+
+	[ReactiveCommand(CanExecute = nameof(m_canGalleryDL))]
+	private Task GalleryDLItemAsync(IResultItem? item)
+	{
+		var gdlTask = ScanItemInternal(item, m_gdlSCanner, m_gdlCts.Token);
+
+		// Release the reader if gallery-dl fails or is cancelled without completing the writer
+		/*_ = gdlTask.ContinueWith(static (_, state) => ((ChannelWriter<Url>) state!).TryComplete(),
+		                         ch.Writer, TaskScheduler.Default);*/
+		return gdlTask;
 	}
 
 	[ReactiveCommand]
@@ -450,17 +461,6 @@ public partial class MainWindowViewModel : ViewModelBase
 			item.TryCalculateSimilarity(Query?.AllocImage);
 		}
 
-	}
-
-	[ReactiveCommand(CanExecute = nameof(m_canGalleryDL))]
-	private Task GalleryDLItemAsync(IResultItem? item)
-	{
-		var gdlTask = ScanItemXAsync(item, m_gdlSCanner, m_gdlCts.Token);
-
-		// Release the reader if gallery-dl fails or is cancelled without completing the writer
-		/*_ = gdlTask.ContinueWith(static (_, state) => ((ChannelWriter<Url>) state!).TryComplete(),
-		                         ch.Writer, TaskScheduler.Default);*/
-		return gdlTask;
 	}
 
 #endregion

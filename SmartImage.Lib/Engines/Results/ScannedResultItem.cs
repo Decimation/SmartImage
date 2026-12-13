@@ -13,7 +13,7 @@ using SmartImage.Lib.Utilities;
 
 namespace SmartImage.Lib.Engines.Results;
 
-public class ScannedResultItem : IChildResultItem, IAllocImageView<IAllocImage>, IResultItem, IParseableFromResult<ScannedResultItem>
+public class ScannedResultItem : IChildResultItem, IAllocImageView<IAllocImage>, IResultItem, IParseableResultImage<ScannedResultItem>
 {
 
 	public SearchResult Root { get; }
@@ -90,7 +90,7 @@ public class ScannedResultItem : IChildResultItem, IAllocImageView<IAllocImage>,
 		get => field ?? Parent.Time;
 		internal set;
 	}
-	
+
 	public double? Similarity
 	{
 		get => field ?? Parent.Similarity;

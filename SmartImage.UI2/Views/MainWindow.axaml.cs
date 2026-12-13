@@ -1,12 +1,9 @@
 using System.Windows.Input;
-using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using ReactiveUI.Avalonia;
-using Avalonia.VisualTree;
 using SmartImage.UI2.ViewModels;
 
 namespace SmartImage.UI2.Views;
@@ -17,20 +14,17 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
 	public MainWindow()
 	{
 		InitializeComponent();
-
-		// Double-clicking a result opens it. Handled on the tunnel route so TreeViewItem
-		// doesn't treat the double-click as expand/collapse (the chevron still toggles).
-		// Lb_Items lives as long as the window, so the handler needn't be removed.
-		Lb_Items.AddHandler(DoubleTappedEvent, OnItemDoubleTapped, RoutingStrategies.Tunnel);
 	}
 
-	private void OnItemDoubleTapped(object? sender, TappedEventArgs e)
+	/// <summary>
+	/// Double-clicking a result opens its URL. Attached to the item template's root (inside the
+	/// <see cref="TreeViewItem"/> header), so marking the event handled stops the header from
+	/// also treating it as expand/collapse. <c>DoubleTapped</c> is bubble-only, so a tunnel
+	/// handler on the tree would never fire. The expander chevron is outside the template and
+	/// still toggles normally.
+	/// </summary>
+	private void ResultItem_DoubleTapped(object? sender, TappedEventArgs e)
 	{
-		// Leave double-clicks on the expander chevron alone
-		if (e.Source is Visual source && source.FindAncestorOfType<ToggleButton>(includeSelf: true) is not null) {
-			return;
-		}
-
 		e.Handled = true;
 
 		if (ViewModel?.OpenItemCommand is ICommand cmd && cmd.CanExecute(null)) {

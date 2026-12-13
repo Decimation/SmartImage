@@ -132,7 +132,7 @@ public abstract class BaseSearchEngine : INamedEnumOption<SearchEngineOptions>, 
 		try {
 			if (this is ICookiesReceiver receiver) {
 				Logger.LogTrace("Applying cookies to {Engine}", Name);
-				receiver.CookiesSource ??= cfg.GetCookiesSource();
+				receiver.CookiesSource = cfg.GetCookiesSource();
 			}
 
 			return ValueTask.FromResult(true);
@@ -141,7 +141,7 @@ public abstract class BaseSearchEngine : INamedEnumOption<SearchEngineOptions>, 
 			return ValueTask.FromException<bool>(exception);
 		}
 	}
-
+	
 	///<remarks>All bits matching <see cref="SearchEngineOptions.Obsolete"/> are stripped</remarks>
 	public static IEnumerable<BaseSearchEngine> GetSelectedEngines(SearchEngineOptions options)
 	{

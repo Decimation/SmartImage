@@ -3,6 +3,7 @@
 
 using System.Diagnostics;
 using AngleSharp.Dom;
+using AngleSharp.Html.Dom;
 using AngleSharp.Html.Parser;
 using AngleSharp.XPath;
 using Flurl.Http;
@@ -32,11 +33,13 @@ public sealed class EHentaiEngine : WebSearchEngine<EhResult, IList<INode>>, ICo
 
 	public override SearchEngineOptions Option => SearchEngineOptions.EHentai;
 
+	public EHentaiResultsView ResultsView { get; set; }
+
 #region
 
-	public override Url Url => UseExHentai ? (IsLoggedIn ? ExHentaiBase : EHentaiBase) : EHentaiBase;
+	public override Url Url => UseExHentai ? ExHentaiBase : EHentaiBase;
 
-	private Url LookupUrl => UseExHentai ? (IsLoggedIn ? ExHentaiLookup : EHentaiLookup) : EHentaiLookup;
+	private Url LookupUrl => UseExHentai ? ExHentaiLookup : EHentaiLookup;
 
 	public bool IsLoggedIn { get; private set; }
 
@@ -63,6 +66,7 @@ public sealed class EHentaiEngine : WebSearchEngine<EhResult, IList<INode>>, ICo
 		UseExHentai   = useExHentai;
 		Jar           = new CookieJar();
 		CookiesSource = cookiesSrc ?? new ListCookiesSource();
+		ResultsView   = EHentaiResultsView.Extended;
 	}
 
 	// NOTE: a separate HttpClient is used for EHentai because of special network requests and other unique requirements...
@@ -146,22 +150,34 @@ public sealed class EHentaiEngine : WebSearchEngine<EhResult, IList<INode>>, ICo
 
 	protected override ValueTask<IList<INode>> ParseSourceToData(IDocument src)
 	{
-		// Index 0 is table header
-		var array = src.Body.SelectNodes(Serialization.S_EHentai);
 
-		if (array.Count != 0) {
-			array = array[1..];
+		List<INode> array;
+
+		if (ResultsView == EHentaiResultsView.Compact) {
+			array = src.Body.SelectNodes(Serialization.S_EHentai);
+
+			// Index 0 is table header
+			if (array.Count != 0) {
+				array = array[1..];
+			}
 		}
+		else {
+			array = src.Body.SelectNodes(Serialization.S_EHentai3);
+
+		}
+
 
 		return ValueTask.FromResult((IList<INode>) array);
 	}
 
 	protected override ValueTask<IEnumerable<EhResult>> ParseDataToItems(IList<INode> source, SearchResult r)
 	{
-		return ValueTask.FromResult(source.Select(node => EhResult.Parse(node, r)));
+		Func<INode, SearchResult, EhResult> parseFn = ResultsView == EHentaiResultsView.Compact ? EhResult.Parse : EhResult.ParseExtendedView;
+
+		return ValueTask.FromResult(source.Select(node => parseFn(node, r)));
 	}
 
-	/*
+	/* NOTE
 	 * Default result layout is [Compact]
 	 */
 
@@ -265,12 +281,25 @@ public sealed class EHentaiEngine : WebSearchEngine<EhResult, IList<INode>>, ICo
 	public override void Dispose()
 	{
 		base.Dispose();
+
 		// m_client.Dispose();
 		// m_clientHandler.Dispose();
 		Jar.Clear();
 
 		IsLoggedIn = false;
 	}
+
+}
+
+public enum EHentaiResultsView
+{
+
+	None = 0,
+	Minimal,
+	MinimalPlus,
+	Compact,
+	Extended,
+	Thumbnail
 
 }
 
@@ -292,6 +321,56 @@ public sealed record EhResult : SearchResultItem, IParseableResultItem<EhResult,
 		Tags = [];
 	}
 
+	/// <remarks>Parses using <em>Extended view</em></remarks>
+	public static EhResult ParseExtendedView(INode n, SearchResult sr)
+	{
+		//.itg > tbody > tr
+		var eh      = new EhResult(sr);
+		var docNode = n as IHtmlElement;
+
+		var td   = docNode.QuerySelectorAll("td");
+		var gl1e = td[0];
+
+		var page = gl1e.ChildNodes[0].ChildNodes[0];
+		eh.Url = page.TryGetAttribute("href");
+		var thumb = page.ChildNodes[0].TryGetAttribute("src");
+		eh.Thumbnail = thumb;
+		
+		var gl2e = td[1];
+		var gl3e = gl2e.ChildNodes[0].ChildNodes[0];
+
+		var type = gl3e.ChildNodes[0].TextContent;
+		var date = DateTime.Parse(gl3e.ChildNodes[1].TextContent);
+		eh.TypeString = type;
+		eh.Time       = date;
+
+		// rating
+		var gl3eAuthor = gl3e.ChildNodes[3];
+		eh.AuthorUrl = gl3eAuthor.ChildNodes[0].TryGetAttribute("href");
+		eh.Author    = gl3eAuthor.TextContent;
+		eh.Pages     = gl3e.ChildNodes[4].TextContent;
+
+		var gl4e_glname = gl2e.GetElementsByClassName("gl4e glname")[0];
+		eh.Title = gl4e_glname.ChildNodes[0].TextContent;
+		var tags = (gl4e_glname.ChildNodes[1] as IHtmlElement).QuerySelectorAll("td");
+
+		return eh;
+	}
+
+	/* DOC [DOCUMENT VIEW]
+	 * Posted
+	 * Parent
+	 * Visible
+	 * Language
+	 * File Size
+	 * Length
+	 * Favorited
+	 * Rating
+	 * Average
+	 * [TAGS]
+	 */
+
+	/// <remarks>Parses using <em>Compact view</em></remarks>
 	public static EhResult Parse(INode n, SearchResult sr)
 	{
 		// ReSharper disable InconsistentNaming

@@ -44,7 +44,7 @@ public class ImageScanner
 		=> ScanAsync<ScannedResultItem>(item, cw, ct);
 
 	public virtual async Task<bool> ScanAsync<TAllocSource>(IScannableItem item, ChannelWriter<TAllocSource> cw, CancellationToken ct = default)
-		where TAllocSource : IParseableFromResult<TAllocSource>
+		where TAllocSource : IParseableResultImage<TAllocSource>
 	{
 		// todo: static abstract T for AllocImageStream
 		var ai = await AllocImageStream.FromSourceAsync(item.Url, autoInit: true, autoDisposeOnError: false, ct);

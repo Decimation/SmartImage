@@ -40,7 +40,7 @@ public class CommonCommandSettings : CommandSettings
 	public bool FlareSolverr { get; internal set; }
 
 	[CommandOption("--flaresolverr-api")]
-	[DefaultValue(FlareSolverrClient.FLARE_SOLVERR_API_URL_DEFAULT)]
+	[DefaultValue(SearchConfig.FLARESOLVERR_API_URL_DEFAULT)]
 	[Description("FlareSolverr API URL")]
 	public string? FlareSolverrApiUrl { get; internal set; }
 

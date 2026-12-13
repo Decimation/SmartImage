@@ -133,6 +133,24 @@ namespace SmartImage.Lib {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to .itg &gt; tbody &gt; tr.
+        /// </summary>
+        internal static string S_EHentai2 {
+            get {
+                return ResourceManager.GetString("S_EHentai2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to //table[contains(@class,&apos;itg&apos;)]/tbody/tr.
+        /// </summary>
+        internal static string S_EHentai3 {
+            get {
+                return ResourceManager.GetString("S_EHentai3", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to div/table.
         /// </summary>
         internal static string S_Iqdb_DivTable {

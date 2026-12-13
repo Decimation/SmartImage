@@ -54,9 +54,7 @@ public class GalleryDLScanner : ImageScanner
 	}
 
 	public override Task<bool> ScanAsync(IScannableItem item, ChannelWriter<ScannedResultItem> cw, CancellationToken ct = default)
-	{
-		return ScanAsync<ScannedResultItem>(item, cw, ct);
-	}
+		=> ScanAsync<ScannedResultItem>(item, cw, ct);
 
 	public static async Task<CommandResult> RunAsync(Url cri, ChannelWriter<Url> cw, PipeTarget stdOut, PipeTarget stdErr, CancellationToken ct = default)
 	{
