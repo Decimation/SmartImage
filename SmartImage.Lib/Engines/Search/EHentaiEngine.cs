@@ -66,7 +66,7 @@ public sealed class EHentaiEngine : WebSearchEngine<EhResult, IList<INode>>, ICo
 		UseExHentai   = useExHentai;
 		Jar           = new CookieJar();
 		CookiesSource = cookiesSrc ?? new ListCookiesSource();
-		ResultsView   = EHentaiResultsView.Extended;
+		ResultsView   = EHentaiResultsView.Compact;
 	}
 
 	// NOTE: a separate HttpClient is used for EHentai because of special network requests and other unique requirements...
@@ -154,7 +154,7 @@ public sealed class EHentaiEngine : WebSearchEngine<EhResult, IList<INode>>, ICo
 		List<INode> array;
 
 		if (ResultsView == EHentaiResultsView.Compact) {
-			array = src.Body.SelectNodes(Serialization.S_EHentai);
+			array = src.Body.SelectNodes(Serialization.S_EHentai_CompactView);
 
 			// Index 0 is table header
 			if (array.Count != 0) {
@@ -162,7 +162,7 @@ public sealed class EHentaiEngine : WebSearchEngine<EhResult, IList<INode>>, ICo
 			}
 		}
 		else {
-			array = src.Body.SelectNodes(Serialization.S_EHentai3);
+			array = src.Body.SelectNodes(Serialization.S_EHentai_ExtendedView2);
 
 		}
 

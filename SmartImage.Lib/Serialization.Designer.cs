@@ -126,27 +126,27 @@ namespace SmartImage.Lib {
         /// <summary>
         ///   Looks up a localized string similar to //table/tbody/tr.
         /// </summary>
-        internal static string S_EHentai {
+        internal static string S_EHentai_CompactView {
             get {
-                return ResourceManager.GetString("S_EHentai", resourceCulture);
+                return ResourceManager.GetString("S_EHentai_CompactView", resourceCulture);
             }
         }
         
         /// <summary>
         ///   Looks up a localized string similar to .itg &gt; tbody &gt; tr.
         /// </summary>
-        internal static string S_EHentai2 {
+        internal static string S_EHentai_ExtendedView {
             get {
-                return ResourceManager.GetString("S_EHentai2", resourceCulture);
+                return ResourceManager.GetString("S_EHentai_ExtendedView", resourceCulture);
             }
         }
         
         /// <summary>
         ///   Looks up a localized string similar to //table[contains(@class,&apos;itg&apos;)]/tbody/tr.
         /// </summary>
-        internal static string S_EHentai3 {
+        internal static string S_EHentai_ExtendedView2 {
             get {
-                return ResourceManager.GetString("S_EHentai3", resourceCulture);
+                return ResourceManager.GetString("S_EHentai_ExtendedView2", resourceCulture);
             }
         }
         

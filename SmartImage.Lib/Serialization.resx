@@ -156,15 +156,15 @@
   <data name="S_Yandex_ExtInfo" xml:space="preserve">
     <value>//li[contains(@class,'CbirSites-Item')]</value>
   </data>
-  <data name="S_EHentai" xml:space="preserve">
+  <data name="S_EHentai_CompactView" xml:space="preserve">
     <value>//table/tbody/tr</value>
     <comment>Compact view</comment>
   </data>
-  <data name="S_EHentai2" xml:space="preserve">
+  <data name="S_EHentai_ExtendedView" xml:space="preserve">
     <value>.itg &gt; tbody &gt; tr</value>
     <comment>Extended view</comment>
   </data>
-  <data name="S_EHentai3" xml:space="preserve">
+  <data name="S_EHentai_ExtendedView2" xml:space="preserve">
     <value>//table[contains(@class,'itg')]/tbody/tr</value>
     <comment>Extended view (XPath)</comment>
   </data>
