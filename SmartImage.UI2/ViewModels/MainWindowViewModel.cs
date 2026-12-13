@@ -23,6 +23,7 @@ using ReactiveUI.Primitives.Disposables;
 using ReactiveUI.Primitives.Signals;
 using ReactiveUI.SourceGenerators;
 using SmartImage.Lib;
+using SmartImage.Lib.Engines;
 using SmartImage.Lib.Engines.Results;
 using SmartImage.Lib.Engines.Search.Base;
 using SmartImage.Lib.Engines.Upload.Base;
@@ -399,7 +400,7 @@ public partial class MainWindowViewModel : ViewModelBase
 	private void OpenItem()
 	{
 		if (SelectedItem?.Url is { } url) {
-			SearchClient.OpenResult(url);
+			EngineUtilities.OpenResult(url);
 		}
 	}
 

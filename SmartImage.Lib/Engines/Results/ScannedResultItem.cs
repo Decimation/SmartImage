@@ -29,14 +29,6 @@ public class ScannedResultItem : IChildResultItem, IAllocImageView<IAllocImage>,
 
 	public int SubIndex => ((IScannableItem) Parent).ScannedItems.IndexOf(this);
 
-	internal ScannedResultItem(IResultItem parent, IAllocImage allocImg = null)
-	{
-		Parent     = parent;
-		Root       = parent.Root;
-		IsChild    = true;
-		AllocImage = allocImg ?? new AllocImageUrl(parent.Url);
-	}
-
 	public int? Width
 	{
 		get => AllocImage?.Width ?? Parent.Width;
@@ -91,6 +83,23 @@ public class ScannedResultItem : IChildResultItem, IAllocImageView<IAllocImage>,
 		internal set;
 	}
 
+	public double Score
+	{
+		get
+		{
+			double score;
+			var    parScore = score = Parent.Score;
+
+			if (AllocImage is { HasImage: true }) {
+				score += 4;
+			}
+
+			return score;
+		}
+		internal set;
+	}
+
+
 	public double? Similarity
 	{
 		get => field ?? Parent.Similarity;
@@ -123,6 +132,14 @@ public class ScannedResultItem : IChildResultItem, IAllocImageView<IAllocImage>,
 	public bool HasHash => Hash is not null;
 
 	public Url Url => ((AllocImageUrl) AllocImage).Url;
+
+	internal ScannedResultItem(IResultItem parent, IAllocImage allocImg = null)
+	{
+		Parent     = parent;
+		Root       = parent.Root;
+		IsChild    = true;
+		AllocImage = allocImg ?? new AllocImageUrl(parent.Url);
+	}
 
 	public static ScannedResultItem Parse(IResultItem paItem, IAllocImage allocImage)
 	{

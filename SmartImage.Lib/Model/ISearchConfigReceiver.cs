@@ -8,6 +8,6 @@ namespace SmartImage.Lib.Model;
 public interface ISearchConfigReceiver
 {
 
-	public ValueTask<bool> ApplyConfigAsync([NN] SearchConfig cfg, CancellationToken ct = default);
+	ValueTask<bool> ApplyConfigAsync([NN] SearchConfig cfg, CancellationToken ct = default);
 
 }

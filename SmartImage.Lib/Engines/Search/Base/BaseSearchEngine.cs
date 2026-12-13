@@ -2,7 +2,6 @@
 // Date: 2024/06/06 @ 14:06:00
 
 
-using System.Runtime.CompilerServices;
 using Flurl.Http;
 using Flurl.Http.Configuration;
 using Microsoft.Extensions.Logging;
@@ -14,21 +13,52 @@ using SmartImage.Lib.Engines.Search.Other;
 using SmartImage.Lib.Model;
 using SmartImage.Lib.Utilities;
 using SmartImage.Shared;
+using System.Runtime.CompilerServices;
+using System.Xml.Linq;
 
-#pragma warning disable CS0612 // Type or member is obsolete
+#region Friend assemblies
 
 [assembly: InternalsVisibleTo(ProjectConstants.PROJ_SMARTIMAGE_TEST)]
 [assembly: InternalsVisibleTo(ProjectConstants.PROJ_SMARTIMAGE_UI2)]
+
+#endregion
 
 namespace SmartImage.Lib.Engines.Search.Base;
 
 #pragma warning disable CA1822
 
+public interface IClient : IName
+{
+
+	IFlurlClient Client { get; }
+
+	void ConfigureClient(IFlurlClientBuilder builder);
+
+	protected internal static void ConfigureClient2(IClient cl, IFlurlClientBuilder builder)
+	{
+		builder.Headers.AddOrReplace(HeaderNames.UserAgent, R1.UserAgent1);
+
+		// builder.Settings.JsonSerializer = new DefaultJsonSerializer();
+
+		builder.Settings.AllowedHttpStatusRange = "*";
+		builder.Settings.HttpVersion            = "2.0";
+
+		if (cl is ITimeout t) {
+			builder.WithTimeout(t.Timeout);
+		}
+
+		// builder.AddMiddleware(static () => new HttpLoggingHandler(_logger));
+	}
+
+}
+
 public abstract class BaseSearchEngine : INamedEnumOption<SearchEngineOptions>, IDisposable, IEquatable<BaseSearchEngine>, IUrl, IMaxLength, ITimeout,
-                                         ISearchConfigReceiver
+                                         ISearchConfigReceiver, IClient
 {
 
 	protected static readonly ILogger Logger = AppSupport.Factory.CreateLogger(nameof(BaseSearchEngine));
+
+	public IFlurlClient Client => FlurlHttp.Clients.GetOrAdd(Name, null, ConfigureClient);
 
 	/// <summary>
 	/// Base URI
@@ -44,9 +74,6 @@ public abstract class BaseSearchEngine : INamedEnumOption<SearchEngineOptions>, 
 
 	[JI]
 	public long? MaxLength { get; protected init; }
-
-	protected IFlurlClient Client => FlurlHttp.Clients.GetOrAdd(Name, null, ConfigureClient);
-
 
 	protected BaseSearchEngine([NN] Url url)
 	{
@@ -107,23 +134,17 @@ public abstract class BaseSearchEngine : INamedEnumOption<SearchEngineOptions>, 
 		return b;
 	}
 
-	protected virtual void ConfigureClient(IFlurlClientBuilder builder)
+
+	public virtual void ConfigureClient(IFlurlClientBuilder builder)
 	{
-		builder.Headers.AddOrReplace(HeaderNames.UserAgent, R1.UserAgent1);
-
-		// builder.Settings.JsonSerializer = new DefaultJsonSerializer();
-
-		builder.Settings.AllowedHttpStatusRange = "*";
-		builder.Settings.HttpVersion            = "2.0";
+		IClient.ConfigureClient2(this, builder);
 
 		builder.OnError(f =>
 		{
+			//
 			Logger.LogError(f.Exception, "[{Eng}] | Error: {Req}", Name, f.Request);
 		});
-		
-		builder.WithTimeout(Timeout);
 
-		// builder.AddMiddleware(static () => new HttpLoggingHandler(_logger));
 	}
 
 	public virtual ValueTask<bool> ApplyConfigAsync(SearchConfig cfg, CancellationToken ct = default)
@@ -140,7 +161,7 @@ public abstract class BaseSearchEngine : INamedEnumOption<SearchEngineOptions>, 
 			return ValueTask.FromException<bool>(exception);
 		}
 	}
-	
+
 	///<remarks>All bits matching <see cref="SearchEngineOptions.Obsolete"/> are stripped</remarks>
 	public static IEnumerable<BaseSearchEngine> GetSelectedEngines(SearchEngineOptions options)
 	{
@@ -202,7 +223,7 @@ public abstract class BaseSearchEngine : INamedEnumOption<SearchEngineOptions>, 
 	}
 
 
-	public override bool Equals([CBN] object obj)
+	public override bool Equals(object obj)
 	{
 		if (obj is null) {
 			return false;
@@ -219,7 +240,7 @@ public abstract class BaseSearchEngine : INamedEnumOption<SearchEngineOptions>, 
 		return Equals((BaseSearchEngine) obj);
 	}
 
-	public bool Equals([CBN] BaseSearchEngine other)
+	public bool Equals(BaseSearchEngine other)
 	{
 		if (ReferenceEquals(this, other)) {
 			return true;

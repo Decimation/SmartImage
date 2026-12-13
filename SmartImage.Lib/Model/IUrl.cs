@@ -6,6 +6,6 @@ namespace SmartImage.Lib.Model;
 public interface IUrl
 {
 
-	public Url Url { get; }
+	Url Url { get; }
 
 }

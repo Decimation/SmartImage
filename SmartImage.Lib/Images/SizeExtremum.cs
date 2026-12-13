@@ -2,6 +2,7 @@
 // Date: 2026/12/06 @ 17:12:07
 
 using SmartImage.Lib.Images.Alloc;
+using SmartImage.Lib.Model;
 
 namespace SmartImage.Lib.Images;
 
@@ -20,9 +21,9 @@ public readonly record struct SizeExtrema
 		Maximum = maximum;
 	}
 
-	public static readonly SizeExtrema Inf = new SizeExtrema(SizeIS.Minimum, SizeIS.Maximum);
+	public static readonly SizeExtrema Inf = new(SizeIS.Minimum, SizeIS.Maximum);
 
-	public bool Check(IAllocImage img)
+	public bool Check(IDimensions img)
 	{
 		bool ok;
 		var  minDimOk = true;

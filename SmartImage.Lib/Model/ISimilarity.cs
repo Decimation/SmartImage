@@ -2,7 +2,6 @@
 // Date: 2024/11/13 @ 16:11:26
 
 using CoenM.ImageHash;
-using SmartImage.Lib.Engines.Results;
 using SmartImage.Lib.Utilities;
 
 namespace SmartImage.Lib.Model;

@@ -34,7 +34,8 @@ public class AllocImageUrl : AllocImageStream, IUrl
 			goto ret;
 		}
 
-		response = await ImageUtilities.GetResponseAsync(Url, ct);
+		response = await ImageUtilities.Client.Request(Url)
+		                               .GetAsync(cancellationToken: ct);
 
 		if (response is null or {StatusCode: 403}) {
 			goto ret;
@@ -65,7 +66,7 @@ public class AllocImageUrl : AllocImageStream, IUrl
 
 		var scheme = u.Scheme;
 
-		return ImageUtilities.LegalSchemeWhitelist.Contains(scheme);
+		return ImageUtilities.HttpSchemes.Contains(scheme);
 	}
 
 

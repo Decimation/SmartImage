@@ -6,14 +6,14 @@ using System.Diagnostics;
 using System.Numerics;
 using System.Text;
 using CoenM.ImageHash;
+using Flurl.Http;
 using SmartImage.Lib.Images;
 using SmartImage.Lib.Model;
 using SmartImage.Lib.Utilities;
 
 namespace SmartImage.Lib.Engines.Results;
 
-public record SearchResultItem : IResultItem, IComparable<SearchResultItem>, IComparable, IComparisonOperators<SearchResultItem, SearchResultItem, bool>,
-                                 IMetadataScore, IScannableItem
+public record SearchResultItem : IResultItem, IComparable<SearchResultItem>, IComparable, IComparisonOperators<SearchResultItem, SearchResultItem, bool>, IScannableItem
 {
 
 	internal SearchResultItem(SearchResult r, bool isRaw = false)
@@ -213,7 +213,7 @@ public record SearchResultItem : IResultItem, IComparable<SearchResultItem>, ICo
 	{
 		if (!HasThumbnail) {
 			try {
-				using var response    = await ImageUtilities.GetResponseAsync(Thumbnail, ct);
+				using var response    = await ImageUtilities.Client.Request(Thumbnail).GetAsync(cancellationToken: ct);
 				var       responseStr = await response.GetStreamAsync();
 				ThumbnailImage = await ImImage.LoadAsync(responseStr, ct);
 			}

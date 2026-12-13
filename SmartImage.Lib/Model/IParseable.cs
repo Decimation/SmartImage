@@ -3,6 +3,9 @@
 
 namespace SmartImage.Lib.Model;
 
+/// <typeparam name="TResult">Resultant parsed type</typeparam>
+/// <typeparam name="TSource">Source type</typeparam>
+/// <typeparam name="TData">Auxiliary type</typeparam>
 public interface IParseable<out TResult, in TSource, in TData>
 {
 

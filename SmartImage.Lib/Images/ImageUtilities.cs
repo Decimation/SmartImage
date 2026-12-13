@@ -11,6 +11,7 @@ using SixLabors.ImageSharp.Formats.Bmp;
 using SixLabors.ImageSharp.Formats.Gif;
 using SixLabors.ImageSharp.Formats.Jpeg;
 using SixLabors.ImageSharp.Formats.Png;
+using SixLabors.ImageSharp.Formats.Webp;
 using SmartImage.Lib.Utilities;
 
 // ReSharper disable PrivateFieldCanBeConvertedToLocalVariable
@@ -39,29 +40,18 @@ public static partial class ImageUtilities
 			builder.Settings.Redirects.ForwardAuthorizationHeader = true;
 
 			// builder.Settings.Redirects.AllowSecureToInsecure      = true;
-
 			builder.Settings.AllowedHttpStatusRange = "*";
 			builder.Settings.HttpVersion            = "2.0";
 
 			builder.Headers.AddOrReplace(HeaderNames.UserAgent, R1.UserAgent1);
 
-			/*builder.WithHeaders(new
-			{
-				Accept = "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,#1#*;q=0.8,application/signed-exchange;v=b3;q=0.7",
-				Accept_Language = "en-US,en;q=0.9",
-				Accept_Encoding = "gzip, deflate, br, zstd",
-				Sec_Fetch_Site = "none",
-				Sec_Fetch_Mode = "navigate",
-				Sec_Fetch_User = "?1",
-				Sec_Fetch_Dest = "document",
-				Upgrade_Insecure_Requests = "1"
-			});*/
-
 			builder.BeforeCall(call =>
 			{
+				// TODO: handle call basis
 				var host = call.Request.Url.Host;
 
-				if (host == "danbooru.donmai.us") {
+				if (host == "danbooru.donmai.us" || host.Contains("zerochan")) {
+					// For whatever reason danbooru doesn't like "real" user agents, so we use our program name
 					call.Request.WithHeader(HeaderNames.UserAgent, R1.Name);
 				}
 
@@ -71,22 +61,12 @@ public static partial class ImageUtilities
 
 			builder.WithAutoRedirect(true);
 
-			/*builder.OnRedirect(call =>
-			{
-				var moved = call.Response.StatusCode == 302;
-
-				if (moved) {
-					call.Redirect.Follow = true;
-				}
-			});*/
-
 			builder.OnError(static f =>
 			{
 				s_logger.LogError(f.Exception, "{Call}", f);
 				f.ExceptionHandled = true;
 
 				// Debugger.Break();
-				// f.ExceptionHandled = true;
 			});
 		});
 
@@ -107,7 +87,7 @@ public static partial class ImageUtilities
 
 #region Images
 
-	public static readonly IImageFormat[] ImageFormats = [PngFormat.Instance, JpegFormat.Instance, BmpFormat.Instance, GifFormat.Instance];
+	public static readonly IImageFormat[] ImageFormats = [PngFormat.Instance, JpegFormat.Instance, BmpFormat.Instance, GifFormat.Instance, WebpFormat.Instance];
 
 	public static readonly string[] FormatExtensions = [.. ImageFormats.SelectMany(static fmt => fmt.FileExtensions)];
 
@@ -117,7 +97,7 @@ public static partial class ImageUtilities
 
 	public static readonly string[] UrlSegmentBlacklist = ["thumbs", ".svg", ".ico", "twitter.svg", "pinterest.svg", "favicon", "logo"];
 
-	public static readonly string[] LegalSchemeWhitelist = ["http", "https"];
+	public static readonly string[] HttpSchemes = ["http", "https"];
 
 	internal const char URL_DELIM = '/';
 
@@ -163,7 +143,7 @@ public static partial class ImageUtilities
 
 		var abs = imgUrls.Select(u =>
 		{
-			if (u.StartsWith(LegalSchemeWhitelist[0]))
+			if (u.StartsWith(HttpSchemes[0]))
 				return u;
 
 			if (u.StartsWith("//"))
@@ -193,16 +173,9 @@ public static partial class ImageUtilities
 
 	public static async ValueTask<IFlurlResponse> GetResponseAsync(Url value, CancellationToken ct)
 	{
-		var request = Client.Request(value);
-
-		if (value.ToString().Contains("zerochan")) {
-			// request = request.WithHeader("User-Agent", R1.Name);
-
-			request = new FlurlRequest(value);
-		}
-
-		var response = await request.OnError(act => { act.ExceptionHandled = true; })
-		                            .GetAsync(cancellationToken: ct);
+		var response = await Client.Request(value)
+		                           .OnError(act => { act.ExceptionHandled = true; })
+		                           .GetAsync(cancellationToken: ct);
 
 		return response;
 	}

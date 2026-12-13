@@ -23,6 +23,11 @@ global using MURV = JetBrains.Annotations.MustUseReturnValueAttribute;
 global using MDR = JetBrains.Annotations.MustDisposeResourceAttribute;
 global using R1 = SmartImage.Lib.Resources;
 global using CA = JetBrains.Annotations.ContractAnnotationAttribute;
+
+#endregion
+
+#region Usings
+
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using Microsoft.Extensions.Logging;
@@ -34,7 +39,7 @@ using SmartImage.Shared;
 
 #endregion
 
-#region
+#region Friend assemblies
 
 [assembly: InternalsVisibleTo(ProjectConstants.PROJ_SMARTIMAGE)]
 [assembly: InternalsVisibleTo(ProjectConstants.PROJ_SMARTIMAGE_UI)]

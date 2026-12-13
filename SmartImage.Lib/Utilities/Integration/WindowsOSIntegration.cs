@@ -7,6 +7,7 @@ using System.Runtime.Versioning;
 using Microsoft.Win32;
 using Novus.OS;
 using Novus.Win32;
+using Novus.Win32.Structures.Other;
 using Novus.Win32.Structures.User32;
 using SmartImage.Lib.Images.Alloc;
 using SmartImage.Shared;
@@ -142,9 +143,9 @@ public sealed class WindowsOSIntegration : BaseOSIntegration
 
 	public override void FlashNotify(nint hwnd)
 	{
-		var pwfi = new FLASHWINFO
+		var pwfi = new FlashWInfo()
 		{
-			cbSize    = (uint) Marshal.SizeOf<FLASHWINFO>(),
+			cbSize    = (uint) Marshal.SizeOf<FlashWInfo>(),
 			hwnd      = hwnd,
 			dwFlags   = FlashWindowType.FLASHW_TRAY,
 			uCount    = 8,

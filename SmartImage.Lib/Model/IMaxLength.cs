@@ -6,6 +6,6 @@ namespace SmartImage.Lib.Model;
 public interface IMaxLength
 {
 
-	public long? MaxLength { get; }
+	long? MaxLength { get; }
 
 }

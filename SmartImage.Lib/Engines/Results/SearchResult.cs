@@ -19,7 +19,7 @@ public class SearchResult : IDisposable, INotifyPropertyChanged
 	public BaseSearchEngine Engine { get; }
 
 	/// <summary>
-	/// Undifferentiated result URL
+	/// URL of <see cref="RawResultItem"/>
 	/// </summary>
 	public Url RawUrl
 	{
@@ -45,9 +45,12 @@ public class SearchResult : IDisposable, INotifyPropertyChanged
 	[NN]
 	public List<IResultItem> Results { get; }
 
+	/// <summary>
+	/// Undifferentiated result item
+	/// </summary>
+	/// <remarks>Must be index 0 of <see cref="Results"/></remarks>
 	[JI]
 	public SearchResultItem RawResultItem { get; }
-
 
 	internal SearchResult(BaseSearchEngine bse, Url rawUrl)
 	{
@@ -61,6 +64,7 @@ public class SearchResult : IDisposable, INotifyPropertyChanged
 		Results = [RawResultItem];
 	}
 
+
 	[CBN]
 	public virtual IResultItem GetBestResult()
 	{
@@ -68,7 +72,7 @@ public class SearchResult : IDisposable, INotifyPropertyChanged
 
 		return Results.Where(static r => Url.IsValid(r.Url))
 		              .OrderByDescending(static r => r.Similarity)
-		              .ThenByDescending(static r => r is SearchResultItem sri ? sri.Score : 0)
+		              .ThenByDescending(static r => r is IResultMetadata irm ? irm.Score : 0)
 		              .FirstOrDefault();
 	}
 
@@ -106,6 +110,8 @@ public class SearchResult : IDisposable, INotifyPropertyChanged
 		foreach (var item in Results) {
 			item.Dispose();
 		}
+
+		// Results.Clear();
 
 	}
 

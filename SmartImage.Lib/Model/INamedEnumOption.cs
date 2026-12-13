@@ -3,10 +3,16 @@
 
 namespace SmartImage.Lib.Model;
 
-public interface INamedEnumOption<out TEnum> where TEnum : Enum
+public interface IName
 {
 
-	public TEnum Option { get; }
+	string Name { get; }
 
-	public string Name => Option.ToString();
+}
+
+public interface INamedEnumOption<out TEnum> : IName where TEnum : Enum
+{
+
+	TEnum Option { get; }
+
 }

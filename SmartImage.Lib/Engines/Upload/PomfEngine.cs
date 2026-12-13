@@ -18,7 +18,7 @@ public sealed class PomfEngine : BaseUploadEngine
 
 	public override async Task<IUploadResult> UploadFileAsync(string file, CancellationToken ct = default)
 	{
-		using var response = await Client.Request(Url).WithTimeout(Timeout).PostMultipartAsync(mp =>
+		using var response = await Client.Request(Url).PostMultipartAsync(mp =>
 		{
 			//
 			mp.AddFile("files[]", file);

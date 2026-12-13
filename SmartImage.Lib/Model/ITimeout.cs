@@ -6,6 +6,6 @@ namespace SmartImage.Lib.Model;
 public interface ITimeout
 {
 
-	public TimeSpan Timeout { get; }
+	TimeSpan Timeout { get; }
 
 }

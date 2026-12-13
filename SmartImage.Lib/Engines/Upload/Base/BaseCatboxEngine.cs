@@ -16,13 +16,6 @@ public abstract class BaseCatboxEngine : BaseUploadEngine
 
 	protected BaseCatboxEngine(string s) : base(s) { }
 
-	protected virtual IFlurlRequest BuildRequest()
-	{
-		return Client.Request(Url)
-		             .WithTimeout(Timeout)
-		             .WithHeaders(new { User_Agent = R1.UserAgent1 });
-	}
-
 	protected virtual CapturedMultipartContent BuildContent(CapturedMultipartContent mp, string file)
 	{
 		return mp.AddFile("fileToUpload", file)
@@ -33,7 +26,7 @@ public abstract class BaseCatboxEngine : BaseUploadEngine
 
 	public override async Task<IUploadResult> UploadFileAsync(string file, CancellationToken ct = default)
 	{
-		using var response = await BuildRequest().PostMultipartAsync(mp =>
+		using var response = await Client.Request(Url).PostMultipartAsync(mp =>
 		{
 			//
 			mp = BuildContent(mp, file);
@@ -46,13 +39,13 @@ public abstract class BaseCatboxEngine : BaseUploadEngine
 
 	public override async Task<IUploadResult> ProcessResponseAsync(IFlurlResponse response, CancellationToken ct = default)
 	{
-		var  url  = await response.ResponseMessage.Content.ReadAsStringAsync(ct);
+		var  url = await response.ResponseMessage.Content.ReadAsStringAsync(ct);
 		bool cl;
 		long l = default;
 
 		if (response.Headers.TryGetFirst(HeaderNames.ContentLength, out string cl1)) {
-			l = long.Parse(cl1, CultureInfo.CurrentCulture);
-			cl         = true;
+			l  = long.Parse(cl1, CultureInfo.CurrentCulture);
+			cl = true;
 		}
 		else {
 			cl = false;
@@ -64,4 +57,3 @@ public abstract class BaseCatboxEngine : BaseUploadEngine
 	}
 
 }
-

@@ -49,4 +49,14 @@ public interface IResultMetadata : IDimensions
 	/// </summary>
 	DateTime? Time { get; }
 
+	/// <summary>
+	/// Relative metadata score of this result. Each metadatum is assigned a score value.
+	/// </summary>
+	/// <remarks>
+	/// Where <em>i</em>: an item (<see cref="IResultMetadata"/>) <p />
+	/// Where <em>m</em>: metadatum (a property of this <see cref="IResultMetadata"/>) <p />
+	/// <c><see cref="Score"/> = Σi [i.m]</c>
+	/// </remarks>
+	double Score { get; }
+
 }

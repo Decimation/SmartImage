@@ -1,7 +1,9 @@
 ﻿using System.Text.Json;
+using Flurl.Http;
 using Flurl.Http.Content;
 using Kantan.Net.Utilities;
 using Microsoft.Net.Http.Headers;
+using SmartImage.Lib.Clients.Hydrus;
 
 namespace SmartImage.Lib.Utilities;
 

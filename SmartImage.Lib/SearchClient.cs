@@ -1,18 +1,22 @@
-﻿using System.Runtime.CompilerServices;
+﻿using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using System.Threading.Channels;
 using Flurl.Http;
 using Microsoft.Extensions.Logging;
 using Novus;
 using Novus.OS;
+using SmartImage.Lib.Engines;
 using SmartImage.Lib.Engines.Results;
 using SmartImage.Lib.Engines.Search.Base;
 using SmartImage.Lib.Utilities;
 
-#pragma warning disable CS0162, CS2255
+#pragma warning disable CS0162, CS2255, CA1822
 namespace SmartImage.Lib;
 
 public sealed class SearchClient : IDisposable /*ISearchConfigReceiver*/
 {
+
+	private static readonly ILogger s_logger = AppSupport.Factory.CreateLogger(nameof(SearchClient));
 
 	public SearchConfig Config { get; private set; }
 
@@ -29,8 +33,6 @@ public sealed class SearchClient : IDisposable /*ISearchConfigReceiver*/
 
 	public bool IsRunning { get; private set; }
 
-	private static readonly ILogger s_logger = AppSupport.Factory.CreateLogger(nameof(SearchClient));
-
 	public SearchClient(SearchConfig cfg)
 	{
 		Config        = cfg;
@@ -38,8 +40,6 @@ public sealed class SearchClient : IDisposable /*ISearchConfigReceiver*/
 		IsRunning     = false;
 		Engines       = [];
 	}
-
-	static SearchClient() { }
 
 	public Channel<SearchResult> ResultChannel { get; private set; }
 
@@ -113,11 +113,11 @@ public sealed class SearchClient : IDisposable /*ISearchConfigReceiver*/
 		s_logger.LogTrace("Results: {Res}", results.Length);
 
 		if (Config.PriorityEngines == SearchEngineOptions.Auto) {
-			var best = GetBest(results);
+			var best = EngineUtilities.GetBest(results);
 
 			if (best != null) {
 				s_logger.LogInformation("Best: {Sr}", best.Url);
-				OpenResult(best.Url);
+				EngineUtilities.OpenResult(best.Url);
 			}
 		}
 
@@ -133,6 +133,7 @@ public sealed class SearchClient : IDisposable /*ISearchConfigReceiver*/
 		foreach (var engine in Engines) {
 			engine?.Dispose();
 		}
+
 		Engines.Clear();
 
 		var selEngines = BaseSearchEngine.GetSelectedEngines(Config.SearchEngines).ToList();
@@ -150,51 +151,11 @@ public sealed class SearchClient : IDisposable /*ISearchConfigReceiver*/
 		return selEngines;
 	}
 
-	[return: MN]
-	public static IResultItem GetBest(IEnumerable<SearchResult> results)
-	{
-		var ordered = results.Select(static x => x.GetBestResult())
-		                     .Where(static x => x != null)
-		                     .OrderByDescending(static x => x.Similarity);
-
-		var item = ordered.FirstOrDefault();
-		return item;
-	}
-
 	private void CompleteSearchAsync()
 	{
 		ResultChannel?.Writer.TryComplete();
 		IsRunning  = false;
 		IsComplete = true;
-	}
-
-	public static void OpenResult([MN] Url url1)
-	{
-#if (DEBUG && !TEST) || UNITTEST
-#pragma warning disable CA1822
-
-		// ReSharper disable once MemberCanBeMadeStatic.Local
-		s_logger.LogDebug("Not opening result {result}", url1);
-		return;
-
-#pragma warning restore CA1822
-#endif
-
-		// ReSharper disable once HeuristicUnreachableCode
-		if (url1 == null) {
-			return;
-		}
-
-		s_logger.LogInformation("Opening {Url}", url1);
-
-		var b = FileSystem.Open(url1, out var proc);
-
-		// var b = Open(url1, out var proc);
-
-		if (b && proc is { }) {
-			proc.Dispose();
-		}
-
 	}
 
 
@@ -209,7 +170,7 @@ public sealed class SearchClient : IDisposable /*ISearchConfigReceiver*/
 		if (Config.PriorityEngines.HasFlag(result.Engine.Option)) {
 			var url = Config.OpenRaw ? result.RawUrl : result.GetBestResult()?.Url;
 
-			OpenResult(url);
+			EngineUtilities.OpenResult(url);
 		}
 
 	}

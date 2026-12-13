@@ -24,6 +24,7 @@ using System.Threading.Channels;
 using Flurl;
 using Microsoft.Extensions.Logging;
 using SmartImage.Lib;
+using SmartImage.Lib.Engines;
 using SmartImage.Lib.Engines.Results;
 using SmartImage.Lib.Engines.Upload.Base;
 using SmartImage.Lib.Images.Alloc;
@@ -259,7 +260,7 @@ public sealed partial class SearchCommand : CommonAsyncCommand<SearchCommandSett
 				s_logger.LogDebug("Selected {Item} {Scn} | {Idx1}, {Idx2}", sel.Item, sel.ScannedItem, selIdx, selIdx2);
 
 				if (cmd == R2.Chc_Open) {
-					SearchClient.OpenResult(item.Url);
+					EngineUtilities.OpenResult(item.Url);
 					clrWrite = false;
 					continue;
 				}

@@ -1,5 +1,7 @@
 ﻿using Flurl.Http;
+using Flurl.Http.Configuration;
 using Microsoft.Extensions.Logging;
+using SmartImage.Lib.Engines.Search.Base;
 using SmartImage.Lib.Engines.Search.Other;
 using SmartImage.Lib.Images.Alloc;
 using SmartImage.Lib.Utilities;
@@ -8,25 +10,20 @@ using SmartImage.Lib.Utilities;
 #pragma warning disable CS0612
 namespace SmartImage.Lib.Engines.Upload.Base;
 
-public abstract class BaseUploadEngine : IUploadEngine, IDisposable
+public abstract class BaseUploadEngine : IUploadEngine, IDisposable, IClient
 {
 
 	protected static readonly ILogger s_Logger = AppSupport.Factory.CreateLogger(nameof(BaseUploadEngine));
 
-	protected static FlurlClient Client { get; }
+	public IFlurlClient Client => FlurlHttp.Clients.GetOrAdd(Name, null, ConfigureClient);
 
-	static BaseUploadEngine()
+	public virtual void ConfigureClient(IFlurlClientBuilder builder)
 	{
-		Client = (FlurlClient) FlurlHttp.Clients.GetOrAdd(nameof(BaseUploadEngine), null, static builder =>
+		IClient.ConfigureClient2(this, builder);
+		builder.OnError(static f =>
 		{
-			builder.OnError(static f =>
-			{
-				//
-				s_Logger.LogError(f.Exception, $"from {nameof(BaseUploadEngine)}");
-			});
-
-			// builder.AddMiddleware(static () => new HttpLoggingHandler(Logger));
-
+			//
+			s_Logger.LogError(f.Exception, $"from {nameof(BaseUploadEngine)}");
 		});
 	}
 
