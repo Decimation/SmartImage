@@ -1,12 +1,7 @@
 ﻿// Author: Deci | Project: SmartImage.Rdx | Name: Renderables.Factory.cs
 // Date: 2026/07/09 @ 02:07:08
 
-using Kantan.Console;
-using Novus.OS;
-using SmartImage.Lib;
-using SmartImage.Lib.Engines.Results;
 using Spectre.Console;
-using Spectre.Console.Rendering;
 
 namespace SmartImage.Rdx.Shell;
 

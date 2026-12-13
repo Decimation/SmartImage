@@ -145,7 +145,6 @@ public sealed class Ascii2DEngine : WebSearchEngine<Ascii2DItem, IList<INode>>, 
 			Logger.LogError(e, "{Name} error in {Fn}", Name, nameof(GetSourceAsync));
 		}
 
-	ret:
 		return null;
 	}
 

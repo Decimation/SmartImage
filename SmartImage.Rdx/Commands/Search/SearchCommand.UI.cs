@@ -1,6 +1,7 @@
 ﻿// Author: Deci | Project: SmartImage.Rdx | Name: SearchCommand.UI.cs
 // Date: 2026/06/13 @ 17:06:07
 
+using System.Collections.Concurrent;
 using Kantan.Console;
 using Novus.OS;
 using SmartImage.Lib;
@@ -8,7 +9,6 @@ using SmartImage.Lib.Engines.Results;
 using SmartImage.Rdx.Shell;
 using Spectre.Console;
 using Spectre.Console.Rendering;
-using System.Collections.Concurrent;
 
 namespace SmartImage.Rdx.Commands.Search;
 
@@ -89,7 +89,7 @@ public sealed partial class SearchCommand
 
 	internal static SpcTable CreateEmptyResultTable()
 	{
-		var tb = new SpcTable()
+		var tb = new SpcTable
 		{
 			// Caption     = new TableTitle("Results", ElementStyles.Sty_ResultHeader),
 			Border      = TableBorder.Simple,

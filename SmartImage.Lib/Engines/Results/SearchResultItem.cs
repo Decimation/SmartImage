@@ -1,14 +1,14 @@
 ﻿// Author: Deci | Project: SmartImage.Lib | Name: SearchResultItem.cs
 // Date: 2026/02/28 @ 19:02:49
 
-using CoenM.ImageHash;
-using SmartImage.Lib.Images;
-using SmartImage.Lib.Model;
-using SmartImage.Lib.Utilities;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Numerics;
 using System.Text;
+using CoenM.ImageHash;
+using SmartImage.Lib.Images;
+using SmartImage.Lib.Model;
+using SmartImage.Lib.Utilities;
 
 namespace SmartImage.Lib.Engines.Results;
 

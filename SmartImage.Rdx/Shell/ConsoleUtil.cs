@@ -1,11 +1,6 @@
 ﻿global using SpcTable = Spectre.Console.Table;
 global using DTable = System.Data.DataTable;
-using System.Data;
-using System.Resources;
-using Kantan.Utilities;
-using Spectre.Console;
-using Spectre.Console.Cli;
-using Spectre.Console.Rendering;
+
 // ReSharper disable AnnotateNotNullTypeMember
 
 // $User.Name $File.ProjectName $File.FileName

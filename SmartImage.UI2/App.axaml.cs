@@ -4,10 +4,11 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using SmartImage.UI2.Utilities;
 using SmartImage.UI2.ViewModels;
+using SmartImage.UI2.Views;
 
 namespace SmartImage.UI2;
 
-public partial class App : Application
+public class App : Application
 {
 	public override void Initialize()
 	{
@@ -20,7 +21,7 @@ public partial class App : Application
 	{
 		if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
 		{
-			desktop.MainWindow = new Views.MainWindow()
+			desktop.MainWindow = new MainWindow
 			{
 				DataContext = new MainWindowViewModel()
 			};

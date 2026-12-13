@@ -1,8 +1,8 @@
 ﻿// Author: Deci | Project: SmartImage.Lib | Name: IResultItem.cs
 // Date: 2026/02/08 @ 01:02:26
 
-using SmartImage.Lib.Model;
 using System.ComponentModel;
+using SmartImage.Lib.Model;
 
 namespace SmartImage.Lib.Engines.Results;
 

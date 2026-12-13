@@ -40,7 +40,7 @@ internal class SearchEngineOptionToIconConverter : IValueConverter
 		Uri icoUri;
 
 		if (value is SearchEngineOptions seo && EngineIcons.TryGetValue(seo, out var icoName)) {
-			icoUri = new Uri(Path.Combine(URI_ASSETS, $"Engines", icoName));
+			icoUri = new Uri(Path.Combine(URI_ASSETS, "Engines", icoName));
 		}
 		else {
 			icoUri = new Uri(Path.Combine(URI_ASSETS, "Common", "help.png"));

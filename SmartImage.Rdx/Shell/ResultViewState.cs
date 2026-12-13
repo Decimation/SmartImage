@@ -2,11 +2,9 @@
 // Date: 2026/03/21 @ 14:03:16
 
 using System.Collections.Concurrent;
-using Microsoft.Extensions.Logging;
 using SmartImage.Lib.Engines.Results;
 using SmartImage.Rdx.Commands.Search;
 using Spectre.Console;
-using Spectre.Console.Rendering;
 
 namespace SmartImage.Rdx.Shell;
 

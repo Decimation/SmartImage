@@ -1,12 +1,12 @@
-﻿using Flurl.Http;
+﻿using System.Runtime.CompilerServices;
+using System.Threading.Channels;
+using Flurl.Http;
 using Microsoft.Extensions.Logging;
 using Novus;
 using Novus.OS;
 using SmartImage.Lib.Engines.Results;
-using SmartImage.Lib.Utilities;
-using System.Runtime.CompilerServices;
-using System.Threading.Channels;
 using SmartImage.Lib.Engines.Search.Base;
+using SmartImage.Lib.Utilities;
 
 #pragma warning disable CS0162, CS2255
 namespace SmartImage.Lib;
@@ -66,7 +66,7 @@ public sealed class SearchClient : IDisposable /*ISearchConfigReceiver*/
 	{
 		var ok = ResultChannel?.Writer.TryComplete();
 
-		ResultChannel = Channel.CreateUnbounded<SearchResult>(new UnboundedChannelOptions()
+		ResultChannel = Channel.CreateUnbounded<SearchResult>(new UnboundedChannelOptions
 		{
 			SingleWriter = true,
 		});
@@ -82,7 +82,7 @@ public sealed class SearchClient : IDisposable /*ISearchConfigReceiver*/
 	public async Task<bool> RunSearchAsync(SearchQuery query, CancellationToken token = default)
 	{
 		if (!query.IsUploaded) {
-			throw new ArgumentException($"Query was not uploaded", nameof(query));
+			throw new ArgumentException("Query was not uploaded", nameof(query));
 		}
 
 		if (ResultChannel == null || (IsComplete && !IsRunning)) {

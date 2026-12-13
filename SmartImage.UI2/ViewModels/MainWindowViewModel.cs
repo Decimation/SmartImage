@@ -4,9 +4,6 @@
 #region Global usings
 
 global using IAvImage = Avalonia.Media.IImage;
-
-#endregion
-
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -34,6 +31,8 @@ using SmartImage.Lib.Images.Scan;
 using SmartImage.UI2.Controls;
 using SmartImage.UI2.Model;
 using SmartImage.UI2.Utilities;
+
+#endregion
 
 // ReSharper disable InconsistentNaming
 
@@ -143,8 +142,8 @@ public partial class MainWindowViewModel : ViewModelBase
 		m_inputBlacklist = new List<string>();
 
 		Config       = new SearchConfig();
-		m_scanner    = new ImageScanner() { Options = ImageScannerOptions.Heuristic };
-		m_gdlSCanner = new GalleryDLScanner() { Options = m_scanner.Options };
+		m_scanner    = new ImageScanner { Options     = ImageScannerOptions.Heuristic };
+		m_gdlSCanner = new GalleryDLScanner { Options = m_scanner.Options };
 
 		SearchEngineItems = ReactiveEnumUtilities.CreateOptions(ValidSearchOptions, this.WhenAnyValue(static mwvm => mwvm.Config.SearchEngines),
 		                                                        () => Config.SearchEngines, sv => { Config.SearchEngines = sv; });
@@ -410,7 +409,7 @@ public partial class MainWindowViewModel : ViewModelBase
 			return;
 		}
 
-		var ch = Channel.CreateUnbounded<ScannedResultItem>(new UnboundedChannelOptions()
+		var ch = Channel.CreateUnbounded<ScannedResultItem>(new UnboundedChannelOptions
 		{
 			SingleWriter = true,
 		});

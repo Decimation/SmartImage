@@ -17,10 +17,6 @@ global using MURV = JetBrains.Annotations.MustUseReturnValueAttribute;
 global using NN = System.Diagnostics.CodeAnalysis.NotNullAttribute;
 global using R1 = SmartImage.Lib.Resources;
 global using R2 = SmartImage.Rdx.Resources;
-
-#endregion
-
-using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Runtime.Caching;
 using System.Runtime.CompilerServices;
@@ -30,7 +26,6 @@ using Microsoft.Extensions.Logging;
 using SmartImage.Lib;
 using SmartImage.Lib.Engines.Results;
 using SmartImage.Lib.Engines.Upload.Base;
-using SmartImage.Lib.Images;
 using SmartImage.Lib.Images.Alloc;
 using SmartImage.Lib.Utilities;
 using SmartImage.Lib.Utilities.Diagnostics;
@@ -41,6 +36,8 @@ using SmartImage.Shared;
 using Spectre.Console;
 using Spectre.Console.Cli;
 using Spectre.Console.Rendering;
+
+#endregion
 
 // ReSharper disable UseSymbolAlias
 
@@ -170,7 +167,7 @@ public sealed partial class SearchCommand : CommonAsyncCommand<SearchCommandSett
 			await AnsiConsole.ConfirmAsync("Exit", cancellationToken: m_cts.Token);
 		}
 
-		return Shared.ProjectConstants.EC_OK;
+		return ProjectConstants.EC_OK;
 	}
 
 	private async Task RunSearchLiveAsync(LiveDisplayContext c, CancellationToken ct = default)

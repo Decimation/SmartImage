@@ -152,7 +152,7 @@ public class GoogleLensEngine : WebSearchEngine<GoogleLensItem, IList<INode>>, I
 
 		var resData = await res.GetStreamAsync().ConfigureAwait(false);
 
-		var parser = new HtmlParser(new HtmlParserOptions()
+		var parser = new HtmlParser(new HtmlParserOptions
 		{
 			IsScripting                         = true,
 			IsStrictMode                        = false,

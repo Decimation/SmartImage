@@ -1,20 +1,5 @@
-﻿using System.Data;
-using System.Data.SqlTypes;
-using Kantan.Text;
-using Novus.OS;
-using Novus.Streams;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Advanced;
-using SixLabors.ImageSharp.Memory;
-using SmartImage.Lib;
-using SmartImage.Lib.Engines.Results;
-using SmartImage.Lib.Images;
-using SmartImage.Lib.Utilities.Integration;
+﻿using SmartImage.Lib.Engines.Search.Base;
 using Spectre.Console;
-using Spectre.Console.Cli;
-using Spectre.Console.Rendering;
-using Kantan.Console;
-using SmartImage.Lib.Engines.Search.Base;
 
 // ReSharper disable PrivateFieldCanBeConvertedToLocalVariable
 // ReSharper disable InconsistentNaming

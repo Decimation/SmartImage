@@ -1,33 +1,15 @@
-﻿using System.Buffers;
-using System.Collections.Concurrent;
-using System.Diagnostics;
-using System.Reflection;
-using System.Runtime.InteropServices;
+﻿using System.Reflection;
 using System.Text;
-using System.Text.Json;
-using System.Threading.Channels;
-using Flurl.Http;
-using Flurl.Http.Configuration;
-using Kantan.Text;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using Novus.Streams;
-using Novus.Win32;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats;
-using SmartImage.Lib;
-using SmartImage.Lib.Images;
-using Spectre.Console;
-using Spectre.Console.Cli;
-using SmartImage.Rdx.Shell;
-using SmartImage.Rdx.Utilities;
-using SmartImage.Rdx.Commands;
 using SmartImage.Lib.Utilities.Integration;
 using SmartImage.Rdx.Commands.Common;
 using SmartImage.Rdx.Commands.Integration;
 using SmartImage.Rdx.Commands.Search;
+using SmartImage.Rdx.Shell;
+using SmartImage.Rdx.Utilities;
 using SmartImage.Shared;
+using Spectre.Console;
+using Spectre.Console.Cli;
 
 #pragma warning disable CS8601 // Possible null reference assignment.
 

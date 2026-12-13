@@ -9,11 +9,11 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Net.Http.Headers;
 using SmartImage.Lib.Cookies;
 using SmartImage.Lib.Engines.Results;
+using SmartImage.Lib.Engines.Results.Enums;
 using SmartImage.Lib.Engines.Search.Other;
 using SmartImage.Lib.Model;
 using SmartImage.Lib.Utilities;
 using SmartImage.Shared;
-using SmartImage.Lib.Engines.Results.Enums;
 
 #pragma warning disable CS0612 // Type or member is obsolete
 
@@ -23,7 +23,6 @@ using SmartImage.Lib.Engines.Results.Enums;
 namespace SmartImage.Lib.Engines.Search.Base;
 
 #pragma warning disable CA1822
-#nullable disable
 
 public abstract class BaseSearchEngine : INamedEnumOption<SearchEngineOptions>, IDisposable, IEquatable<BaseSearchEngine>, IUrl, IMaxLength, ITimeout,
                                          ISearchConfigReceiver
@@ -81,7 +80,7 @@ public abstract class BaseSearchEngine : INamedEnumOption<SearchEngineOptions>, 
 	{
 		var rawUrl = GetRawUrl(query);
 
-		var res = new SearchResult(this, rawUrl) { };
+		var res = new SearchResult(this, rawUrl);
 
 		return res;
 	}

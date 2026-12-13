@@ -3,7 +3,6 @@
 
 // ReSharper disable InconsistentNaming
 
-#nullable disable
 #pragma warning disable CS0168 // Variable is declared but never used
 
 using System.ComponentModel;
@@ -239,7 +238,6 @@ public class AllocImageStream : IAllocImage, IEquatable<AllocImageStream>, IFrom
 				if (autoDisposeOnError && (!allocOk || !allocImgOk)) {
 					ui?.Dispose();
 				}
-				else { }
 			}
 
 		}
@@ -266,7 +264,7 @@ public class AllocImageStream : IAllocImage, IEquatable<AllocImageStream>, IFrom
 
 		bool isFile   = AllocImageFile.IsFileType(o, out var f);
 		bool isUri    = AllocImageUrl.IsUrlType(o, out var url);
-		bool isStream = AllocImageStream.IsStreamType(o, out Stream stream);
+		bool isStream = IsStreamType(o, out Stream stream);
 
 		bool ok = isFile || isUri || isStream;
 

@@ -23,17 +23,16 @@ global using MURV = JetBrains.Annotations.MustUseReturnValueAttribute;
 global using MDR = JetBrains.Annotations.MustDisposeResourceAttribute;
 global using R1 = SmartImage.Lib.Resources;
 global using CA = JetBrains.Annotations.ContractAnnotationAttribute;
-
-#endregion
-
-using System.Runtime.CompilerServices;
-using SmartImage.Lib.Engines.Upload;
 using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using Microsoft.Extensions.Logging;
+using SmartImage.Lib.Engines.Upload;
 using SmartImage.Lib.Engines.Upload.Base;
 using SmartImage.Lib.Images.Alloc;
 using SmartImage.Lib.Utilities;
 using SmartImage.Shared;
+
+#endregion
 
 #region
 
@@ -92,10 +91,9 @@ public sealed class SearchQuery : IDisposable, IEquatable<SearchQuery>, INotifyP
 		if (isValid) {
 			return new SearchQuery(ui);
 		}
-		else {
-			ui?.Dispose();
-			return Null;
-		}
+
+		ui?.Dispose();
+		return Null;
 	}
 
 	public async ValueTask<bool> TryUploadAsync(IUploadEngine ue = null, CancellationToken ct = default)
@@ -112,7 +110,7 @@ public sealed class SearchQuery : IDisposable, IEquatable<SearchQuery>, INotifyP
 
 		if (AllocImage is AllocImageUrl { } uri) {
 			s_logger.LogTrace("Not uploading {Uni} {Val}", AllocImage, AllocImage.Value);
-			Upload = new UploadResult(uri.Url, uri.Length) { };
+			Upload = new UploadResult(uri.Url, uri.Length);
 		}
 		else {
 			Upload = await ue.UploadFileAsync(AllocImage.Value, ct);

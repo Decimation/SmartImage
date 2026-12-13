@@ -1,7 +1,6 @@
 ﻿// Read Stanton SmartImage.Lib LoggingHandler.cs
 // 2023-02-14 @ 12:17 AM
 
-using JetBrains.Annotations;
 using Microsoft.Extensions.Logging;
 
 namespace SmartImage.Lib.Utilities.Diagnostics;
@@ -14,7 +13,7 @@ internal class HttpLoggingHandler : DelegatingHandler
 		m_logger = l;
 	}
 
-	public HttpLoggingHandler([NotNull] HttpMessageHandler innerHandler) : base(innerHandler) { }
+	public HttpLoggingHandler([NN2] HttpMessageHandler innerHandler) : base(innerHandler) { }
 
 	private readonly ILogger m_logger;
 

@@ -8,11 +8,10 @@ global using SizeVdS8 = Kantan.Numeric.SizeVariadic<long>;
 global using SizeVdF4 = Kantan.Numeric.SizeVariadic<float>;
 global using SizeVdF8 = Kantan.Numeric.SizeVariadic<double>;
 global using SizeIS = SixLabors.ImageSharp.Size;
-
-#endregion
-
 using Kantan.Text;
 using SixLabors.ImageSharp.Processing;
+
+#endregion
 
 namespace SmartImage.Lib.Images;
 
@@ -42,7 +41,7 @@ public static partial class ImageUtilities
 			var cs = image.Size.ResizeByFactor(newSize);
 
 			// Resize the image
-			var resized = image.Clone(ctx => ctx.Resize(new ResizeOptions()
+			var resized = image.Clone(ctx => ctx.Resize(new ResizeOptions
 			{
 				Size = cs,
 			}));

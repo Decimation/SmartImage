@@ -12,8 +12,6 @@ using SmartImage.Lib.Utilities.Diagnostics;
 
 // ReSharper disable UnusedVariable
 
-#nullable disable
-
 // ReSharper disable InconsistentNaming
 
 namespace SmartImage.Lib.Engines.Search;

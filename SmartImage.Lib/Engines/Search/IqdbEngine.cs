@@ -18,8 +18,6 @@ using SmartImage.Lib.Engines.Search.Base;
 
 namespace SmartImage.Lib.Engines.Search;
 
-#nullable disable
-
 public class IqdbEngine : WebSearchEngine<IqdbItem, IEnumerable<IHtmlCollection<IElement>>>, IDisposable
 {
 
@@ -66,11 +64,9 @@ public class IqdbEngine : WebSearchEngine<IqdbItem, IEnumerable<IHtmlCollection<
 				                           else if (query.AllocImage.IsFile) {
 					                           m.AddFile("file", query.AllocImage.Value, fileName: "image.jpg");
 				                           }
-				                           else { }
 
 				                           // m.AddString("url", query.Upload.Url);
 
-				                           return;
 			                           }, cancellationToken: token);
 
 			if (response != null) {

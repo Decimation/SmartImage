@@ -44,8 +44,8 @@ public sealed record ResultMetadataEntry
 
 	public void Deconstruct(out string name, out string value)
 	{
-		name  = this.Name;
-		value = this.Value;
+		name  = Name;
+		value = Value;
 	}
 
 }

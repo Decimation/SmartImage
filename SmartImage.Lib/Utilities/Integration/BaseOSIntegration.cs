@@ -67,7 +67,7 @@ public abstract class BaseOSIntegration
 
 	#region 
 
-	public virtual string ExecutableDirectory => Path.GetDirectoryName((string) Environment.ProcessPath);
+	public virtual string ExecutableDirectory => Path.GetDirectoryName(Environment.ProcessPath);
 
 	public virtual bool IsExecutableInPath => FileSystem.IsFolderInEnvironmentPath(ExecutableDirectory);
 

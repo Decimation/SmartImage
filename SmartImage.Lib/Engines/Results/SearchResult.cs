@@ -1,12 +1,10 @@
-﻿using Kantan.Diagnostics;
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Diagnostics;
-using SmartImage.Lib.Engines.Search.Base;
+using Kantan.Diagnostics;
 using SmartImage.Lib.Engines.Results.Enums;
+using SmartImage.Lib.Engines.Search.Base;
 
 namespace SmartImage.Lib.Engines.Results;
-
-#nullable disable
 
 /// <summary>
 /// Root search result returned by a <see cref="BaseSearchEngine"/>

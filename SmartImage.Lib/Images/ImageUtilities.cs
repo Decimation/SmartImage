@@ -1,7 +1,9 @@
 ﻿// Read S SmartImage.Lib BaseImageHost.cs
 // 2023-07-08 @ 8:13 PM
 
+using System.Text.RegularExpressions;
 using AngleSharp.Html.Dom;
+using AngleSharp.Io;
 using Flurl.Http;
 using Microsoft.Extensions.Logging;
 using SixLabors.ImageSharp.Formats;
@@ -10,8 +12,6 @@ using SixLabors.ImageSharp.Formats.Gif;
 using SixLabors.ImageSharp.Formats.Jpeg;
 using SixLabors.ImageSharp.Formats.Png;
 using SmartImage.Lib.Utilities;
-using System.Text.RegularExpressions;
-using AngleSharp.Io;
 
 // ReSharper disable PrivateFieldCanBeConvertedToLocalVariable
 
@@ -87,7 +87,6 @@ public static partial class ImageUtilities
 
 				// Debugger.Break();
 				// f.ExceptionHandled = true;
-				return;
 			});
 		});
 
@@ -199,7 +198,7 @@ public static partial class ImageUtilities
 		if (value.ToString().Contains("zerochan")) {
 			// request = request.WithHeader("User-Agent", R1.Name);
 
-			request = new FlurlRequest(value) { };
+			request = new FlurlRequest(value);
 		}
 
 		var response = await request.OnError(act => { act.ExceptionHandled = true; })

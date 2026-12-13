@@ -24,13 +24,9 @@ public abstract class BaseGelbooruClient : BaseBooruClient
 	protected BaseGelbooruClient(Url url) : base(url)
 	{
 
-		Client = new FlurlClient()
+		Client = new FlurlClient
 		{
-			BaseUrl = url,
-			Settings =
-			{
-				JsonSerializer = { }
-			}
+			BaseUrl = url
 		};
 	}
 
@@ -84,7 +80,5 @@ public class GelbooruPostsRequest
 	public int Id { get; set; }
 
 	public int Json { get; set; } = 1;
-
-	public GelbooruPostsRequest() { }
 
 }

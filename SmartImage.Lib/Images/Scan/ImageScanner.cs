@@ -1,8 +1,7 @@
-﻿using AngleSharp.Html.Dom;
+﻿using System.Threading.Channels;
+using AngleSharp.Html.Dom;
 using SmartImage.Lib.Engines.Results;
 using SmartImage.Lib.Images.Alloc;
-using System.Threading.Channels;
-using SmartImage.Lib.Model;
 
 // ReSharper disable InconsistentNaming
 
@@ -16,10 +15,6 @@ public class ImageScanner
 	public SizeExtrema? SizeFilter { get; set; }
 
 	public ImageScannerOptions Options { get; set; }
-
-	public ImageScanner()
-	{
-	}
 
 	/// <summary>
 	/// Parses image URLS using <see cref="IHtmlDocument.Links"/> and <see cref="IHtmlDocument.Images"/>

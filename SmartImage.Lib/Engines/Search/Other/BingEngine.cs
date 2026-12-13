@@ -22,8 +22,7 @@ public sealed class BingEngine : BaseSearchEngine
 	{
 		var rawUrl = GetAltQueryUrl(query);
 
-		var sr = new SearchResult(this, rawUrl)
-			{ };
+		var sr = new SearchResult(this, rawUrl);
 
 		var req = await sr.RawUrl.WithHeaders(new
 		{

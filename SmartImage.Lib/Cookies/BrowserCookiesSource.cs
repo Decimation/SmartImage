@@ -59,7 +59,6 @@ public class BrowserCookiesSource : ICookiesSource
 			m_cookies = cookies.AsReadOnly();
 			await CloseAsync();
 		}
-		else { }
 
 		return m_cookies;
 	}

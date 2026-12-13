@@ -21,12 +21,11 @@ global using INN = JetBrains.Annotations.ItemNotNullAttribute;
 global using MURV = JetBrains.Annotations.MustUseReturnValueAttribute;
 global using R1 = SmartImage.Lib.Resources;
 global using CA = JetBrains.Annotations.ContractAnnotationAttribute;
+using System;
+using Avalonia;
+using ReactiveUI.Avalonia;
 
 #endregion
-
-using Avalonia;
-using System;
-using ReactiveUI.Avalonia;
 
 namespace SmartImage.UI2;
 

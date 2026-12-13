@@ -1,13 +1,13 @@
 ﻿// Author: Deci | Project: SmartImage.UI2 | Name: MainWindowViewModel.State.cs
 // Date: 2026/11/28 @ 21:11:24
 
+using System;
+using System.Collections.Specialized;
 using Avalonia.Logging;
 using ReactiveUI;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Signals;
 using SmartImage.UI2.Model;
-using System;
-using System.Collections.Specialized;
 
 namespace SmartImage.UI2.ViewModels;
 

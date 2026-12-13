@@ -1,7 +1,6 @@
 ﻿using System.Text;
 using CliWrap;
 using SmartImage.Lib.Engines.Results;
-using Spectre.Console;
 
 // ReSharper disable UseSymbolAlias
 
@@ -61,7 +60,7 @@ public partial class SearchCommand
 
 		var result = await commandTask;
 
-		AnsiConsole.WriteLine($"Process successful: {result.IsSuccess}");
+		AC.WriteLine($"Process successful: {result.IsSuccess}");
 	}
 
 	private void WriteOutputFile()
@@ -111,7 +110,7 @@ public partial class SearchCommand
 			}
 		}
 
-		AnsiConsole.WriteLine($"Wrote to {CommandSettings.OutputFile}");
+		AC.WriteLine($"Wrote to {CommandSettings.OutputFile}");
 	}
 
 #endregion

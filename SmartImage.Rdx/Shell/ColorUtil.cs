@@ -4,8 +4,6 @@
 global using SysColor = System.Drawing.Color;
 global using SpcColor = Spectre.Console.Color;
 global using ImsColor = SixLabors.ImageSharp.Color;
-using SmartImage.Lib.Engines;
-using Spectre.Console;
 
 namespace SmartImage.Rdx.Shell;
 
@@ -28,8 +26,8 @@ internal static class ColorUtil
 
 			if (luminance1 > luminance2)
 				return (luminance1 + LUM_DELTA) / (luminance2 + LUM_DELTA);
-			else
-				return (luminance2 + LUM_DELTA) / (luminance1 + LUM_DELTA);
+
+			return (luminance2 + LUM_DELTA) / (luminance1 + LUM_DELTA);
 		}
 
 		public IEnumerable<SpcColor> Interpolate(SpcColor b, byte nIntervals = 10)

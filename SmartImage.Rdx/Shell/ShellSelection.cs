@@ -3,10 +3,7 @@
 
 #nullable disable
 using System.Diagnostics;
-using SmartImage;
 using SmartImage.Lib.Engines.Results;
-using SmartImage.Lib.Utilities;
-using SmartImage.Rdx.Shell;
 using Spectre.Console;
 
 namespace SmartImage.Rdx.Shell;

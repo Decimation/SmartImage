@@ -1,18 +1,17 @@
-﻿using CliWrap;
+﻿using System.Diagnostics;
+using System.Text;
+using System.Threading.Channels;
+using CliWrap;
 using SmartImage.Lib.Engines.Results;
 using SmartImage.Lib.Images.Alloc;
 using SmartImage.Lib.Utilities.Integration;
-using System.Diagnostics;
-using System.Text;
-using System.Threading.Channels;
+
 // ReSharper disable InconsistentNaming
 
 namespace SmartImage.Lib.Images.Scan;
 
 public class GalleryDLScanner : ImageScanner
 {
-
-	public GalleryDLScanner() : base() { }
 
 	public override IEnumerable<string> ParseImageUrls(string html, Url url)
 	{
@@ -68,7 +67,7 @@ public class GalleryDLScanner : ImageScanner
 		await cw.WaitToWriteAsync(ct);
 
 		var cmd = Cli.Wrap(BaseOSIntegration.Integration.GalleryDLPath)
-		             .WithArguments([$"-G", cri])
+		             .WithArguments(["-G", cri])
 		             .WithValidation(CommandResultValidation.None)
 		             .WithStandardOutputPipe(stdOut)
 		             .WithStandardErrorPipe(stdErr);

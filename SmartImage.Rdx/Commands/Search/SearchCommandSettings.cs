@@ -1,19 +1,10 @@
 ﻿// Deci SmartImage.Rdx SearchCommandSettings.cs
 // $File.CreatedYear-$File.CreatedMonth-26 @ 0:56
 
-using System.Collections;
 using System.ComponentModel;
-using System.Diagnostics;
-using System.Globalization;
-using System.Runtime.InteropServices;
-using System.Text;
-using Novus.Win32;
-using SmartImage.Lib;
 using SmartImage.Lib.Images.Alloc;
 using SmartImage.Lib.Utilities.Integration;
-using SmartImage.Rdx.Commands;
 using SmartImage.Rdx.Commands.Common;
-using SmartImage.Rdx.Shell;
 using Spectre.Console.Cli;
 using ValidationResult = Spectre.Console.ValidationResult;
 
@@ -69,11 +60,11 @@ public sealed class SearchCommandSettings : CommonCommandSettings
 #region
 
 	[CommandOption("--cmd-exe")]
-	[Description($"Command/executable to invoke upon completion")]
+	[Description("Command/executable to invoke upon completion")]
 	public string? Command { get; private set; }
 
 	[CommandOption("--cmd-args <ARGS>")]
-	[Description($"Arguments to pass to command")]
+	[Description("Arguments to pass to command")]
 	public string[]? CommandArguments { get; private set; }
 
 	[MNNW(true, nameof(Command))]
@@ -101,7 +92,7 @@ public sealed class SearchCommandSettings : CommonCommandSettings
 				Query = data;
 			}
 			else {
-				return ValidationResult.Error($"No valid clipboard format detected");
+				return ValidationResult.Error("No valid clipboard format detected");
 			}
 
 		}

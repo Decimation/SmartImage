@@ -197,7 +197,7 @@ public sealed class EHentaiEngine : WebSearchEngine<EhResult, IList<INode>>, ICo
 	public async Task<bool> LoginAsync(string username, string password)
 	{
 
-		var content = new MultipartFormDataContent()
+		var content = new MultipartFormDataContent
 		{
 			{ new StringContent("1"), "CookieDate" },
 			{ new StringContent("d"), "b" },

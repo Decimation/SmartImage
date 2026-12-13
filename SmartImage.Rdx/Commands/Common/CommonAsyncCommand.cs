@@ -7,7 +7,7 @@ using Spectre.Console.Cli;
 
 namespace SmartImage.Rdx.Commands.Common;
 
-public abstract partial class CommonAsyncCommand<TCommandSettings> : AsyncCommand<TCommandSettings>, IDisposable
+public abstract class CommonAsyncCommand<TCommandSettings> : AsyncCommand<TCommandSettings>, IDisposable
 	where TCommandSettings : CommonCommandSettings
 {
 

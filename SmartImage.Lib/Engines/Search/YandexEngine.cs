@@ -67,7 +67,7 @@ public sealed class YandexEngine : BaseSearchEngine, ICookiesReceiver, ISearchCo
 	public override async Task<SearchResult> GetResultAsync(SearchQuery query, CancellationToken ct = default)
 	{
 		var url = GetRawUrl(query);
-		var sr  = new SearchResult(this, url) { };
+		var sr  = new SearchResult(this, url);
 
 		IFlurlResponse res = null;
 		IDocument      doc = null;

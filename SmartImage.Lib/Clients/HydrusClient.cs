@@ -1,15 +1,10 @@
 ﻿using System.ComponentModel;
-using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Flurl.Http;
-using SmartImage.Lib.Utilities;
-
-// #pragma warning disable SI_EXP_001
 
 namespace SmartImage.Lib.Clients;
 
-[Experimental(AppSupport.DIAG_ID_EXPERIMENTAL)]
 public class HydrusClient : INotifyPropertyChanged, IDisposable
 {
 	private const string HDR_HYDRUS_KEY = "Hydrus-Client-API-Access-Key";
@@ -50,7 +45,6 @@ public class HydrusClient : INotifyPropertyChanged, IDisposable
 
 	public async Task<JsonNode> GetFileHashesAsync(string hash, string hashType = "sha256")
 	{
-
 		using var res = await Client.Request("/get_files/file_hashes")
 			                .SetQueryParam("hash", hash)
 			                .SetQueryParam("source_hash_type", hashType)
@@ -271,7 +265,7 @@ public sealed class HydrusQuery
 
 // #pragma warning disable IL2026
 
-public partial class HydrusFileRelationship
+public class HydrusFileRelationship
 {
 
 	[JPN("0")]
@@ -300,7 +294,7 @@ public partial class HydrusFileRelationship
 
 	public static Dictionary<string, HydrusFileRelationship> Deserialize(JsonNode v)
 	{
-		var vs = ((JsonNode) v)["file_relationships"];
+		var vs = v["file_relationships"];
 
 #pragma warning disable IL2026
 		var re = JsonSerializer.Deserialize<Dictionary<string, HydrusFileRelationship>>(vs.ToString());

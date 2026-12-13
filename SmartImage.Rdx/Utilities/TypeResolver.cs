@@ -2,7 +2,6 @@
 // Date: 2026/06/13 @ 17:06:11
 
 #nullable disable
-using SmartImage;
 using Spectre.Console.Cli;
 
 namespace SmartImage.Rdx.Utilities;
