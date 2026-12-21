@@ -110,13 +110,13 @@ public class ScannedResultItem : IChildResultItem, IAllocImageView<IAllocImage>,
 		}
 	}
 
-	public ulong? Hash
+	public ulong? PerceptualHash
 	{
-		get => field ?? Parent.Hash;
+		get => field ?? Parent.PerceptualHash;
 		set
 		{
 			if (SetField(ref field, value)) {
-				OnPropertyChanged(nameof(HasHash));
+				OnPropertyChanged(nameof(HasPerceptualHash));
 			}
 		}
 	}
@@ -127,8 +127,8 @@ public class ScannedResultItem : IChildResultItem, IAllocImageView<IAllocImage>,
 	[MNNW(true, nameof(Similarity))]
 	public bool HasSimilarity => Similarity is not null;
 
-	[MNNW(true, nameof(Hash))]
-	public bool HasHash => Hash is not null;
+	[MNNW(true, nameof(PerceptualHash))]
+	public bool HasPerceptualHash => PerceptualHash is not null;
 
 	public Url Url => ((AllocImageUrl) AllocImage).Url;
 
@@ -156,17 +156,17 @@ public class ScannedResultItem : IChildResultItem, IAllocImageView<IAllocImage>,
 
 	public bool CalculateHash()
 	{
-		if (!HasHash && AllocImage is { HasSource: true }) {
+		if (!HasPerceptualHash && AllocImage is { HasSource: true }) {
 			using var hashStream = AllocImage.GetSource();
-			Hash = HashExtensions.Hasher.Hash(hashStream);
+			PerceptualHash = HashExtensions.PHasher.Hash(hashStream);
 		}
 
-		return HasHash;
+		return HasPerceptualHash;
 	}
 
-	public bool TryCalculateSimilarity(IHashable hashable)
+	public bool TryCalculateSimilarity(IPerceptualHash hashable)
 	{
-		if (this is IHashable h) {
+		if (this is IPerceptualHash h) {
 			Similarity = CompareHash.Calculate(h, hashable);
 		}
 

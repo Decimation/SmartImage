@@ -100,19 +100,19 @@ public record SearchResultItem : IResultItem, IComparable<SearchResultItem>, ICo
 	[MNNW(true, nameof(Similarity))]
 	public bool HasSimilarity => Similarity is not null;
 
-	public ulong? Hash
+	public ulong? PerceptualHash
 	{
 		get;
 		internal set
 		{
 			if (SetField(ref field, value)) {
-				OnPropertyChanged(nameof(HasHash));
+				OnPropertyChanged(nameof(HasPerceptualHash));
 			}
 		}
 	}
 
-	[MNNW(true, nameof(Hash))]
-	public bool HasHash => Hash is not null;
+	[MNNW(true, nameof(PerceptualHash))]
+	public bool HasPerceptualHash => PerceptualHash is not null;
 
 	// public int Index => Root.Results.IndexOf(this);
 
@@ -138,7 +138,7 @@ public record SearchResultItem : IResultItem, IComparable<SearchResultItem>, ICo
 				s++;
 			}*/
 
-			if (HasHash)
+			if (HasPerceptualHash)
 				s++;
 
 			if (HasSimilarity)
@@ -261,7 +261,7 @@ public record SearchResultItem : IResultItem, IComparable<SearchResultItem>, ICo
 #endregion
 
 
-	public virtual bool TryCalculateSimilarity(IHashable hashable)
+	public virtual bool TryCalculateSimilarity(IPerceptualHash hashable)
 	{
 		Similarity = CompareHash.Calculate(this, hashable);
 

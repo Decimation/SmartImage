@@ -1,8 +1,9 @@
 ﻿// Author: Deci | Project: SmartImage.Lib | Name: HydrusFileIdQuery.cs
 // Date: 2026/12/13 @ 14:12:03
 
-using System.Numerics;
 using SmartImage.Lib.Model;
+using System.Numerics;
+using static System.Net.WebRequestMethods;
 
 namespace SmartImage.Lib.Hydrus.Data;
 
@@ -13,6 +14,9 @@ public readonly record struct HydrusFileIdQuery : IEqualityComparer<HydrusFileId
 	public long? FileId { get; init; }
 
 	public IEnumerable<long> FileIds { get; init; }
+
+	[MNNW(true, nameof(FileIds))]
+	public bool HasMultiple => FileIds != null && FileIds.Any();
 
 	public HydrusFileIdQuery(long? fileId)
 	{
@@ -32,6 +36,10 @@ public readonly record struct HydrusFileIdQuery : IEqualityComparer<HydrusFileId
 
 	public static implicit operator HydrusFileIdQuery(List<long> fileIds) => new(fileIds);
 
+	public static implicit operator long?(HydrusFileIdQuery query) => query.FileId;
+
+	public static implicit operator List<long>(HydrusFileIdQuery query) => [.. query.FileIds];
+
 #endregion
 
 	public bool Equals(HydrusFileIdQuery x, HydrusFileIdQuery y) => x.FileId == y.FileId && Equals(x.FileIds, y.FileIds);
@@ -48,7 +56,8 @@ public readonly record struct HydrusFileIdQuery : IEqualityComparer<HydrusFileId
 		if (FileId.HasValue) {
 			return [("file_id", FileId.Value)];
 		}
-		if (FileIds != null && FileIds.Any()) {
+
+		if (HasMultiple) {
 			return [("file_ids", String.Join(',', FileIds))];
 		}
 

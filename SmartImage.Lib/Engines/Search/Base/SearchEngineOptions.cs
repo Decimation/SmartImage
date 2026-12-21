@@ -101,6 +101,11 @@ public enum SearchEngineOptions
 	/// </summary>
 	GoogleLens = 1 << 16,
 
+	/// <summary>
+	/// <see cref="HydrusEngine"/>
+	/// </summary>
+	Hydrus = 1 << 17,
+
 
 #region
 
@@ -108,7 +113,7 @@ public enum SearchEngineOptions
 	///     All engines
 	/// </summary>
 	All = SauceNao | ImgOps       | GoogleImages | TinEye     | Iqdb   | TraceMoe | KarmaDecay | Yandex | Bing |
-	      Ascii2D  | RepostSleuth | EHentai      | ArchiveMoe | Iqdb3D | Fluffle | GoogleLens,
+	      Ascii2D  | RepostSleuth | EHentai      | ArchiveMoe | Iqdb3D | Fluffle | GoogleLens | Hydrus,
 
 	Artwork = SauceNao | Iqdb | Ascii2D | EHentai | Fluffle,
 

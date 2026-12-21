@@ -1,6 +1,8 @@
 ﻿// Author: Deci | Project: SmartImage.Lib | Name: AllocImageFile.cs
 // Date: 2024/07/17 @ 02:07:16
 
+using System.Security.Cryptography;
+
 namespace SmartImage.Lib.Images.Alloc;
 
 
@@ -24,6 +26,8 @@ public class AllocImageFile : AllocImageStream
 		}
 
 		Source = await File.ReadAllBytesAsync(Value, ct);
+
+		CalculateCryptoHash();
 
 	ret:
 		return HasSource;

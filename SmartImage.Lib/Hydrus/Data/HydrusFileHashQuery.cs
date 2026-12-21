@@ -7,12 +7,16 @@ using static System.Net.WebRequestMethods;
 
 namespace SmartImage.Lib.Hydrus.Data;
 
-public readonly record struct HydrusFileHashQuery : IEqualityComparer<HydrusFileHashQuery>, IEqualityOperators<HydrusFileHashQuery, HydrusFileHashQuery, bool>, IKeyValueTuple
+public readonly record struct HydrusFileHashQuery : IEqualityComparer<HydrusFileHashQuery>, IEqualityOperators<HydrusFileHashQuery, HydrusFileHashQuery, bool>,
+                                                    IKeyValueTuple
 {
 
 	public string Hash { get; init; }
 
 	public IEnumerable<string> Hashes { get; init; }
+
+	[MNNW(true, nameof(Hashes))]
+	public bool HasMultiple => Hashes != null && Hashes.Any();
 
 	public HydrusFileHashQuery(string hash)
 	{
@@ -32,6 +36,8 @@ public readonly record struct HydrusFileHashQuery : IEqualityComparer<HydrusFile
 
 	public static implicit operator HydrusFileHashQuery(List<string> hashes) => new(hashes);
 
+	public static implicit operator string(HydrusFileHashQuery query) => query.ToString();
+
 #endregion
 
 	public bool Equals(HydrusFileHashQuery x, HydrusFileHashQuery y) => x.Hash == y.Hash && Equals(x.Hashes, y.Hashes);
@@ -40,7 +46,7 @@ public readonly record struct HydrusFileHashQuery : IEqualityComparer<HydrusFile
 
 	public override string ToString()
 	{
-		return $"{nameof(Hash)}: {Hash}, {nameof(Hashes)}: {Hashes}";
+		return HasMultiple ? String.Join(',', Hashes) : Hash;
 	}
 
 	public IEnumerable<(string Name, object Value)> ToKeyValues()

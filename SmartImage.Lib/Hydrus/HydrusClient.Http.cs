@@ -35,4 +35,6 @@ public partial class HydrusClient
 
 	internal const string HDR_HYDRUS_KEY = "Hydrus-Client-API-Access-Key";
 
+	public const string API_URL_DEFAULT = "http://127.0.0.1:45871/";
+
 }

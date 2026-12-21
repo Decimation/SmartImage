@@ -7,6 +7,7 @@ using SmartImage.Lib.Cookies;
 using SmartImage.Lib.Engines.Search;
 using SmartImage.Lib.Engines.Search.Base;
 using SmartImage.Lib.Engines.Upload.Base;
+using SmartImage.Lib.Hydrus;
 using SmartImage.Lib.Utilities;
 using Configuration = System.Configuration.Configuration;
 using ConfigurationManager = System.Configuration.ConfigurationManager;
@@ -61,6 +62,11 @@ public sealed class SearchConfig : INotifyPropertyChanged
 	/// Default value for <see cref="UploadEngine"/>
 	/// </summary>	
 	public const UploadEngineOption UE_DEFAULT = UploadEngineOption.TmpFiles;
+
+	/// <summary>
+	/// Default value for <see cref="HydrusApiUrl"/>
+	/// </summary>
+	public const string HYDRUS_API_URL_DEFAULT = HydrusClient.API_URL_DEFAULT;
 
 #endregion
 
@@ -189,6 +195,27 @@ public sealed class SearchConfig : INotifyPropertyChanged
 
 #endregion
 
+#region Hydrus
+
+	/// <remarks>
+	/// API URL for <see cref="HydrusClient.EndpointUrl"/>
+	/// </remarks>
+	public string HydrusApiUrl
+	{
+		get => Get(HYDRUS_API_URL_DEFAULT);
+		set => Set(value);
+	}
+
+	/// <remarks>
+	/// API key for <see cref="HydrusClient.Key"/>
+	/// </remarks>
+	public string HydrusKey
+	{
+		get => Get(String.Empty);
+		set => Set(value);
+	}
+
+#endregion
 
 #region
 
@@ -230,7 +257,8 @@ public sealed class SearchConfig : INotifyPropertyChanged
 	{
 		return $"{nameof(SearchEngines)}: {SearchEngines} | {nameof(PriorityEngines)}: {PriorityEngines} | {nameof(UploadEngine)}: {UploadEngine} | "
 		       + $"{nameof(Clipboard)}: {Clipboard} | {nameof(AutoSearch)}: {AutoSearch} | {nameof(ReadCookies)}: {ReadCookies} | "
-		       + $"{nameof(FlareSolverr)}: {FlareSolverr} | {nameof(FlareSolverrApiUrl)}: {FlareSolverrApiUrl}";
+		       + $"{nameof(FlareSolverr)}: {FlareSolverr} | {nameof(FlareSolverrApiUrl)}: {FlareSolverrApiUrl}"
+		       + $"{nameof(HydrusApiUrl)}: {HydrusApiUrl} | {nameof(HydrusKey)}: {HydrusKey}";
 	}
 
 }

@@ -265,7 +265,7 @@ public partial class MainWindowViewModel : ViewModelBase
 		             ThrownExceptions(SearchCommand, "Search"),
 		             ThrownExceptions(ClearCommand, "Clear"),
 		             ThrownExceptions(ScanItemCommand, "Scan"),
-		             ThrownExceptions(HashItemCommand, "Hash"),
+		             ThrownExceptions(HashItemCommand, "PerceptualHash"),
 		             ThrownExceptions(GalleryDLItemCommand, "gallery-dl"),
 		             ThrownExceptions(ReloadCommand, "Reload")
 		      )
@@ -451,13 +451,13 @@ public partial class MainWindowViewModel : ViewModelBase
 	[ReactiveCommand]
 	private async Task HashItemAsync(IResultItem? item)
 	{
-		if (item is ScannedResultItem { HasHash: false } scnItem) {
+		if (item is ScannedResultItem { HasPerceptualHash: false } scnItem) {
 			await Task.Run(scnItem.CalculateHash);
 		}
 
 		// SearchResultItem/ScannedResultItem raise PropertyChanged for Similarity/Hash themselves
 
-		if (item is { HasHash: true, /*HasSimilarity: false*/ }) {
+		if (item is { HasPerceptualHash: true, /*HasSimilarity: false*/ }) {
 			item.TryCalculateSimilarity(Query?.AllocImage);
 		}
 

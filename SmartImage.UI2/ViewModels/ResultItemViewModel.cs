@@ -95,9 +95,9 @@ public sealed partial class ResultItemViewModel : ViewModelBase
 
 	public double? Similarity => Item.Similarity;
 
-	public ulong? Hash => Item.Hash;
+	public ulong? Hash => Item.PerceptualHash;
 
-	public string? HashHex => Item.Hash is { } h ? h.ToString("X16") : null;
+	public string? HashHex => Item.PerceptualHash is { } h ? h.ToString("X16") : null;
 
 #endregion
 
@@ -151,7 +151,7 @@ public sealed partial class ResultItemViewModel : ViewModelBase
 		Add("Time", Time);
 		Add("Dimensions", Dimensions);
 		Add("Similarity", Similarity is { } sim ? $"{sim:0.##}%" : null);
-		Add("Hash", HashHex);
+		Add("PerceptualHash", HashHex);
 		Add("Score", Score is { } score and >= 0 ? $"{score:0.##}" : null);
 		Add("Thumbnail", Thumbnail);
 		Add("Thumbnail title", ThumbnailTitle);

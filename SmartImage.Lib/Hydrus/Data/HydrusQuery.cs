@@ -1,10 +1,13 @@
 ﻿// Author: Deci | Project: SmartImage.Lib | Name: HydrusQuery.cs
 // Date: 2026/12/13 @ 13:12:55
 
+using Flurl.Util;
+using Kantan.Utilities;
+using SmartImage.Lib.Images.Alloc;
+using SmartImage.Lib.Model;
 using System.Runtime.CompilerServices;
 using System.Text.Json.Nodes;
-using Flurl.Util;
-using SmartImage.Lib.Model;
+using static System.Net.WebRequestMethods;
 
 namespace SmartImage.Lib.Hydrus.Data;
 
@@ -19,23 +22,43 @@ namespace SmartImage.Lib.Hydrus.Data;
 public union HydrusQuery(HydrusFileIdQuery, HydrusFileHashQuery) : IKeyValueTuple
 {
 
+	public static HydrusQuery? FromSearchQuery(SearchQuery q)
+		=> FromHash(q.AllocImage);
+
+	public static HydrusQuery? FromHash(ICryptoHash q)
+	{
+		if (q.HasCryptoHash && q.HashType == HashType.Sha256) {
+			return HashHelper.Sha256.ToString(q.CryptoHash);
+		}
+
+		return null;
+	}
+
 #region Operators
 
-	public static implicit operator HydrusQuery(string hash) => new(hash);
+	public static implicit operator HydrusQuery(string hash) => new HydrusFileHashQuery(hash);
 
-	public static implicit operator HydrusQuery(string[] hashes) => new(hashes);
+	public static implicit operator HydrusQuery(string[] hashes) => new HydrusFileHashQuery(hashes);
 
-	public static implicit operator HydrusQuery(List<string> hashes) => new(hashes);
+	public static implicit operator HydrusQuery(List<string> hashes) => new HydrusFileHashQuery(hashes);
+
+	public static explicit operator string(HydrusQuery query) => query.ToString();
 
 #endregion
 
 #region Operators
 
-	public static implicit operator HydrusQuery(long fileId) => new(fileId);
+	public static implicit operator HydrusQuery(long fileId) => new HydrusFileIdQuery(fileId);
 
-	public static implicit operator HydrusQuery(long[] fileIds) => new(fileIds);
+	public static implicit operator HydrusQuery(long[] fileIds) => new HydrusFileIdQuery(fileIds);
 
-	public static implicit operator HydrusQuery(List<long> fileIds) => new(fileIds);
+	public static implicit operator HydrusQuery(List<long> fileIds) => new HydrusFileIdQuery(fileIds);
+
+	public static explicit operator long(HydrusQuery query) => query switch
+	{
+		HydrusFileIdQuery { FileId: { } fileId } fileIdQuery => fileId,
+		_ or HydrusFileHashQuery or null                      => throw new ArgumentOutOfRangeException(nameof(query))
+	};
 
 #endregion
 
@@ -46,6 +69,11 @@ public union HydrusQuery(HydrusFileIdQuery, HydrusFileHashQuery) : IKeyValueTupl
 			IKeyValueTuple k => k.ToKeyValues(),
 			_                => throw new ArgumentOutOfRangeException()
 		};
+	}
+
+	public override string ToString()
+	{
+		return Value?.ToString();
 	}
 
 }

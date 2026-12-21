@@ -110,7 +110,7 @@
                         <ContextMenu>
                             <MenuItem Command="{Binding GalleryDLItemCommand}" Header="gallery-dl" CommandParameter="{Binding SelectedItem}" />
                             <MenuItem Command="{Binding ScanItemCommand}" Header="Scan" CommandParameter="{Binding SelectedItem}" />
-                            <MenuItem Command="{Binding HashItemCommand}" Header="Hash" CommandParameter="{Binding SelectedItem}" />
+                            <MenuItem Command="{Binding HashItemCommand}" Header="PerceptualHash" CommandParameter="{Binding SelectedItem}" />
                         </ContextMenu>
                     </TreeView.ContextMenu>
 

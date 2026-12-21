@@ -59,9 +59,9 @@ public enum ItemMetadataProperties
 	Time = 1 << 9,
 
 	/// <summary>
-	/// <see cref="IHashable.Hash"/>
+	/// <see cref="IPerceptualHash.PerceptualHash"/>
 	/// </summary>
-	Hash = 1 << 10,
+	PerceptualHash = 1 << 10,
 
 	/// <summary>
 	/// <see cref="IDimensions.Width"/>, <see cref="IDimensions.Height"/>

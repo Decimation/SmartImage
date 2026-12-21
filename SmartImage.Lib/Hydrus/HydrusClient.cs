@@ -69,8 +69,14 @@ public partial class HydrusClient : INotifyPropertyChanged, IDisposable
 		};
 	}
 
-	public async Task<HydrusFileHashResponse> GetFileHashesAsync(string hash, HydrusHashType hashType = HydrusHashType.Sha256, CancellationToken ct = default)
+	public async Task<HydrusFileHashResponse> GetFileHashesAsync(string hash, HashType srcHashType = HashType.Sha256,
+	                                                             HashType      hashType = HashType.Sha256,
+	                                                             CancellationToken   ct       = default)
 	{
+		/*if (hashType != HashType.Sha256) {
+			throw new ArgumentException("Not yet implemented", nameof(hashType));
+		}*/
+
 		using var res = await Client.Request(Url_GetFiles, "file_hashes")
 		                            .SetQueryParams(new
 		                            {
@@ -102,10 +108,10 @@ public partial class HydrusClient : INotifyPropertyChanged, IDisposable
 	{
 		using var res = await Client.Request(Url_ManageFileRelationships, "get_file_relationships")
 		                            .AddKeyValueQueryParams(q)
-		                            .GetAsync();
+		                            .GetAsync(cancellationToken: ct);
 
 		await using var stream = await res.GetStreamAsync();
-		var             node   = await JsonNode.ParseAsync(stream);
+		var             node   = await JsonNode.ParseAsync(stream, cancellationToken: ct);
 
 		if (node != null) {
 			var fileRelNode = node["file_relationships"];

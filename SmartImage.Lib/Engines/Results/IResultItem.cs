@@ -6,7 +6,7 @@ using SmartImage.Lib.Model;
 
 namespace SmartImage.Lib.Engines.Results;
 
-public interface IResultItem : IResultMetadata, IDisposable, ISimilarity, IHashable, IUrl, INotifyPropertyChanged
+public interface IResultItem : IResultMetadata, IDisposable, ISimilarity, IPerceptualHash, IUrl, INotifyPropertyChanged
 {
 
 	SearchResult Root { get; }

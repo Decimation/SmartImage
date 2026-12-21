@@ -14,9 +14,9 @@ public interface ISimilarity
 	[MNNW(true, nameof(Similarity))]
 	public bool HasSimilarity => Similarity is not null;
 
-	public bool TryCalculateSimilarity(IHashable hashable)
+	public bool TryCalculateSimilarity(IPerceptualHash hashable)
 	{
-		if (this is IHashable h) {
+		if (this is IPerceptualHash h) {
 			Similarity = CompareHash.Calculate(h, hashable);
 		}
 

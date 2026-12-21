@@ -9,7 +9,7 @@ using SmartImage.Lib.Model;
 
 namespace SmartImage.Lib.Images;
 
-public interface IImage : IDimensions, ISimilarity, IHashable
+public interface IImage : IDimensions, ISimilarity, IPerceptualHash
 {
 	[MN]
 	IImageFormat ImageFormat => Image?.Metadata.DecodedImageFormat;

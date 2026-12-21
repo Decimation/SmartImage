@@ -1,8 +1,10 @@
 ﻿// Author: Deci | Project: SmartImage.Lib | Name: AllocImageUrl.cs
 // Date: 2024/07/17 @ 02:07:26
 
+using System.Security.Cryptography;
 using Flurl.Http;
 using Kantan.Net.Utilities;
+using Kantan.Utilities;
 using SmartImage.Lib.Model;
 using SmartImage.Lib.Utilities;
 
@@ -42,6 +44,8 @@ public class AllocImageUrl : AllocImageStream, IUrl
 		}
 
 		Source = await response.GetBytesAsync();
+
+		CalculateCryptoHash();
 
 	ret:
 

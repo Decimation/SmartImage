@@ -5,26 +5,29 @@
 
 #pragma warning disable CS0168 // Variable is declared but never used
 
-using System.ComponentModel;
-using System.Diagnostics;
 using CoenM.ImageHash;
+using Kantan.Utilities;
 using Microsoft.Extensions.Logging;
 using Novus.FileTypes.Uni;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats;
 using SmartImage.Lib.Model;
 using SmartImage.Lib.Utilities;
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Security.Cryptography;
+using SmartImage.Lib.Hydrus.Data;
 
 namespace SmartImage.Lib.Images.Alloc;
 
 //todo
-// public union AllocImage(AllocImageStream, AllocImageUrl, AllocImageFile);
+public union AllocImage(AllocImageStream, AllocImageUrl, AllocImageFile);
 
 /// <summary>
 /// Represents an image dynamically loaded from a described source
 /// <seealso cref="UniSource"/>
 /// </summary>	
-public class AllocImageStream : IAllocImage, IEquatable<AllocImageStream>, IFromSource<IAllocImage>
+public class AllocImageStream : IAllocImage, IEquatable<AllocImageStream>, IFromSource<IAllocImage>, ICryptoHash
 {
 
 	private protected static readonly ILogger s_logger = AppSupport.Factory.CreateLogger(nameof(AllocImageStream));
@@ -83,16 +86,28 @@ public class AllocImageStream : IAllocImage, IEquatable<AllocImageStream>, IFrom
 
 #region
 
-	public ulong? Hash
+	public ulong? PerceptualHash
 	{
 		get;
 		protected set
 		{
 			if (SetField(ref field, value)) {
-				OnPropertyChanged(nameof(IHashable.HasHash));
+				OnPropertyChanged(nameof(IPerceptualHash.HasPerceptualHash));
 			}
 		}
 	}
+
+	[CBN]
+	public byte[] CryptoHash
+	{
+		get;
+		internal set => SetField(ref field, value);
+	}
+
+	[MNNW(true, nameof(CryptoHash))]
+	public bool HasCryptoHash => CryptoHash != null;
+
+	public HashType HashType { get; set; } = HashType.Sha256;
 
 #endregion
 
@@ -152,6 +167,10 @@ public class AllocImageStream : IAllocImage, IEquatable<AllocImageStream>, IFrom
 
 	public virtual Task<bool> AllocSourceAsync(CancellationToken ct = default)
 	{
+		if (HasSource && !HasCryptoHash) {
+			CryptoHash = SHA256.HashData(Source);
+		}
+
 		return Task.FromResult(HasSource);
 	}
 
@@ -170,7 +189,8 @@ public class AllocImageStream : IAllocImage, IEquatable<AllocImageStream>, IFrom
 
 				Image = await ImImage.LoadAsync(stream, ct);
 
-				CalculateHash();
+				CalculatePerceptualHash();
+				CalculateCryptoHash();
 			}
 			catch (Exception exception) {
 				s_logger.LogError(exception, "{Value} failed to allocate image", Value);
@@ -182,14 +202,23 @@ public class AllocImageStream : IAllocImage, IEquatable<AllocImageStream>, IFrom
 		return HasImage;
 	}
 
-	public virtual bool CalculateHash()
+	public virtual bool CalculatePerceptualHash()
 	{
-		if (!Hash.HasValue) {
+		if (!PerceptualHash.HasValue) {
 			using var hashStream = GetSource();
-			Hash = HashExtensions.Hasher.Hash(hashStream);
+			PerceptualHash = HashExtensions.PHasher.Hash(hashStream); // TODO: THIS RE-ALLOCATES AN IMAGE INTERNALLY
 		}
 
-		return Hash.HasValue;
+		return PerceptualHash.HasValue;
+	}
+
+	public virtual bool CalculateCryptoHash()
+	{
+		if (HasSource && !HasCryptoHash) {
+			CryptoHash = HashType.HashData(Source);
+		}
+
+		return HasCryptoHash;
 	}
 
 	/// <summary>
