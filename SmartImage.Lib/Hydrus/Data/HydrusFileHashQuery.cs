@@ -2,10 +2,12 @@
 // Date: 2026/12/13 @ 14:12:06
 
 using System.Numerics;
+using SmartImage.Lib.Model;
+using static System.Net.WebRequestMethods;
 
-namespace SmartImage.Lib.Clients.Hydrus;
+namespace SmartImage.Lib.Hydrus.Data;
 
-public readonly record struct HydrusFileHashQuery : IEqualityComparer<HydrusFileHashQuery>, IEqualityOperators<HydrusFileHashQuery, HydrusFileHashQuery, bool>
+public readonly record struct HydrusFileHashQuery : IEqualityComparer<HydrusFileHashQuery>, IEqualityOperators<HydrusFileHashQuery, HydrusFileHashQuery, bool>, IKeyValueTuple
 {
 
 	public string Hash { get; init; }
@@ -39,6 +41,21 @@ public readonly record struct HydrusFileHashQuery : IEqualityComparer<HydrusFile
 	public override string ToString()
 	{
 		return $"{nameof(Hash)}: {Hash}, {nameof(Hashes)}: {Hashes}";
+	}
+
+	public IEnumerable<(string Name, object Value)> ToKeyValues()
+	{
+		if (!String.IsNullOrWhiteSpace(Hash)) {
+			return [("hash", Hash)];
+		}
+
+		if (Hashes != null && Hashes.Any()) {
+			return [("hashes", String.Join(',', Hashes))];
+
+			// return ("hashes", $"[{Url.Encode(String.Join(", ", Hashes), true)}]");
+		}
+
+		return [(null, null)];
 	}
 
 }

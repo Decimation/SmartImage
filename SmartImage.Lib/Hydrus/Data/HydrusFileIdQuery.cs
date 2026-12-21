@@ -2,10 +2,12 @@
 // Date: 2026/12/13 @ 14:12:03
 
 using System.Numerics;
+using SmartImage.Lib.Model;
 
-namespace SmartImage.Lib.Clients.Hydrus;
+namespace SmartImage.Lib.Hydrus.Data;
 
-public readonly record struct HydrusFileIdQuery : IEqualityComparer<HydrusFileIdQuery>, IEqualityOperators<HydrusFileIdQuery, HydrusFileIdQuery, bool>
+public readonly record struct HydrusFileIdQuery : IEqualityComparer<HydrusFileIdQuery>, IEqualityOperators<HydrusFileIdQuery, HydrusFileIdQuery, bool>,
+                                                  IKeyValueTuple
 {
 
 	public long? FileId { get; init; }
@@ -39,6 +41,19 @@ public readonly record struct HydrusFileIdQuery : IEqualityComparer<HydrusFileId
 	public override string ToString()
 	{
 		return $"{nameof(FileId)}: {FileId}, {nameof(FileIds)}: {FileIds}";
+	}
+
+	public IEnumerable<(string Name, object Value)> ToKeyValues()
+	{
+		if (FileId.HasValue) {
+			return [("file_id", FileId.Value)];
+		}
+		if (FileIds != null && FileIds.Any()) {
+			return [("file_ids", String.Join(',', FileIds))];
+		}
+
+
+		return [(null, null)];
 	}
 
 }

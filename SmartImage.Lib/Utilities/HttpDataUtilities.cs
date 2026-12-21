@@ -3,12 +3,21 @@ using Flurl.Http;
 using Flurl.Http.Content;
 using Kantan.Net.Utilities;
 using Microsoft.Net.Http.Headers;
-using SmartImage.Lib.Clients.Hydrus;
+using SmartImage.Lib.Model;
 
 namespace SmartImage.Lib.Utilities;
 
 public static class HttpDataUtilities
 {
+
+	internal static readonly JsonSerializerOptions DefaultSerializerOptions = new()
+	{
+		Converters =
+		{
+			new UrlTypeConverter()
+		},
+		PropertyNameCaseInsensitive = true
+	};
 
 	internal static bool TryParseIndex<T>(this IList<T> col, string s, out int i, out T val)
 	{
@@ -56,13 +65,16 @@ public static class HttpDataUtilities
 
 	}
 
-	internal static readonly JsonSerializerOptions DefaultSerializerOptions = new()
+	extension(IFlurlRequest req)
 	{
-		Converters =
+
+		public IFlurlRequest AddKeyValueQueryParams(IKeyValueTuple q)
 		{
-			new UrlTypeConverter()
-		},
-		PropertyNameCaseInsensitive = true
-	};
+			var enc   = q.ToKeyValues();
+			var query = req.SetQueryParams(enc);
+			return query;
+		}
+
+	}
 
 }

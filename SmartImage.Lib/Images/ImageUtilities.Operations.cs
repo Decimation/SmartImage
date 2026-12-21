@@ -7,7 +7,7 @@ global using SizeVdS4 = Kantan.Numeric.SizeVariadic<int>;
 global using SizeVdS8 = Kantan.Numeric.SizeVariadic<long>;
 global using SizeVdF4 = Kantan.Numeric.SizeVariadic<float>;
 global using SizeVdF8 = Kantan.Numeric.SizeVariadic<double>;
-global using SizeIS = SixLabors.ImageSharp.Size;
+global using SizeIm = SixLabors.ImageSharp.Size;
 
 #endregion
 
@@ -19,14 +19,14 @@ namespace SmartImage.Lib.Images;
 public static partial class ImageUtilities
 {
 
-	public static readonly SizeIS SizeIsMin = new(Int32.MinValue, Int32.MinValue);
+	public static readonly SizeIm SizeImMin = new(Int32.MinValue, Int32.MinValue);
 
-	public static readonly SizeIS SizeIsMax = new(Int32.MaxValue, Int32.MaxValue);
+	public static readonly SizeIm SizeImMax = new(Int32.MaxValue, Int32.MaxValue);
 
-	extension(SizeIS cs)
+	extension(SizeIm cs)
 	{
 
-		public SizeIS ResizeByFactor(SizeIS newSize)
+		public SizeIm ResizeByFactor(SizeIm newSize)
 		{
 			int origWidth  = cs.Width;
 			int origHeight = cs.Height;
@@ -38,15 +38,15 @@ public static partial class ImageUtilities
 			int newWidth  = (int) (origWidth  * scale);
 			int newHeight = (int) (origHeight * scale);
 
-			return new SizeIS(newWidth, newHeight);
+			return new SizeIm(newWidth, newHeight);
 		}
 
 	}
 
-	extension(SizeIS)
+	extension(SizeIm)
 	{
 
-		public static SizeIS Parse(string resText)
+		public static SizeIm Parse(string resText)
 		{
 			string[] resFull = resText.Split(Strings.Constants.MUL_SIGN);
 
@@ -68,16 +68,16 @@ public static partial class ImageUtilities
 			return new(w, h);
 		}
 
-		public static SizeIS Maximum => SizeIsMax;
+		public static SizeIm Maximum => SizeImMax;
 
-		public static SizeIS Minimum => SizeIsMin;
+		public static SizeIm Minimum => SizeImMin;
 
 	}
 
 	extension(ImImage image)
 	{
 		[MDR]
-		public ImImage ResizeByFactor(SizeIS newSize)
+		public ImImage ResizeByFactor(SizeIm newSize)
 		{
 			var cs = image.Size.ResizeByFactor(newSize);
 

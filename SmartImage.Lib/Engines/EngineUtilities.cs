@@ -9,7 +9,7 @@ namespace SmartImage.Lib.Engines;
 public static class EngineUtilities
 {
 
-	private static readonly ILogger s_logger = LoggerFactory.Create(builder => { }).CreateLogger(nameof(EngineUtilities));
+	private static readonly ILogger s_logger = LoggerFactory.Create(static builder => { }).CreateLogger(nameof(EngineUtilities));
 
 	[return: MN]
 	public static IResultItem GetBest(IEnumerable<SearchResult> results)

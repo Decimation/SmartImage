@@ -96,7 +96,6 @@ public class ScannedResultItem : IChildResultItem, IAllocImageView<IAllocImage>,
 
 			return score;
 		}
-		internal set;
 	}
 
 

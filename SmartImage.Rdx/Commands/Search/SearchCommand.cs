@@ -28,6 +28,7 @@ using SmartImage.Lib.Engines;
 using SmartImage.Lib.Engines.Results;
 using SmartImage.Lib.Engines.Upload.Base;
 using SmartImage.Lib.Images.Alloc;
+using SmartImage.Lib.Images.Scan;
 using SmartImage.Lib.Utilities;
 using SmartImage.Lib.Utilities.Diagnostics;
 using SmartImage.Lib.Utilities.Integration;
@@ -272,7 +273,8 @@ public sealed partial class SearchCommand : CommonAsyncCommand<SearchCommandSett
 						bool scannedOk = false;
 
 						var ch = Channel.CreateUnbounded<ScannedResultItem>();
-						scannedOk = await ImageScanner.ScanAsync(sri, ch.Writer, ct);
+						var isc = new ImageScanner();
+						scannedOk = await isc.ScanAsync(sri, ch.Writer, ct);
 
 						if (!scannedOk) {
 							return;
@@ -349,7 +351,7 @@ public sealed partial class SearchCommand : CommonAsyncCommand<SearchCommandSett
 				// todo: wip
 				if (cmd == R2.Chc_GalleryDl && item is not IChildResultItem { IsChild: true }) {
 					var ch      = Channel.CreateUnbounded<Url>();
-					var gdlTask = ImageScanner.RunGalleryDLAsync(item.Url, ch.Writer, ct);
+					var gdlTask = GalleryDLScanner.RunAsync(item.Url, ch.Writer, ct);
 
 					while (await ch.Reader.WaitToReadAsync(ct)) {
 						var res = await ch.Reader.ReadAsync(ct);

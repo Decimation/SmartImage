@@ -8,5 +8,5 @@ public interface IHashable
 	public ulong? Hash { get; }
 
 	[MNNW(true, nameof(Hash), nameof(Hash.Value))]
-	public bool HasHash => Hash.HasValue;
+	public bool HasHash => Hash is not null;
 }

@@ -4,7 +4,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-namespace SmartImage.Lib.Clients.Hydrus;
+namespace SmartImage.Lib.Hydrus.Data;
 
 public class HydrusFileRelationship
 {
@@ -38,7 +38,7 @@ public class HydrusFileRelationship
 		var vs = v["file_relationships"];
 
 #pragma warning disable IL2026
-		var re = JsonSerializer.Deserialize<Dictionary<string, HydrusFileRelationship>>(vs.ToString());
+		var re = JsonSerializer.Deserialize<Dictionary<string, HydrusFileRelationship>>(vs.ToString(), HydrusClient.HydrusOptions);
 #pragma warning restore IL2026
 
 		return re;

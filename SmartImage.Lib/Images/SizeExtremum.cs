@@ -9,19 +9,19 @@ namespace SmartImage.Lib.Images;
 public readonly record struct SizeExtrema
 {
 
-	public SizeIS? Minimum { get; init; }
+	public SizeIm? Minimum { get; init; }
 
-	public SizeIS? Maximum { get; init; }
+	public SizeIm? Maximum { get; init; }
 
 	public SizeExtrema() { }
 
-	public SizeExtrema(SizeIS minimum, SizeIS maximum)
+	public SizeExtrema(SizeIm minimum, SizeIm maximum)
 	{
 		Minimum = minimum;
 		Maximum = maximum;
 	}
 
-	public static readonly SizeExtrema Inf = new(SizeIS.Minimum, SizeIS.Maximum);
+	public static readonly SizeExtrema Inf = new(SizeIm.Minimum, SizeIm.Maximum);
 
 	public bool Check(IDimensions img)
 	{

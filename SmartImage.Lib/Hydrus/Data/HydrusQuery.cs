@@ -1,9 +1,11 @@
 ﻿// Author: Deci | Project: SmartImage.Lib | Name: HydrusQuery.cs
 // Date: 2026/12/13 @ 13:12:55
 
+using System.Runtime.CompilerServices;
 using System.Text.Json.Nodes;
+using SmartImage.Lib.Model;
 
-namespace SmartImage.Lib.Clients.Hydrus;
+namespace SmartImage.Lib.Hydrus.Data;
 
 /// <summary>
 /// <code>
@@ -13,7 +15,7 @@ namespace SmartImage.Lib.Clients.Hydrus;
 ///	hashes: (selective, a list of hexadecimal SHA256 hashes) <p />
 /// </code>
 /// </summary>
-public union HydrusQuery(HydrusFileIdQuery, HydrusFileHashQuery)
+public union HydrusQuery(HydrusFileIdQuery, HydrusFileHashQuery) : IKeyValueTuple
 {
 
 #region Operators
@@ -35,5 +37,14 @@ public union HydrusQuery(HydrusFileIdQuery, HydrusFileHashQuery)
 	public static implicit operator HydrusQuery(List<long> fileIds) => new(fileIds);
 
 #endregion
+
+	public IEnumerable<(string Name, object Value)> ToKeyValues()
+	{
+		return Value switch
+		{
+			IKeyValueTuple k => k.ToKeyValues(),
+			_                => throw new ArgumentOutOfRangeException()
+		};
+	}
 
 }
