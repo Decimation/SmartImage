@@ -17,6 +17,7 @@ using SmartImage.Lib.Utilities;
 
 namespace SmartImage.Lib.Images.Alloc;
 
+//todo
 // public union AllocImage(AllocImageStream, AllocImageUrl, AllocImageFile);
 
 /// <summary>

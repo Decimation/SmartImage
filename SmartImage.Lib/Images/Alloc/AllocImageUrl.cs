@@ -4,9 +4,9 @@
 using Flurl.Http;
 using Kantan.Net.Utilities;
 using SmartImage.Lib.Model;
+using SmartImage.Lib.Utilities;
 
 namespace SmartImage.Lib.Images.Alloc;
-
 
 public class AllocImageUrl : AllocImageStream, IUrl
 {
@@ -37,7 +37,7 @@ public class AllocImageUrl : AllocImageStream, IUrl
 		response = await ImageUtilities.Client.Request(Url)
 		                               .GetAsync(cancellationToken: ct);
 
-		if (response is null or {StatusCode: 403}) {
+		if (response is null or { StatusCode: 403 }) {
 			goto ret;
 		}
 
@@ -66,8 +66,7 @@ public class AllocImageUrl : AllocImageStream, IUrl
 
 		var scheme = u.Scheme;
 
-		return ImageUtilities.HttpSchemes.Contains(scheme);
+		return HttpDataUtilities.HttpSchemes.Contains(scheme);
 	}
-
 
 }

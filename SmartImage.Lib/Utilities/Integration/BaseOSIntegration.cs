@@ -8,7 +8,7 @@ using SmartImage.Shared;
 // ReSharper disable InconsistentNaming
 
 namespace SmartImage.Lib.Utilities.Integration;
-
+// todo: make union
 public abstract class BaseOSIntegration
 {
 

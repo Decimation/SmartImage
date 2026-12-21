@@ -33,15 +33,4 @@ public class HydrusFileRelationship
 	[JPN("king_is_on_file_domain")]
 	public bool KingIsOnFileDomain { get; set; }
 
-	public static Dictionary<string, HydrusFileRelationship> Deserialize(JsonNode v)
-	{
-		var vs = v["file_relationships"];
-
-#pragma warning disable IL2026
-		var re = JsonSerializer.Deserialize<Dictionary<string, HydrusFileRelationship>>(vs.ToString(), HydrusClient.HydrusOptions);
-#pragma warning restore IL2026
-
-		return re;
-	}
-
 }

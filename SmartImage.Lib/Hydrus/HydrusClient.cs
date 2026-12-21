@@ -5,25 +5,17 @@ using System.Text.Json.Serialization;
 using Dahomey.Cbor;
 using Dahomey.Cbor.Serialization.Conventions;
 using Flurl.Http;
+using Flurl.Http.Configuration;
 using Flurl.Util;
+using Kantan.Net.Utilities;
 using Microsoft.Net.Http.Headers;
 using SmartImage.Lib.Hydrus.Data;
 using SmartImage.Lib.Utilities;
 
 namespace SmartImage.Lib.Hydrus;
 
-public class HydrusClient : INotifyPropertyChanged, IDisposable
+public partial class HydrusClient : INotifyPropertyChanged, IDisposable
 {
-
-	private const string HDR_HYDRUS_KEY    = "Hydrus-Client-API-Access-Key";
-	public const  string CONTENT_TYPE_CBOR = "application/cbor";
-
-	public static readonly JsonSerializerOptions HydrusOptions = new()
-	{
-		PropertyNamingPolicy   = JsonNamingPolicy.SnakeCaseLower,
-		DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingDefault,
-		
-	};
 
 	public FlurlClient Client { get; }
 
@@ -66,7 +58,8 @@ public class HydrusClient : INotifyPropertyChanged, IDisposable
 		{
 			Settings =
 			{
-				UrlEncodedSerializer = new QueryStringSerializer(HydrusOptions)
+				UrlEncodedSerializer = new QueryStringSerializer(HydrusOptions),
+				JsonSerializer       = new DefaultJsonSerializer(HydrusOptions)
 			},
 			Headers =
 			{
@@ -76,86 +69,101 @@ public class HydrusClient : INotifyPropertyChanged, IDisposable
 		};
 	}
 
-	public async Task<HydrusFileHashResponse> GetFileHashesAsync(string hash, string hashType = "sha256")
+	public async Task<HydrusFileHashResponse> GetFileHashesAsync(string hash, HydrusHashType hashType = HydrusHashType.Sha256, CancellationToken ct = default)
 	{
-		using var res = await Client.Request("/get_files/file_hashes")
+		using var res = await Client.Request(Url_GetFiles, "file_hashes")
 		                            .SetQueryParams(new
 		                            {
 			                            hash,
-			                            source_hash_type  = hashType,
-			                            desired_hash_type = hashType,
+			                            source_hash_type  = hashType.ToString().ToLowerInvariant(),
+			                            desired_hash_type = hashType.ToString().ToLowerInvariant(),
 
 			                            // cbor              = 1,
 		                            })
-		                            .GetAsync();
+		                            .GetAsync(cancellationToken: ct);
 
-		// var sz = await res.GetStringAsync();
-		var stream = await res.GetStreamAsync();
-
-		// var j      = await JsonNode.ParseAsync(stream);
-		var j = JsonSerializer.Deserialize<HydrusFileHashResponse>(stream, HydrusOptions);
+		var j = await res.GetJsonAsync<HydrusFileHashResponse>();
 		return j;
 
 
 	}
 
-	public async Task<HydrusFileMetadataResponse> GetFileMetadataAsync(HydrusQuery q)
+	public async Task<HydrusFileMetadataResponse> GetFileMetadataAsync(HydrusQuery q, CancellationToken ct = default)
 	{
-		using var res = await Client.Request("/get_files/file_metadata")
+		using var res = await Client.Request(Url_GetFiles, "file_metadata")
+		                            .AddKeyValueQueryParams(q)
+		                            .GetAsync(cancellationToken: ct);
+
+		var j = await res.GetJsonAsync<HydrusFileMetadataResponse>();
+		return j;
+	}
+
+	public async Task<Dictionary<string, HydrusFileRelationship>> GetFileRelationshipsAsync(HydrusQuery q, CancellationToken ct = default)
+	{
+		using var res = await Client.Request(Url_ManageFileRelationships, "get_file_relationships")
 		                            .AddKeyValueQueryParams(q)
 		                            .GetAsync();
 
-		var stream = await res.GetStreamAsync();
-		var j      = JsonSerializer.Deserialize<HydrusFileMetadataResponse>(stream, HydrusOptions);
-		return j;
+		await using var stream = await res.GetStreamAsync();
+		var             node   = await JsonNode.ParseAsync(stream);
+
+		if (node != null) {
+			var fileRelNode = node["file_relationships"];
+
+			var re = fileRelNode.Deserialize<Dictionary<string, HydrusFileRelationship>>(HydrusOptions);
+			return re;
+		}
+
+		return null;
 	}
 
-	public async Task<JsonNode> GetFileRelationshipsAsync(HydrusQuery q)
+	[MDR]
+	public async Task<IFlurlResponse> GetFileAsync(HydrusQuery q, CancellationToken ct = default)
 	{
-		using var res = await Client.Request("/manage_file_relationships/get_file_relationships")
-		                            .AddKeyValueQueryParams(q)
-		                            .GetAsync();
-
-		var stream = await res.GetStreamAsync();
-		var j      = await JsonNode.ParseAsync(stream);
-
-		return j;
-	}
-
-	public async Task<IFlurlResponse> GetFileAsync(HydrusQuery q)
-	{
-		var res = await Client.Request("/get_files/file")
+		var res = await Client.Request(Url_GetFiles, "file")
 		                      .AddKeyValueQueryParams(q)
-		                      .GetAsync();
+		                      .GetAsync(cancellationToken: ct);
 
 		return res;
 	}
 
-	public async Task<IFlurlResponse> GetFileThumbnailAsync(HydrusQuery q)
+	[MDR]
+	public async Task<IFlurlResponse> GetFileThumbnailAsync(HydrusQuery q, CancellationToken ct = default)
 	{
-		var res = await Client.Request("/get_files/thumbnail")
+		var res = await Client.Request(Url_GetFiles, "thumbnail")
 		                      .AddKeyValueQueryParams(q)
-		                      .GetAsync();
+		                      .GetAsync(cancellationToken: ct);
 
 		return res;
 	}
 
-	public async Task<IFlurlResponse> GetUrlInfoAsync(string url)
-	{
-		var res = await Client.Request("/add_urls/get_url_info")
-		                      .SetQueryParams(new { url })
-		                      .GetAsync();
 
-		return res;
+	/// <summary>
+	/// <a href="https://hydrusnetwork.github.io/hydrus/developer_api.html#add_urls_get_url_info">See</a>
+	/// </summary>
+	public async Task<HydrusDetailedKnownUrl> GetUrlInfoAsync(string url, CancellationToken ct = default)
+	{
+		using var res = await Client.Request(Url_AddUrls, "get_url_info")
+		                            .SetQueryParams(new { url })
+		                            .GetAsync(cancellationToken: ct);
+
+		return await res.GetJsonAsync<HydrusDetailedKnownUrl>();
 	}
 
-	public async Task<IFlurlResponse> GetUrlFilesAsync(string url)
+	/// <summary>
+	/// <a href="https://hydrusnetwork.github.io/hydrus/developer_api.html#add_urls_get_url_files">See</a>
+	/// </summary>
+	public async Task<HydrusUrlFilesResponse> GetUrlFilesAsync(string url, bool doubleCheckFs = false, CancellationToken ct = default)
 	{
-		var res = await Client.Request("/add_urls/get_url_files")
-		                      .SetQueryParams(new { url })
-		                      .GetAsync();
+		using var res = await Client.Request(Url_AddUrls, "get_url_files")
+		                            .SetQueryParams(new
+		                            {
+			                            url,
+			                            doublecheck_file_system = doubleCheckFs.ToString().ToLowerInvariant()
+		                            })
+		                            .GetAsync(cancellationToken: ct);
 
-		return res;
+		return await res.GetJsonAsync<HydrusUrlFilesResponse>();
 	}
 
 	public void Dispose()

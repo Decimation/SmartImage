@@ -95,11 +95,7 @@ public static partial class ImageUtilities
 
 #region Scanning/parsing
 
-	public static readonly string[] UrlSegmentBlacklist = ["thumbs", ".svg", ".ico", "twitter.svg", "pinterest.svg", "favicon", "logo"];
-
-	public static readonly string[] HttpSchemes = ["http", "https"];
-
-	internal const char URL_DELIM = '/';
+	public static readonly string[] ImageUrlSegmentBlacklist = ["thumbs", ".svg", ".ico", "twitter.svg", "pinterest.svg", "favicon", "logo"];
 
 
 	/// <summary>
@@ -112,18 +108,18 @@ public static partial class ImageUtilities
 		var imgUrls    = imgUrlsSrc.Concat(imgUrlsExt);
 
 		if (heuristicFilter) {
-			imgUrls = imgUrls.Where(static u => !UrlSegmentBlacklist.Any(u.Contains));
+			imgUrls = imgUrls.Where(static u => !ImageUrlSegmentBlacklist.Any(u.Contains));
 		}
 
 		Match  baseMatch = r_imgHtml().Match(html);
 
 		string baseUrl;
 		if (baseMatch.Success) {
-			baseUrl = baseMatch.Groups["url"].Value.TrimEnd(URL_DELIM);
+			baseUrl = baseMatch.Groups["url"].Value.TrimEnd(HttpDataUtilities.URL_DELIM);
 		}
 		else {
-			if (url.ToString().EndsWith(URL_DELIM)) {
-				baseUrl = url.ToString().TrimEnd(URL_DELIM);
+			if (url.ToString().EndsWith(HttpDataUtilities.URL_DELIM)) {
+				baseUrl = url.ToString().TrimEnd(HttpDataUtilities.URL_DELIM);
 			}
 			else {
 				baseUrl = Url.Parse(url); //todo
@@ -143,17 +139,17 @@ public static partial class ImageUtilities
 
 		var abs = imgUrls.Select(u =>
 		{
-			if (u.StartsWith(HttpSchemes[0]))
+			if (u.StartsWith(HttpDataUtilities.HttpSchemes[0]))
 				return u;
 
 			if (u.StartsWith("//"))
-				return Url.Combine(url.Scheme, u.TrimStart(URL_DELIM));
+				return Url.Combine(url.Scheme, u.TrimStart(HttpDataUtilities.URL_DELIM));
 
-			if (u.StartsWith(URL_DELIM))
+			if (u.StartsWith(HttpDataUtilities.URL_DELIM))
 				return Url.Combine(url.Root, u);
 
 			// return baseUrl + URL_DELIM + u;
-			return Url.Combine(baseUrl, URL_DELIM.ToString(), u);
+			return Url.Combine(baseUrl, HttpDataUtilities.URL_DELIM.ToString(), u);
 		});
 
 		return abs;
@@ -169,15 +165,6 @@ public static partial class ImageUtilities
 		var union  = links.Union(images).Distinct();
 
 		return union;
-	}
-
-	public static async ValueTask<IFlurlResponse> GetResponseAsync(Url value, CancellationToken ct)
-	{
-		var response = await Client.Request(value)
-		                           .OnError(act => { act.ExceptionHandled = true; })
-		                           .GetAsync(cancellationToken: ct);
-
-		return response;
 	}
 
 #endregion

@@ -77,4 +77,10 @@ public static class HttpDataUtilities
 
 	}
 
+	public const string CONTENT_TYPE_CBOR = "application/cbor";
+
+	public static readonly string[] HttpSchemes = ["http", "https"];
+
+	internal const char URL_DELIM = '/';
+
 }

@@ -2,63 +2,9 @@
 // Date: 2026/12/13
 
 using System.Text.Json;
-using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 
 namespace SmartImage.Lib.Hydrus.Data;
-
-/// <summary>
-/// Response of <c>GET /get_files/file_metadata</c>.
-/// </summary>
-/// <remarks>
-/// <a href="https://hydrusnetwork.github.io/hydrus/developer_api.html#get_files_file_metadata">Hydrus API</a>
-/// </remarks>
-public class HydrusFileMetadataResponse
-{
-
-	/// <summary>
-	/// The services object; omitted when <c>include_services_object=false</c>.
-	/// Left untyped because the docs are inconsistent about its format here
-	/// (see <see cref="HydrusService"/> for the <c>services_v2</c> format).
-	/// </summary>
-	[JPN("services")]
-	public JsonElement? Services { get; set; }
-
-	/// <summary>
-	/// One entry per requested file, in request order.
-	/// </summary>
-	[JPN("metadata")]
-	public HydrusFileMetadata[] Metadata { get; set; }
-
-	[JPN("version")]
-	public int? Version { get; set; }
-
-	[JPN("hydrus_version")]
-	public int? HydrusVersion { get; set; }
-
-	public static HydrusFileMetadataResponse Deserialize(JsonNode v)
-	{
-#pragma warning disable IL2026
-		var re = JsonSerializer.Deserialize<HydrusFileMetadataResponse>(v.ToString(), HydrusClient.HydrusOptions);
-#pragma warning restore IL2026
-
-		return re;
-	}
-
-}
-
-public class HydrusFileHashResponse
-{
-
-	public Dictionary<string, string> Hashes { get; set; }
-
-	[JPN("version")]
-	public int? Version { get; set; }
-
-	[JPN("hydrus_version")]
-	public int? HydrusVersion { get; set; }
-
-}
 
 /// <summary>
 /// A single file's metadata.
@@ -267,77 +213,12 @@ public class HydrusFileMetadata
 
 #endregion
 
-	[JsonIgnore]
+	[JI]
 	public bool IsKnown => FileId.HasValue;
 
 	public override string ToString()
 	{
 		return $"{FileId} | {Hash} | {Mime} | {Width}x{Height}";
-	}
-
-}
-
-public class HydrusFileServices
-{
-
-	/// <summary>
-	/// File service key → import info.
-	/// </summary>
-	[JPN("current")]
-	public Dictionary<string, HydrusFileServiceTimes> Current { get; set; }
-
-	/// <summary>
-	/// File service key → deletion info.
-	/// </summary>
-	[JPN("deleted")]
-	public Dictionary<string, HydrusFileServiceTimes> Deleted { get; set; }
-
-}
-
-public class HydrusFileServiceTimes
-{
-
-	/// <remarks>May be <c>null</c> in rare cases.</remarks>
-	[JPN("time_imported")]
-	public double? TimeImported { get; set; }
-
-	/// <summary>
-	/// Only for <see cref="HydrusFileServices.Deleted"/>.
-	/// </summary>
-	/// <remarks>May be <c>null</c> in rare cases.</remarks>
-	[JPN("time_deleted")]
-	public double? TimeDeleted { get; set; }
-
-}
-
-public class HydrusServiceTags
-{
-
-	/// <summary>
-	/// Status (<see cref="HydrusTagStatus"/> as string, e.g. <c>"0"</c>) → tags, as stored.
-	/// </summary>
-	[JPN("storage_tags")]
-	public Dictionary<string, string[]> StorageTags { get; set; }
-
-	/// <summary>
-	/// Status → tags, after siblings and parents are applied. For display only.
-	/// </summary>
-	[JPN("display_tags")]
-	public Dictionary<string, string[]> DisplayTags { get; set; }
-
-	public string[] GetStorageTags(HydrusTagStatus status)
-		=> Get(StorageTags, status);
-
-	public string[] GetDisplayTags(HydrusTagStatus status)
-		=> Get(DisplayTags, status);
-
-	private static string[] Get(Dictionary<string, string[]> d, HydrusTagStatus status)
-	{
-		if (d != null && d.TryGetValue(((int) status).ToString(), out var tags)) {
-			return tags;
-		}
-
-		return [];
 	}
 
 }
@@ -352,55 +233,12 @@ public enum HydrusTagStatus
 
 }
 
-public class HydrusFileViewingStatistic
-{
-
-	[JPN("canvas_type")]
-	public HydrusCanvasType CanvasType { get; set; }
-
-	[JPN("canvas_type_pretty")]
-	public string CanvasTypePretty { get; set; }
-
-	[JPN("views")]
-	public int Views { get; set; }
-
-	/// <summary>
-	/// Seconds.
-	/// </summary>
-	[JPN("viewtime")]
-	public double Viewtime { get; set; }
-
-	[JPN("last_viewed_timestamp")]
-	public double? LastViewedTimestamp { get; set; }
-
-}
-
 public enum HydrusCanvasType
 {
 
 	MediaViewer   = 0,
 	PreviewViewer = 1,
 	ClientApi     = 4,
-
-}
-
-public class HydrusDetailedKnownUrl
-{
-
-	[JPN("normalised_url")]
-	public string NormalisedUrl { get; set; }
-
-	[JPN("url_type")]
-	public HydrusUrlType UrlType { get; set; }
-
-	[JPN("url_type_string")]
-	public string UrlTypeString { get; set; }
-
-	[JPN("match_name")]
-	public string MatchName { get; set; }
-
-	[JPN("can_parse")]
-	public bool CanParse { get; set; }
 
 }
 

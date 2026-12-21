@@ -208,7 +208,10 @@ public class GoogleLensEngine : WebSearchEngine<GoogleLensItem, IList<INode>>, I
 		foreach (ICookie cookie in cs) {
 			if (cookie.OriginalName == "NID") {
 				var fc = cookie.AsFlurlCookie(URL_BASE);
-				Jar.AddOrReplace(fc);
+				if (fc.Domain.Contains("google")) {
+					Jar.AddOrReplace(fc);
+
+				}
 			}
 		}
 

@@ -79,12 +79,12 @@ public class HydrusService
 
 	#endregion
 
-	[JsonIgnore]
+	[JI]
 	public bool IsRatingService => Type is HydrusServiceType.LocalRatingNumerical
 		                               or HydrusServiceType.LocalRatingLike
 		                               or HydrusServiceType.LocalRatingIncDec;
 
-	[JsonIgnore]
+	[JI]
 	public bool IsSvgStarShape => StarShape == "svg";
 
 	/// <summary>

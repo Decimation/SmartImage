@@ -1,0 +1,38 @@
+﻿// Author: Deci | Project: SmartImage.Lib | Name: HydrusClient.Http.cs
+// Date: 2026/12/21 @ 12:12:52
+
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Kantan.Net.Utilities;
+
+namespace SmartImage.Lib.Hydrus;
+
+public partial class HydrusClient
+{
+
+#region Urls
+
+	internal static readonly Url Url_GetFiles = "get_files";
+
+	internal static readonly Url Url_AddUrls = "add_urls";
+
+	internal static readonly Url Url_ManageFileRelationships = "manage_file_relationships";
+
+#endregion
+
+	internal static readonly JsonSerializerOptions HydrusOptions = new()
+	{
+		PropertyNamingPolicy   = JsonNamingPolicy.SnakeCaseLower,
+		DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingDefault,
+		Converters =
+		{
+			new UrlTypeConverter()
+		},
+		PropertyNameCaseInsensitive = true
+
+
+	};
+
+	internal const string HDR_HYDRUS_KEY = "Hydrus-Client-API-Access-Key";
+
+}
