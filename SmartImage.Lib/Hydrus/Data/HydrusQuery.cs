@@ -22,16 +22,16 @@ namespace SmartImage.Lib.Hydrus.Data;
 public union HydrusQuery(HydrusFileIdQuery, HydrusFileHashQuery) : IKeyValueTuple
 {
 
-	public static HydrusQuery? FromSearchQuery(SearchQuery q)
+	public static HydrusQuery FromSearchQuery(SearchQuery q)
 		=> FromHash(q.AllocImage);
 
-	public static HydrusQuery? FromHash(ICryptoHash q)
+	public static HydrusQuery FromHash(ICryptoHash q)
 	{
-		if (q.HasCryptoHash && q.HashType == HashType.Sha256) {
-			return HashHelper.Sha256.ToString(q.CryptoHash);
+		if (q.HasCryptoHash) {
+			return new HydrusFileHashQuery(FormatHelper.ToString(q.CryptoHash));
 		}
 
-		return null;
+		throw new ArgumentException("Must have crypto hash", nameof(q));
 	}
 
 #region Operators
@@ -57,7 +57,7 @@ public union HydrusQuery(HydrusFileIdQuery, HydrusFileHashQuery) : IKeyValueTupl
 	public static explicit operator long(HydrusQuery query) => query switch
 	{
 		HydrusFileIdQuery { FileId: { } fileId } fileIdQuery => fileId,
-		_ or HydrusFileHashQuery or null                      => throw new ArgumentOutOfRangeException(nameof(query))
+		_ or HydrusFileHashQuery or null                     => throw new ArgumentOutOfRangeException(nameof(query))
 	};
 
 #endregion

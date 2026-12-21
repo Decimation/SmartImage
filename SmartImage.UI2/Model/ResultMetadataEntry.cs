@@ -2,6 +2,8 @@
 // Date: 2026/11/28 @ 21:11:07
 
 using System;
+using SmartImage.Lib.Images;
+using SmartImage.Lib.Utilities;
 
 namespace SmartImage.UI2.Model;
 
@@ -35,7 +37,7 @@ public sealed record ResultMetadataEntry
 	private static Uri? TryGetLink(string? value)
 	{
 		if (Uri.TryCreate(value?.Trim(), UriKind.Absolute, out var uri)
-		    && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)) {
+		    && (HttpDataUtilities.HttpSchemes.Contains(uri.Scheme))) {
 			return uri;
 		}
 

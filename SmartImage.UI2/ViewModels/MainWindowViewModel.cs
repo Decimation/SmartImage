@@ -283,7 +283,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
 		var inputTrim = Input?.Trim('\"');
 		Query = await SearchQuery.TryCreateAsync(inputTrim);
-		
+
 		if (Query == SearchQuery.Null) {
 			m_inputBlacklist.Add(Input);
 			Input = null;

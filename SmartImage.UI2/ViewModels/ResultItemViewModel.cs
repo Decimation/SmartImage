@@ -156,11 +156,13 @@ public sealed partial class ResultItemViewModel : ViewModelBase
 		Add("Thumbnail", Thumbnail);
 		Add("Thumbnail title", ThumbnailTitle);
 		Add("Format", ImageFormat);
-		Add("File size", FileSize is { } len ? FormatHelper.FormatBytes(len) : null);
+		Add("File size", FileSize is { } len ? FormatHelper.FormatByteUnit(len) : null);
 		Add("Scanned items", ScannedCount > 0 ? ScannedCount : null);
 		Add("Parent", Parent?.Url);
 		Add("Raw", IsRaw ? "Yes" : null);
 		Add("Extra data", ExtraData);
+
+		// todo
 
 		return list;
 

@@ -6,6 +6,7 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:uiVm="using:SmartImage.UI2.ViewModels"
     xmlns:libEngineResults="using:SmartImage.Lib.Engines.Results"
+    xmlns:lib="using:SmartImage.Lib"
     mc:Ignorable="d"
     xmlns:asyncImageLoader="clr-namespace:AsyncImageLoader;assembly=AsyncImageLoader.Avalonia"
     xmlns:model="clr-namespace:SmartImage.UI2.Model"
@@ -371,6 +372,17 @@
                             <Label Content="SauceNAO API Key" Foreground="White" />
                             <TextBox Text="{Binding Config.SauceNaoKey}" />
                         </StackPanel>
+
+                        <StackPanel>
+                            <Label Content="Hydrus API URL" Foreground="White" />
+                            <TextBox Text="{Binding Config.HydrusApiUrl}" PlaceholderText="{x:Static lib:SearchConfig.HYDRUS_API_URL_DEFAULT}" />
+                        </StackPanel>
+
+                        <StackPanel>
+                            <Label Content="Hydrus API URL" Foreground="White" />
+                            <TextBox Text="{Binding Config.HydrusKey}"/>
+                        </StackPanel>
+
                     </StackPanel>
                 </GroupBox>
 

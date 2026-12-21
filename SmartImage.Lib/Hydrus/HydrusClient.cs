@@ -69,9 +69,8 @@ public partial class HydrusClient : INotifyPropertyChanged, IDisposable
 		};
 	}
 
-	public async Task<HydrusFileHashResponse> GetFileHashesAsync(string hash, HashType srcHashType = HashType.Sha256,
-	                                                             HashType      hashType = HashType.Sha256,
-	                                                             CancellationToken   ct       = default)
+	public async Task<HydrusFileHashResponse> GetFileHashesAsync(string hash, HashType srcHashType = HashType.Sha256, HashType desiredHashType = HashType.Sha256,
+	                                                             CancellationToken ct = default)
 	{
 		/*if (hashType != HashType.Sha256) {
 			throw new ArgumentException("Not yet implemented", nameof(hashType));
@@ -81,8 +80,8 @@ public partial class HydrusClient : INotifyPropertyChanged, IDisposable
 		                            .SetQueryParams(new
 		                            {
 			                            hash,
-			                            source_hash_type  = hashType.ToString().ToLowerInvariant(),
-			                            desired_hash_type = hashType.ToString().ToLowerInvariant(),
+			                            source_hash_type  = desiredHashType.ToString().ToLowerInvariant(),
+			                            desired_hash_type = desiredHashType.ToString().ToLowerInvariant(),
 
 			                            // cbor              = 1,
 		                            })

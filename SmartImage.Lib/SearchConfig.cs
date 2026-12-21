@@ -257,7 +257,7 @@ public sealed class SearchConfig : INotifyPropertyChanged
 	{
 		return $"{nameof(SearchEngines)}: {SearchEngines} | {nameof(PriorityEngines)}: {PriorityEngines} | {nameof(UploadEngine)}: {UploadEngine} | "
 		       + $"{nameof(Clipboard)}: {Clipboard} | {nameof(AutoSearch)}: {AutoSearch} | {nameof(ReadCookies)}: {ReadCookies} | "
-		       + $"{nameof(FlareSolverr)}: {FlareSolverr} | {nameof(FlareSolverrApiUrl)}: {FlareSolverrApiUrl}"
+		       + $"{nameof(FlareSolverr)}: {FlareSolverr} | {nameof(FlareSolverrApiUrl)}: {FlareSolverrApiUrl} | "
 		       + $"{nameof(HydrusApiUrl)}: {HydrusApiUrl} | {nameof(HydrusKey)}: {HydrusKey}";
 	}
 

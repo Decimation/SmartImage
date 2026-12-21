@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Security.Cryptography;
 using System.Text;
 using Flurl.Http.Configuration;
 using Kantan.Utilities;
@@ -22,14 +23,11 @@ public class HydrusEngine : BaseSearchEngine
 
 	public override SearchEngineOptions Option => SearchEngineOptions.Hydrus;
 
-	public HydrusQuery GetHydrusQuery(SearchQuery q)
-	{
-		var shaStr = HashHelper.Sha256.ToString(q.AllocImage.CryptoHash);
-		return shaStr;
-	}
-
 	public override async Task<SearchResult> GetResultAsync(SearchQuery query, CancellationToken ct = default)
 	{
+		var hq = HydrusQuery.FromSearchQuery(query);
+
+
 		return default;
 	}
 
@@ -50,7 +48,12 @@ public class HydrusEngine : BaseSearchEngine
 
 	public override async ValueTask<bool> ApplyConfigAsync(SearchConfig cfg, CancellationToken ct = default)
 	{
-		return await base.ApplyConfigAsync(cfg, ct);
+		var ok = await base.ApplyConfigAsync(cfg, ct);
+
+		m_client.EndpointUrl = cfg.HydrusApiUrl;
+		m_client.Key         = cfg.HydrusKey;
+
+		return ok && !String.IsNullOrWhiteSpace(cfg.HydrusApiUrl) && !String.IsNullOrWhiteSpace(cfg.HydrusKey);
 	}
 
 	public override void Dispose()
