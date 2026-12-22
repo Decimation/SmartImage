@@ -34,8 +34,8 @@ public abstract class ParsedSearchEngine<TItem, TData, TSource> : BaseSearchEngi
 			goto ret;
 		}
 
-		var inter = await ParseSourceToData(src);
-		var items = await ParseDataToItems(inter, res);
+		var data = await ParseSourceToData(src);
+		var items = await ParseDataToItems(data, res);
 
 		if (items is IEnumerable<IResultItem> { } items2) {
 			res.Results.AddRange(items2);

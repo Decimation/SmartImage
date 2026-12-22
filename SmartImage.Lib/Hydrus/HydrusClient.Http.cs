@@ -28,7 +28,8 @@ public partial class HydrusClient
 		{
 			new UrlTypeConverter()
 		},
-		PropertyNameCaseInsensitive = true
+		PropertyNameCaseInsensitive = true,
+		IncludeFields               = true
 
 
 	};

@@ -136,15 +136,35 @@ public partial class MainWindowViewModel : ViewModelBase
 	[ObservableAsProperty]
 	public partial IUploadEngine? UploadEngine { get; }
 
+	/// <summary>
+	/// Whether the query image is currently being uploaded.
+	/// </summary>
+	[ObservableAsProperty]
+	public partial bool IsUploading { get; }
+
+	/// <summary>
+	/// Whether the input field can be edited (not searching or uploading).
+	/// </summary>
+	[ObservableAsProperty]
+	public partial bool IsInputEnabled { get; }
+
 #endregion
 
 	public MainWindowViewModel()
 	{
 		m_inputBlacklist = new List<string>();
 
-		Config       = new SearchConfig();
-		m_scanner    = new ImageScanner { Options     = ImageScannerOptions.Heuristic };
-		m_gdlSCanner = new GalleryDLScanner { Options = m_scanner.Options };
+		Config = new SearchConfig();
+
+		m_scanner = new ImageScanner
+		{
+			Options = ImageScannerOptions.Heuristic
+		};
+
+		m_gdlSCanner = new GalleryDLScanner
+		{
+			Options = m_scanner.Options
+		};
 
 		SearchEngineItems = ReactiveEnumUtilities.CreateOptions(ValidSearchOptions, this.WhenAnyValue(static mwvm => mwvm.Config.SearchEngines),
 		                                                        () => Config.SearchEngines, sv => { Config.SearchEngines = sv; });
@@ -186,11 +206,15 @@ public partial class MainWindowViewModel : ViewModelBase
 		/* Can scan / gallery-dl*/
 
 		var selectedScanItem = Signal.Switch(this.WhenAnyValue(static mwvm => mwvm.SelectedNode)
-		                                         .Select(static node => node is null
-			                                                                ? Signal.Emit<IResultItem?>(null)
-			                                                                : ChildrenChanged(node)
-			                                                                  .Select(IResultItem? (_) => node.Item)
-			                                                                  .StartWith(node.Item)));
+		                                         .Select(static node =>
+		                                         {
+			                                         return node is null
+				                                                ? Signal.Emit<IResultItem?>(null)
+				                                                : ChildrenChanged(node)
+				                                                  .Select(IResultItem? (_) => node.Item)
+				                                                  .StartWith(node.Item);
+		                                         })
+		);
 
 		m_canScan = selectedScanItem.Select(static item => item is IScannableItem { HasScannedItems: false })
 		                            .DistinctUntilChanged();
@@ -215,6 +239,20 @@ public partial class MainWindowViewModel : ViewModelBase
 		           .DistinctUntilChanged();
 
 		m_isNotBusy = m_isBusy.Select(static x => !x);
+
+		/* Input state: locked while searching or uploading */
+
+		_isUploadingHelper = UploadCommand.IsExecuting
+		                                  .DistinctUntilChanged()
+		                                  .ToProperty(this, static mwvm => mwvm.IsUploading)
+		                                  .DisposeWith(Disposables);
+
+		_isInputEnabledHelper = SearchCommand.IsExecuting
+		                                     .CombineLatest(UploadCommand.IsExecuting,
+		                                                    static (searching, uploading) => !searching && !uploading)
+		                                     .DistinctUntilChanged()
+		                                     .ToProperty(this, static mwvm => mwvm.IsInputEnabled)
+		                                     .DisposeWith(Disposables);
 
 		/* Upload engine: dispose the previous engine whenever the selection changes */
 
@@ -265,7 +303,7 @@ public partial class MainWindowViewModel : ViewModelBase
 		             ThrownExceptions(SearchCommand, "Search"),
 		             ThrownExceptions(ClearCommand, "Clear"),
 		             ThrownExceptions(ScanItemCommand, "Scan"),
-		             ThrownExceptions(HashItemCommand, "PerceptualHash"),
+		             ThrownExceptions(HashItemCommand, "Perceptual Hash"),
 		             ThrownExceptions(GalleryDLItemCommand, "gallery-dl"),
 		             ThrownExceptions(ReloadCommand, "Reload")
 		      )

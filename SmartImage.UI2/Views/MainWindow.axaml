@@ -22,7 +22,7 @@
 
 
     <TabControl Background="#0C0C0C">
-        <TabItem Header="Search" Foreground="White" FontSize="20">
+        <TabItem Header="Search" Foreground="White" FontSize="20" FontWeight="Bold">
 
             <Grid Background="#202020" Margin="10">
 
@@ -49,7 +49,8 @@
 
                         <WrapPanel>
                             <Label Content="Query" VerticalContentAlignment="Center" Background="#121212" />
-                            <TextBox Name="Tb_Input" MinWidth="100" MaxHeight="50" Text="{Binding Input}" BorderThickness="2" />
+                            <TextBox Name="Tb_Input" MinWidth="100" MaxHeight="50" Text="{Binding Input}" BorderThickness="2"
+                                     IsEnabled="{Binding IsInputEnabled}" />
                             <Button Command="{Binding UploadCommand}" Content="Upload" Foreground="Aqua" />
                             <Button Command="{Binding SearchCommand}" Content="Search" Foreground="LawnGreen" />
                             <Button Command="{Binding ReloadCommand}" Content="Reload" Foreground="Orange" />
@@ -85,7 +86,9 @@
                 <Panel Grid.Row="0" Grid.Column="3">
                     <Rectangle Fill="#303030" />
                     <asyncImageLoader:AdvancedImage Stretch="Uniform" Source="{Binding Image}" />
-                    <ProgressBar Value="{Binding Progress}" VerticalAlignment="Bottom" Foreground="LawnGreen" x:Name="Pb_Busy" />
+                    <!-- Upload has no progress reporting, so show an indeterminate bar while uploading -->
+                    <ProgressBar Value="{Binding Progress}" IsIndeterminate="{Binding IsUploading}"
+                                 VerticalAlignment="Bottom" Foreground="LawnGreen" x:Name="Pb_Busy" />
 
                 </Panel>
 
@@ -111,7 +114,7 @@
                         <ContextMenu>
                             <MenuItem Command="{Binding GalleryDLItemCommand}" Header="gallery-dl" CommandParameter="{Binding SelectedItem}" />
                             <MenuItem Command="{Binding ScanItemCommand}" Header="Scan" CommandParameter="{Binding SelectedItem}" />
-                            <MenuItem Command="{Binding HashItemCommand}" Header="PerceptualHash" CommandParameter="{Binding SelectedItem}" />
+                            <MenuItem Command="{Binding HashItemCommand}" Header="Perceptual Hash" CommandParameter="{Binding SelectedItem}" />
                         </ContextMenu>
                     </TreeView.ContextMenu>
 
@@ -306,7 +309,7 @@
             </Grid>
         </TabItem>
 
-        <TabItem Header="Config" Foreground="White" FontSize="20">
+        <TabItem Header="Config" Foreground="White" FontSize="20" FontWeight="Bold">
             <Grid Background="#202020" ColumnDefinitions="*,*,*" Margin="10">
 
                 <GroupBox Grid.Row="0" Grid.Column="0" Header="Engines" Margin="5">
@@ -379,8 +382,8 @@
                         </StackPanel>
 
                         <StackPanel>
-                            <Label Content="Hydrus API URL" Foreground="White" />
-                            <TextBox Text="{Binding Config.HydrusKey}"/>
+                            <Label Content="Hydrus API Key" Foreground="White" />
+                            <TextBox Text="{Binding Config.HydrusKey}" />
                         </StackPanel>
 
                     </StackPanel>

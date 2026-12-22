@@ -18,4 +18,9 @@ public class HydrusFileServices
 	[JPN("deleted")]
 	public Dictionary<string, HydrusFileServiceTimes> Deleted { get; set; }
 
+	public override string ToString()
+	{
+		return $"{nameof(Current)}: {Current}, {nameof(Deleted)}: {Deleted}";
+	}
+
 }

@@ -17,4 +17,9 @@ public class HydrusFileServiceTimes
 	[JPN("time_deleted")]
 	public double? TimeDeleted { get; set; }
 
+	public override string ToString()
+	{
+		return $"{nameof(TimeImported)}: {TimeImported}, {nameof(TimeDeleted)}: {TimeDeleted}";
+	}
+
 }

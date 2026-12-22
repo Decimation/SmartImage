@@ -27,9 +27,10 @@ internal class SearchEngineOptionToIconConverter : IValueConverter
 		{ SearchEngineOptions.EHentai, "EHentai.png" },
 		{ SearchEngineOptions.ArchiveMoe, "ArchivedMoe.ico" },
 		{ SearchEngineOptions.Fluffle, "Fluffle.ico" },
-		{ SearchEngineOptions.GoogleLens, "GoogleImages.ico" }
+		{ SearchEngineOptions.GoogleLens, "GoogleImages.ico" },
+		{ SearchEngineOptions.Hydrus, "Hydrus.ico" }
 
-	};
+};
 
 	private const string URI_ASSETS = "avares://SmartImage.UI2/Assets";
 

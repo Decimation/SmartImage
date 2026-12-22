@@ -72,9 +72,6 @@ public partial class HydrusClient : INotifyPropertyChanged, IDisposable
 	public async Task<HydrusFileHashResponse> GetFileHashesAsync(string hash, HashType srcHashType = HashType.Sha256, HashType desiredHashType = HashType.Sha256,
 	                                                             CancellationToken ct = default)
 	{
-		/*if (hashType != HashType.Sha256) {
-			throw new ArgumentException("Not yet implemented", nameof(hashType));
-		}*/
 
 		using var res = await Client.Request(Url_GetFiles, "file_hashes")
 		                            .SetQueryParams(new
@@ -87,10 +84,18 @@ public partial class HydrusClient : INotifyPropertyChanged, IDisposable
 		                            })
 		                            .GetAsync(cancellationToken: ct);
 
-		var j = await res.GetJsonAsync<HydrusFileHashResponse>();
-		return j;
+		var responseObj = await res.GetJsonAsync<HydrusFileHashResponse>();
+		return responseObj;
 
 
+	}
+
+	public async Task<HydrusClientInfo> GetClientInfoAsync(CancellationToken ct = default)
+	{
+		using var res = await Client.Request("client_info")
+		                            .GetAsync(cancellationToken: ct);
+
+		return await res.GetJsonAsync<HydrusClientInfo>();
 	}
 
 	public async Task<HydrusFileMetadataResponse> GetFileMetadataAsync(HydrusQuery q, CancellationToken ct = default)
@@ -99,8 +104,8 @@ public partial class HydrusClient : INotifyPropertyChanged, IDisposable
 		                            .AddKeyValueQueryParams(q)
 		                            .GetAsync(cancellationToken: ct);
 
-		var j = await res.GetJsonAsync<HydrusFileMetadataResponse>();
-		return j;
+		var respObj = await res.GetJsonAsync<HydrusFileMetadataResponse>();
+		return respObj;
 	}
 
 	public async Task<Dictionary<string, HydrusFileRelationship>> GetFileRelationshipsAsync(HydrusQuery q, CancellationToken ct = default)
