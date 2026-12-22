@@ -98,7 +98,7 @@ public sealed class YandexEngine : BaseSearchEngine, ICookiesReceiver, ISearchCo
 			var json           = imagesAppNode.TryGetAttribute("data-state");
 
 			if (String.IsNullOrWhiteSpace(json)) {
-				sr.ErrorMessage = "No payload returned";
+				sr.ErrorMessage  = "No payload returned";
 				sr.ResponseFlags = SearchResponseFlags.Error;
 			}
 			else {
@@ -145,16 +145,26 @@ public sealed class YandexEngine : BaseSearchEngine, ICookiesReceiver, ISearchCo
 
 		var cs = await CookiesSource.GetOrLoadCookiesAsync(ct);
 
-		foreach (var cookie in cs) {
+		try {
+			foreach (var cookie in cs) {
 
-			var asCookie = cookie.AsCookie();
-			var domain   = asCookie.Domain;
+				var asCookie = cookie.AsCookie();
+				var domain   = asCookie.Domain;
 
-			if (domain.StartsWith(HOST_YANDEX)) {
-				var flCk = cookie.AsFlurlCookie(domain.EndsWith(".ru") ? URL_YANDEX_RU : URL_YANDEX);
-				Jar.AddOrReplace(flCk);
+				if (domain.StartsWith(HOST_YANDEX)) {
+					var flCk = cookie.AsFlurlCookie(domain.EndsWith(".ru") ? URL_YANDEX_RU : URL_YANDEX);
+
+					if (!Jar.TryAddOrReplace(flCk, out string reason)) {
+						Logger.LogWarning("Could not add cookie {Ck}: {Rsn}", flCk, reason);
+					}
+				}
 			}
 		}
+		catch (InvalidCookieException cookieException) {
+			Logger.LogError(cookieException, "Cookie exception");
+
+		}
+		finally { }
 
 		return ok;
 	}

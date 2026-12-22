@@ -297,7 +297,7 @@ public sealed partial class SearchCommand : CommonAsyncCommand<SearchCommandSett
 					continue;
 				}
 
-				if (cmd == R2.Chc_Calc && item is { HasHash: true, HasSimilarity: false }) {
+				if (cmd == R2.Chc_Calc && item is { HasPerceptualHash: true, HasSimilarity: false }) {
 					var srTableCpy = srTable;
 
 					AnsiConsole.Live(srTable).Start(f =>

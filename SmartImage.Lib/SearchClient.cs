@@ -136,7 +136,7 @@ public sealed class SearchClient : IDisposable /*ISearchConfigReceiver*/
 
 		Engines.Clear();
 
-		var selEngines = BaseSearchEngine.GetSelectedEngines(Config.SearchEngines).ToList();
+		var selEngines = BaseSearchEngine.GetSelectedEngines(Config).ToList();
 
 		var ok = false;
 

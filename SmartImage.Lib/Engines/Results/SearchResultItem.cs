@@ -6,8 +6,6 @@ using System.Diagnostics;
 using System.Numerics;
 using System.Text;
 using CoenM.ImageHash;
-using Flurl.Http;
-using SmartImage.Lib.Images;
 using SmartImage.Lib.Model;
 using SmartImage.Lib.Utilities;
 
@@ -208,23 +206,6 @@ public record SearchResultItem : IResultItem, IComparable<SearchResultItem>, ICo
 	[MNNW(true, nameof(Thumbnail), nameof(ThumbnailImage))]
 	public bool HasThumbnail => Url.IsValid(Thumbnail) && ThumbnailImage != null;
 
-	[MNNW(true, nameof(Thumbnail))]
-	public async ValueTask<bool> LoadThumbnailAsync(CancellationToken ct = default)
-	{
-		if (!HasThumbnail) {
-			try {
-				using var response    = await ImageUtilities.Client.Request(Thumbnail).GetAsync(cancellationToken: ct);
-				var       responseStr = await response.GetStreamAsync();
-				ThumbnailImage = await ImImage.LoadAsync(responseStr, ct);
-			}
-			catch (Exception e) {
-				Trace.TraceError($"Could not load {Thumbnail}");
-			}
-		}
-
-		return HasThumbnail;
-	}
-
 #endregion
 
 #region Scanning
@@ -233,30 +214,6 @@ public record SearchResultItem : IResultItem, IComparable<SearchResultItem>, ICo
 
 	[MNNW(true, nameof(ScannedItems))]
 	public bool HasScannedItems => ScannedItems is { Count: > 0 };
-
-	/*public virtual async ValueTask<bool> ScanAsync(CancellationToken ct = default)
-	{
-		if (HasScannedItems) {
-			return true;
-		}
-
-		var ch = Channel.CreateUnbounded<ScannedResultItem>(new UnboundedChannelOptions()
-		{
-			SingleWriter = true,
-		});
-
-		var task =  ImageUtilities.ScanAsync(this, ch.Writer, ct);
-		 
-		while (await ch.Reader.WaitToReadAsync(ct)) {
-			if (ch.Reader.TryRead(out var scnItem)) {
-				ScannedItems.Add(scnItem);
-			}
-		}
-
-		var b = await task;
-
-		return b;
-	}*/
 
 #endregion
 

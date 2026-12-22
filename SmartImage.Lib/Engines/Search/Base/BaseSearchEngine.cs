@@ -12,14 +12,16 @@ using SmartImage.Lib.Engines.Results.Enums;
 using SmartImage.Lib.Engines.Search.Other;
 using SmartImage.Lib.Model;
 using SmartImage.Lib.Utilities;
-using SmartImage.Shared;
 using System.Runtime.CompilerServices;
 using System.Xml.Linq;
+using SmartImage.Lib;
+using SmartImage.Lib.Hydrus;
+using SmartImage.Shared;
 
 #region Friend assemblies
 
 [assembly: InternalsVisibleTo(ProjectConstants.PROJ_SMARTIMAGE_TEST)]
-[assembly: InternalsVisibleTo(ProjectConstants.PROJ_SMARTIMAGE_UI2)]
+[assembly: InternalsVisibleTo(ProjectConstants.PROJ_SMARTIMAGE_UI)]
 
 #endregion
 
@@ -162,14 +164,16 @@ public abstract class BaseSearchEngine : INamedEnumOption<SearchEngineOptions>, 
 		}
 	}
 
+	public static IEnumerable<BaseSearchEngine> GetSelectedEngines(SearchConfig cfg) => GetSelectedEngines(cfg.SearchEngines, cfg);
+
 	///<remarks>All bits matching <see cref="SearchEngineOptions.Obsolete"/> are stripped</remarks>
-	public static IEnumerable<BaseSearchEngine> GetSelectedEngines(SearchEngineOptions options)
+	public static IEnumerable<BaseSearchEngine> GetSelectedEngines(SearchEngineOptions options, SearchConfig cfg = null)
 	{
 		// idea: add SearchConfig parameter for DI
 		options &= ~SearchEngineOptions.Obsolete;
 
 		if (options.HasFlag(SearchEngineOptions.SauceNao))
-			yield return new SauceNaoEngine();
+			yield return new SauceNaoEngine(cfg?.SauceNaoKey);
 
 		if (options.HasFlag(SearchEngineOptions.ImgOps))
 			yield return new ImgOpsEngine();
@@ -215,6 +219,9 @@ public abstract class BaseSearchEngine : INamedEnumOption<SearchEngineOptions>, 
 
 		if (options.HasFlag(SearchEngineOptions.GoogleLens))
 			yield return new GoogleLensEngine();
+
+		if (options.HasFlag(SearchEngineOptions.Hydrus))
+			yield return new HydrusEngine(new HydrusClient(cfg?.HydrusApiUrl, cfg?.HydrusKey));
 	}
 
 	public override string ToString()
