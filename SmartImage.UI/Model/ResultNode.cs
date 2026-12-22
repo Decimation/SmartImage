@@ -6,7 +6,7 @@ using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 using SmartImage.Lib.Engines.Results;
 
-namespace SmartImage.UI2.Model;
+namespace SmartImage.UI.Model;
 
 /// <summary>
 /// Tree node wrapping an <see cref="IResultItem"/> in the results view; child nodes are <see cref="IChildResultItem"/> (<see cref="ScannedResultItem"/>)

@@ -12,15 +12,16 @@ using SmartImage.Lib.Engines.Results.Enums;
 using SmartImage.Lib.Engines.Search.Other;
 using SmartImage.Lib.Model;
 using SmartImage.Lib.Utilities;
-using SmartImage.Shared;
 using System.Runtime.CompilerServices;
 using System.Xml.Linq;
+using SmartImage.Lib;
 using SmartImage.Lib.Hydrus;
+using SmartImage.Shared;
 
 #region Friend assemblies
 
 [assembly: InternalsVisibleTo(ProjectConstants.PROJ_SMARTIMAGE_TEST)]
-[assembly: InternalsVisibleTo(ProjectConstants.PROJ_SMARTIMAGE_UI2)]
+[assembly: InternalsVisibleTo(ProjectConstants.PROJ_SMARTIMAGE_UI)]
 
 #endregion
 

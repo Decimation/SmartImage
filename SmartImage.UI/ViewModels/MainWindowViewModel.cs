@@ -29,15 +29,15 @@ using SmartImage.Lib.Engines.Search.Base;
 using SmartImage.Lib.Engines.Upload.Base;
 using SmartImage.Lib.Images.Alloc;
 using SmartImage.Lib.Images.Scan;
-using SmartImage.UI2.Controls;
-using SmartImage.UI2.Model;
-using SmartImage.UI2.Utilities;
+using SmartImage.UI.Controls;
+using SmartImage.UI.Model;
+using SmartImage.UI.Utilities;
 
 #endregion
 
 // ReSharper disable InconsistentNaming
 
-namespace SmartImage.UI2.ViewModels;
+namespace SmartImage.UI.ViewModels;
 
 public partial class MainWindowViewModel : ViewModelBase
 {
@@ -201,7 +201,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
 		/* Is not searching */
 
-		m_notSearching = SearchCommand.IsExecuting.Select(static executing => !executing);
+		m_notSearching = LinqExtensions.Select<bool, bool>(SearchCommand.IsExecuting, static executing => !executing);
 
 		/* Can scan / gallery-dl*/
 
@@ -227,32 +227,32 @@ public partial class MainWindowViewModel : ViewModelBase
 
 		/* Is busy */
 
-		m_isBusy = new[]
-		           {
-			           SearchCommand.IsExecuting,
-			           UploadCommand.IsExecuting,
-			           ScanItemCommand.IsExecuting,
-			           GalleryDLItemCommand.IsExecuting,
-			           HashItemCommand.IsExecuting,
-		           }
-		           .CombineLatest(static states => states.Any(static x => x))
-		           .DistinctUntilChanged();
+		m_isBusy = LinqExtensions
+		                     .CombineLatest<bool, bool>(new[]
+		                     {
+			                     SearchCommand.IsExecuting,
+			                     UploadCommand.IsExecuting,
+			                     ScanItemCommand.IsExecuting,
+			                     GalleryDLItemCommand.IsExecuting,
+			                     HashItemCommand.IsExecuting,
+		                     }, static states => Enumerable.Any<bool>(states, static x => x))
+		                     .DistinctUntilChanged();
 
 		m_isNotBusy = m_isBusy.Select(static x => !x);
 
 		/* Input state: locked while searching or uploading */
 
-		_isUploadingHelper = UploadCommand.IsExecuting
-		                                  .DistinctUntilChanged()
-		                                  .ToProperty(this, static mwvm => mwvm.IsUploading)
-		                                  .DisposeWith(Disposables);
+		_isUploadingHelper = LinqExtensions
+		                               .DistinctUntilChanged<bool>(UploadCommand.IsExecuting)
+		                               .ToProperty(this, static mwvm => mwvm.IsUploading)
+		                               .DisposeWith(Disposables);
 
-		_isInputEnabledHelper = SearchCommand.IsExecuting
-		                                     .CombineLatest(UploadCommand.IsExecuting,
-		                                                    static (searching, uploading) => !searching && !uploading)
-		                                     .DistinctUntilChanged()
-		                                     .ToProperty(this, static mwvm => mwvm.IsInputEnabled)
-		                                     .DisposeWith(Disposables);
+		_isInputEnabledHelper = LinqExtensions
+		                                  .CombineLatest<bool, bool, bool>(SearchCommand.IsExecuting, UploadCommand.IsExecuting,
+		                                                                   static (searching, uploading) => !searching && !uploading)
+		                                  .DistinctUntilChanged()
+		                                  .ToProperty(this, static mwvm => mwvm.IsInputEnabled)
+		                                  .DisposeWith(Disposables);
 
 		/* Upload engine: dispose the previous engine whenever the selection changes */
 

@@ -6,9 +6,9 @@ using System.Diagnostics;
 using Kantan.Utilities;
 using ReactiveUI;
 using ReactiveUI.Primitives;
-using SmartImage.UI2.ViewModels;
+using SmartImage.UI.ViewModels;
 
-namespace SmartImage.UI2.Controls;
+namespace SmartImage.UI.Controls;
 
 /// <summary>
 /// Two-way bindable toggle for a single flag of a <c>[Flags]</c> enum value.

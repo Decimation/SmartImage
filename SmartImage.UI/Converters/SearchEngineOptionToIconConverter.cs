@@ -7,7 +7,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using SmartImage.Lib.Engines.Search.Base;
 
-namespace SmartImage.UI2.Converters;
+namespace SmartImage.UI.Converters;
 // todo: cache these assets instead of converting and loading at runtime
 internal class SearchEngineOptionToIconConverter : IValueConverter
 {

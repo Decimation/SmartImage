@@ -11,7 +11,7 @@ using AsyncImageLoader.Core.Pipeline;
 using AsyncImageLoader.Core.Sources;
 using SmartImage.Lib.Images.Alloc;
 
-namespace SmartImage.UI2.Utilities;
+namespace SmartImage.UI.Utilities;
 
 /// <summary>
 /// AsyncImageLoader pipeline that can load <see cref="IAllocImage"/> instances directly from their

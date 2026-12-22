@@ -1,9 +1,9 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:converters="clr-namespace:SmartImage.UI2.Converters"
-             xmlns:utilities="clr-namespace:SmartImage.UI2.Utilities"
              xmlns:asyncImageLoader="clr-namespace:AsyncImageLoader;assembly=AsyncImageLoader.Avalonia"
-             x:Class="SmartImage.UI2.App"
+             xmlns:utilities="clr-namespace:SmartImage.UI.Utilities"
+             xmlns:converters="clr-namespace:SmartImage.UI.Converters"
+             x:Class="SmartImage.UI.App"
              RequestedThemeVariant="Default">
     <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
 

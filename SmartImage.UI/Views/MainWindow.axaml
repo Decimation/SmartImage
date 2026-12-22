@@ -1,5 +1,5 @@
 <Window
-    x:Class="SmartImage.UI2.Views.MainWindow"
+    x:Class="SmartImage.UI.Views.MainWindow"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -10,11 +10,13 @@
     mc:Ignorable="d"
     xmlns:asyncImageLoader="clr-namespace:AsyncImageLoader;assembly=AsyncImageLoader.Avalonia"
     xmlns:model="clr-namespace:SmartImage.UI2.Model"
-    x:DataType="uiVm:MainWindowViewModel"
+    xmlns:viewModels="clr-namespace:SmartImage.UI.ViewModels"
+    xmlns:model1="clr-namespace:SmartImage.UI.Model"
+    x:DataType="viewModels:MainWindowViewModel"
     Title="SmartImage">
 
     <Design.DataContext>
-        <uiVm:MainWindowViewModel />
+        <viewModels:MainWindowViewModel />
     </Design.DataContext>
 
     <!-- ReSharper disable XamlBindingWithoutMode -->
@@ -99,7 +101,7 @@
 
                     <TreeView.Styles>
                         <!-- Child (scanned) items collapse under their parent result -->
-                        <Style Selector="TreeViewItem" x:DataType="model:ResultNode">
+                        <Style Selector="TreeViewItem" x:DataType="model1:ResultNode">
                             <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
                         </Style>
 
@@ -120,7 +122,7 @@
 
                     <TreeView.DataTemplates>
 
-                        <TreeDataTemplate DataType="{x:Type model:ResultNode}" ItemsSource="{Binding Children}">
+                        <TreeDataTemplate DataType="{x:Type model1:ResultNode}" ItemsSource="{Binding Children}">
                             <ContentControl Content="{Binding Item}" />
                         </TreeDataTemplate>
 
@@ -272,7 +274,7 @@
                             <ItemsControl ItemsSource="{Binding SelectedItemViewModel.Entries, FallbackValue={x:Null}}"
                                           Grid.IsSharedSizeScope="True">
                                 <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="model:ResultMetadataEntry">
+                                    <DataTemplate x:DataType="model1:ResultMetadataEntry">
                                         <Grid Margin="0,2">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto" SharedSizeGroup="MetadataName" />

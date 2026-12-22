@@ -5,7 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 
-namespace SmartImage.UI2.Controls;
+namespace SmartImage.UI.Controls;
 
 public static class AppExtensions
 {

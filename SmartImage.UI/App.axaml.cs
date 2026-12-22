@@ -2,11 +2,11 @@ using AsyncImageLoader;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
-using SmartImage.UI2.Utilities;
-using SmartImage.UI2.ViewModels;
-using SmartImage.UI2.Views;
+using SmartImage.UI.Utilities;
+using SmartImage.UI.ViewModels;
+using SmartImage.UI.Views;
 
-namespace SmartImage.UI2;
+namespace SmartImage.UI;
 
 public class App : Application
 {

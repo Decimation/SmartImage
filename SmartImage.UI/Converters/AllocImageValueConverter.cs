@@ -2,9 +2,9 @@
 using System.Globalization;
 using Avalonia.Data.Converters;
 using SmartImage.Lib.Images.Alloc;
-using SmartImage.UI2.Utilities;
+using SmartImage.UI.Utilities;
 
-namespace SmartImage.UI2.Converters;
+namespace SmartImage.UI.Converters;
 
 /// <summary>
 /// Converts an <see cref="IAllocImage"/> into an <see cref="AllocImageLoader"/> key for

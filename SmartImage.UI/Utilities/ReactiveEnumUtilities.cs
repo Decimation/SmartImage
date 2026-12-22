@@ -1,9 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using SmartImage.UI2.Controls;
+using SmartImage.UI.Controls;
 
-namespace SmartImage.UI2.Utilities;
+namespace SmartImage.UI.Utilities;
 
 internal static class ReactiveEnumUtilities
 {

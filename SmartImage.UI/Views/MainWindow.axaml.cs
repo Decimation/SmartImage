@@ -4,9 +4,9 @@ using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using ReactiveUI.Avalonia;
-using SmartImage.UI2.ViewModels;
+using SmartImage.UI.ViewModels;
 
-namespace SmartImage.UI2.Views;
+namespace SmartImage.UI.Views;
 
 public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
 {

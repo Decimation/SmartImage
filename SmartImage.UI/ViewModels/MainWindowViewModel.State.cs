@@ -7,9 +7,9 @@ using Avalonia.Logging;
 using ReactiveUI;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Signals;
-using SmartImage.UI2.Model;
+using SmartImage.UI.Model;
 
-namespace SmartImage.UI2.ViewModels;
+namespace SmartImage.UI.ViewModels;
 
 public partial class MainWindowViewModel
 {

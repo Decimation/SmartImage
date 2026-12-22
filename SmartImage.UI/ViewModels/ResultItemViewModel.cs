@@ -12,10 +12,10 @@ using ReactiveUI.SourceGenerators;
 using SmartImage.Lib.Engines.Results;
 using SmartImage.Lib.Engines.Search.Base;
 using SmartImage.Lib.Images.Alloc;
-using SmartImage.UI2.Model;
-using SmartImage.UI2.Utilities;
+using SmartImage.UI.Model;
+using SmartImage.UI.Utilities;
 
-namespace SmartImage.UI2.ViewModels;
+namespace SmartImage.UI.ViewModels;
 
 /// <summary>
 /// Exposes the metadata of a specific <see cref="IResultItem"/> for display.

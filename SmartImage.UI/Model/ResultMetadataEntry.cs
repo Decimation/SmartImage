@@ -2,10 +2,9 @@
 // Date: 2026/11/28 @ 21:11:07
 
 using System;
-using SmartImage.Lib.Images;
 using SmartImage.Lib.Utilities;
 
-namespace SmartImage.UI2.Model;
+namespace SmartImage.UI.Model;
 
 /// <summary>
 /// A single name/value metadata row.

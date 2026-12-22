@@ -27,7 +27,7 @@ using ReactiveUI.Avalonia;
 
 #endregion
 
-namespace SmartImage.UI2;
+namespace SmartImage.UI;
 
 public class Program
 {

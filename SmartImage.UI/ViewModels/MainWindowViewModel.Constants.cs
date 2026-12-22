@@ -6,7 +6,7 @@ using System.Linq;
 using SmartImage.Lib.Engines.Search.Base;
 using SmartImage.Lib.Engines.Upload.Base;
 
-namespace SmartImage.UI2.ViewModels;
+namespace SmartImage.UI.ViewModels;
 
 public partial class MainWindowViewModel
 {

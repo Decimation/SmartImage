@@ -4,7 +4,7 @@
 using System;
 using System.Globalization;
 
-namespace SmartImage.UI2.Utilities;
+namespace SmartImage.UI.Utilities;
 
 internal static class DataUtilities
 {

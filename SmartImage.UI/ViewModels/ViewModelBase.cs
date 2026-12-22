@@ -5,7 +5,7 @@ using System;
 using ReactiveUI;
 using ReactiveUI.Primitives.Disposables;
 
-namespace SmartImage.UI2.ViewModels;
+namespace SmartImage.UI.ViewModels;
 
 /// <summary>
 /// Base for all view models.
