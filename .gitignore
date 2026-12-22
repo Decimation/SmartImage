@@ -481,7 +481,7 @@ SmartImage.UI/Properties/*
 /SmartImage.Lib.UnitTest/TestResponses/GoogleLensResponse1.html
 /SmartImage.Rdx/GlobalSuppressions.cs
 
-SmartImage.UI2/Properties/
-SmartImage.UI2/Properties/*
-/SmartImage.UI2/Assets/Engines/hydrus-white.svg
-/SmartImage.UI2/Assets/Engines/Hydrus.png
+SmartImage.UI/Properties/
+SmartImage.UI/Properties/*
+/SmartImage.UI/Assets/Engines/hydrus-white.svg
+/SmartImage.UI/Assets/Engines/Hydrus.png

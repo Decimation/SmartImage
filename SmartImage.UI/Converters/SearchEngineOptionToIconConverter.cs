@@ -32,7 +32,7 @@ internal class SearchEngineOptionToIconConverter : IValueConverter
 
 };
 
-	private const string URI_ASSETS = "avares://SmartImage.UI2/Assets";
+	private const string URI_ASSETS = "avares://SmartImage.UI/Assets";
 
 	public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
 	{
