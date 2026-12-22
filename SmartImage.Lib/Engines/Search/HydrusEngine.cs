@@ -28,11 +28,18 @@ public class HydrusEngine : BaseSearchEngine, INotifyPropertyChanged
 		var sr = await base.GetResultAsync(query, ct);
 		var hq = HydrusQuery.FromSearchQuery(query);
 
-		if (query.AllocImage is AllocImageUrl { } url) {
-			var hFiles = await m_client.GetUrlFilesAsync(url.Url, ct: ct);
+		Url urlFilesSrch = query.AllocImage is AllocImageUrl { Url: { } allcUrl }   ? allcUrl
+		                   : query is { IsUploaded: true, Upload.Url: { } upldUrl } ? upldUrl
+		                                                                              : null;
+		if (urlFilesSrch != null) {
+			var hFiles = await m_client.GetUrlFilesAsync(urlFilesSrch, ct: ct);
 
-			if (hFiles.UrlFileStatuses != null)
-				foreach (var hFile in hFiles.UrlFileStatuses) { }
+			if (hFiles.UrlFileStatuses != null) {
+				foreach (var hFile in hFiles.UrlFileStatuses) {
+
+				}
+
+			}
 		}
 
 		var hfMetadata = await m_client.GetFileMetadataAsync(hq, ct: ct);
@@ -79,7 +86,7 @@ public class HydrusEngine : BaseSearchEngine, INotifyPropertyChanged
 		// HydrusClient ??= new HydrusClient(cfg.HydrusApiUrl, cfg.HydrusKey);
 
 		m_client.Endpoint = cfg.HydrusApiUrl;
-		m_client.Key         = cfg.HydrusKey;
+		m_client.Key      = cfg.HydrusKey;
 
 		return ok && !String.IsNullOrWhiteSpace(cfg.HydrusApiUrl) && !String.IsNullOrWhiteSpace(cfg.HydrusKey);
 	}

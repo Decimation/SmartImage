@@ -18,6 +18,7 @@ public partial class HydrusClient
 	internal static readonly Url Url_AddUrls = "add_urls";
 
 	internal static readonly Url Url_ManageFileRelationships = "manage_file_relationships";
+	internal static readonly Url Url_ManageCookies           = "manage_cookies";
 
 #endregion
 

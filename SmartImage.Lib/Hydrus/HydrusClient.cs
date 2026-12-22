@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
+using System.Net;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Flurl.Http;
@@ -47,8 +48,14 @@ public partial class HydrusClient : INotifyPropertyChanged, IDisposable, IEndpoi
 
 	public Url Endpoint
 	{
-		get => Client.BaseUrl;
-		set => Client.BaseUrl = value;
+		get;
+		set
+		{
+			if (SetField(ref field, value)) {
+				OnPropertyChanged(nameof(Client));
+				OnPropertyChanged(nameof(IsValid));
+			}
+		}
 	}
 
 	[MNNW(true, nameof(Endpoint), nameof(Key))]
@@ -180,6 +187,38 @@ public partial class HydrusClient : INotifyPropertyChanged, IDisposable, IEndpoi
 
 		return await res.GetJsonAsync<HydrusSearchFilesResponse>();
 
+	}
+
+	public async Task<List<FlurlCookie>> GetCookiesAsync(string domain, CancellationToken ct = default)
+	{
+		using var res = await Client.Request(Url_ManageCookies, "get_cookies")
+		                            .SetQueryParams(new { domain })
+		                            .GetAsync(cancellationToken: ct);
+
+		using var streamAsync = await res.GetStreamAsync();
+		var       node        = await JsonNode.ParseAsync(streamAsync, cancellationToken: ct);
+		var       cookies     = node["cookies"].AsArray();
+		var       cookieCol   = new List<FlurlCookie>(cookies.Count);
+
+		foreach (var cookie in cookies) {
+			var ckItems = cookie.AsArray();
+
+			//[ name, value, domain, path, expires ] 
+
+			var cookieObj = new FlurlCookie(ckItems[0].ToString(), ckItems[1].ToString())
+			{
+				Domain = ckItems[2].ToString(),
+				Path   = ckItems[3].ToString(),
+			};
+
+			if (ckItems.Count >= 4 && ckItems[4] is { } expiry) {
+				cookieObj.Expires = DateTimeOffset.FromUnixTimeMilliseconds(expiry.GetValue<long>());
+			}
+
+			cookieCol.Add(cookieObj);
+		}
+
+		return cookieCol;
 	}
 
 	public void Dispose()

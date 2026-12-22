@@ -4,14 +4,12 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:uiVm="using:SmartImage.UI2.ViewModels"
-    xmlns:libEngineResults="using:SmartImage.Lib.Engines.Results"
-    xmlns:lib="using:SmartImage.Lib"
     mc:Ignorable="d"
+    xmlns:lib="using:SmartImage.Lib"
     xmlns:asyncImageLoader="clr-namespace:AsyncImageLoader;assembly=AsyncImageLoader.Avalonia"
-    xmlns:model="clr-namespace:SmartImage.UI2.Model"
     xmlns:viewModels="clr-namespace:SmartImage.UI.ViewModels"
     xmlns:model1="clr-namespace:SmartImage.UI.Model"
+    xmlns:results="clr-namespace:SmartImage.Lib.Results;assembly=SmartImage.Lib"
     x:DataType="viewModels:MainWindowViewModel"
     Title="SmartImage">
 
@@ -126,7 +124,7 @@
                             <ContentControl Content="{Binding Item}" />
                         </TreeDataTemplate>
 
-                        <DataTemplate DataType="{x:Type libEngineResults:SearchResultItem}">
+                        <DataTemplate DataType="{x:Type results:SearchResultItem}">
                             <Border Margin="4" Padding="3" Background="#252525" CornerRadius="4"
                                     DoubleTapped="ResultItem_DoubleTapped">
 
@@ -187,7 +185,7 @@
                             </Border>
                         </DataTemplate>
 
-                        <DataTemplate DataType="{x:Type libEngineResults:ScannedResultItem}">
+                        <DataTemplate DataType="{x:Type results:ScannedResultItem}">
                             <Border Margin="4,2" Padding="3" Background="#1E2620" CornerRadius="4" BorderBrush="#3A3A3A"
                                     BorderThickness="1,0,0,0" DoubleTapped="ResultItem_DoubleTapped">
 

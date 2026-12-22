@@ -69,16 +69,14 @@ public static class HttpDataUtilities
 		// builder.AddMiddleware(static () => new HttpLoggingHandler(_logger));
 	});
 
-	internal static void CommonConfigure(this IFlurlClientBuilder builder, IClient cl)
+	internal static T CommonConfigure<T>(this T builder, IClient cl) where T : IFlurlClientBuilder
 	{
 
 		if (cl is ITimeout t) {
 			builder.WithTimeout(t.Timeout);
 		}
 
-		if (cl is IUrl u) {
-			cl.Client.BaseUrl = u.Url;
-		}
+		return builder;
 	}
 
 }
