@@ -473,6 +473,9 @@ SmartImage.UI/Properties/*
 /SmartImage.Server/appsettings.json
 /SmartImage.Server/hostsettings.json
 /Profiling
+Profiling/*
+/BenchmarkDotNet.Artifacts
+BenchmarkDotNet.Artifacts/*
 
 *.jpg
 *.jpeg
