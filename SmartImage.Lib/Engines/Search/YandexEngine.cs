@@ -120,11 +120,11 @@ public sealed class YandexEngine : BaseSearchEngine, ICookiesReceiver, ISearchCo
 
 		}
 		catch (SmartImageException sm) {
-			Logger.LogError(sm, "{Name} error", Name);
+			m_logger.LogError(sm, "{Name} error", Name);
 
 		}
 		catch (Exception e) {
-			Logger.LogError(e, "Unhandled {Name} error", Name);
+			m_logger.LogError(e, "Unhandled {Name} error", Name);
 
 			sr.ResponseFlags = SearchResponseFlags.Unknown;
 		}
@@ -154,13 +154,13 @@ public sealed class YandexEngine : BaseSearchEngine, ICookiesReceiver, ISearchCo
 					var flCk = cookie.AsFlurlCookie(domain.EndsWith(".ru") ? URL_YANDEX_RU : URL_YANDEX);
 
 					if (!Jar.TryAddOrReplace(flCk, out string reason)) {
-						Logger.LogWarning("Could not add cookie {Ck}: {Rsn}", flCk, reason);
+						m_logger.LogWarning("Could not add cookie {Ck}: {Rsn}", flCk, reason);
 					}
 				}
 			}
 		}
 		catch (InvalidCookieException cookieException) {
-			Logger.LogError(cookieException, "Cookie exception");
+			m_logger.LogError(cookieException, "Cookie exception");
 
 		}
 		finally { }

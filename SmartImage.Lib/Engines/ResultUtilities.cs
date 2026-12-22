@@ -5,10 +5,10 @@ using SmartImage.Lib.Results;
 
 namespace SmartImage.Lib.Engines;
 
-public static class EngineUtilities
+public static class ResultUtilities
 {
 
-	private static readonly ILogger s_logger = LoggerFactory.Create(static builder => { }).CreateLogger(nameof(EngineUtilities));
+	private static readonly ILogger s_logger = LoggerFactory.Create(static builder => { }).CreateLogger(nameof(ResultUtilities));
 
 	[return: MN]
 	public static IResultItem GetBest(IEnumerable<SearchResult> results)
@@ -32,7 +32,7 @@ public static class EngineUtilities
 	{
 #if (DEBUG && !TEST) || UNITTEST
 		// ReSharper disable once MemberCanBeMadeStatic.Local
-		s_logger.LogDebug("Not opening result {result}", url);
+		m_logger.LogDebug("Not opening result {result}", url);
 		return;
 #endif
 

@@ -12,13 +12,15 @@ using Kantan.Net.Utilities;
 using Kantan.Text;
 using Microsoft.Extensions.Logging;
 using SmartImage.Lib.Engines.Search.Base;
+using SmartImage.Lib.Hydrus;
+using SmartImage.Lib.NetData.Model;
 using SmartImage.Lib.Results;
 
 // ReSharper disable StringLiteralTypo
 
 namespace SmartImage.Lib.Engines.Search;
 
-public class IqdbEngine : WebSearchEngine<IqdbItem, IEnumerable<IHtmlCollection<IElement>>>, IDisposable
+public class IqdbEngine : WebSearchEngine<IqdbItem, IEnumerable<IHtmlCollection<IElement>>>, IDisposable, IEndpointUrl
 {
 
 	public override SearchEngineOptions Option => SearchEngineOptions.Iqdb;
@@ -48,7 +50,7 @@ public class IqdbEngine : WebSearchEngine<IqdbItem, IEnumerable<IHtmlCollection<
 			var response = await Client.Request(Endpoint)
 			                           .OnError(r =>
 			                           {
-				                           Logger.LogError(r.Exception, "{Msg}", Name);
+				                           m_logger.LogError(r.Exception, "{Msg}", Name);
 
 				                           // Debugger.Break();
 				                           r.ExceptionHandled = true;
@@ -81,7 +83,7 @@ public class IqdbEngine : WebSearchEngine<IqdbItem, IEnumerable<IHtmlCollection<
 			goto ret;
 		}
 		catch (Exception e) {
-			Logger.LogError(e, "{Func}: {Name}", nameof(GetSourceAsync), Name);
+			m_logger.LogError(e, "{Func}: {Name}", nameof(GetSourceAsync), Name);
 			goto ret;
 		}
 

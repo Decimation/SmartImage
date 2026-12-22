@@ -4,6 +4,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Kantan.Net.Utilities;
+using SmartImage.Lib.NetData.Utilities;
 
 namespace SmartImage.Lib.Hydrus;
 
@@ -20,18 +21,11 @@ public partial class HydrusClient
 
 #endregion
 
-	internal static readonly JsonSerializerOptions HydrusOptions = new()
+	internal static readonly JsonSerializerOptions HydrusOptions = new(HttpDataUtilities.DefaultSerializerOptions)
 	{
 		PropertyNamingPolicy   = JsonNamingPolicy.SnakeCaseLower,
 		DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingDefault,
-		Converters =
-		{
-			new UrlTypeConverter()
-		},
-		PropertyNameCaseInsensitive = true,
-		IncludeFields               = true
-
-
+		IncludeFields          = true
 	};
 
 	internal const string HDR_HYDRUS_KEY = "Hydrus-Client-API-Access-Key";

@@ -136,7 +136,7 @@ public class GoogleLensEngine : WebSearchEngine<GoogleLensItem, IList<INode>>, I
 		}
 
 		var requestMessage = res.ResponseMessage.RequestMessage;
-		Logger.LogTrace("{Uri} {Code}", requestMessage?.RequestUri, res.StatusCode);
+		m_logger.LogTrace("{Uri} {Code}", requestMessage?.RequestUri, res.StatusCode);
 
 		// var stream = await res.GetStringAsync();
 		/*var url = res.ResponseMessage.RequestMessage.RequestUri;

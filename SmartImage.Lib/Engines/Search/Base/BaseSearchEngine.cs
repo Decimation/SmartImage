@@ -13,8 +13,11 @@ using SmartImage.Lib.Images.Model;
 using SmartImage.Lib.Internal;
 using SmartImage.Lib.NetData.Cookies;
 using SmartImage.Lib.NetData.Model;
+using SmartImage.Lib.NetData.Utilities;
 using SmartImage.Lib.Results;
 using SmartImage.Shared;
+
+#pragma warning disable CS0612 // Type or member is obsolete
 
 #region Friend assemblies
 
@@ -27,35 +30,10 @@ namespace SmartImage.Lib.Engines.Search.Base;
 
 #pragma warning disable CA1822
 
-public abstract class BaseSearchEngine : INamedEnumOption<SearchEngineOptions>, IDisposable, IEquatable<BaseSearchEngine>, IUrl, IMaxLength, ITimeout,
-                                         ISearchConfigReceiver, IClient
+public abstract class BaseSearchEngine : BaseEngine<SearchEngineOptions>, IEquatable<BaseSearchEngine>, ISearchConfigReceiver
 {
 
-	protected static readonly ILogger Logger = AppSupport.Factory.CreateLogger(nameof(BaseSearchEngine));
-
-	public IFlurlClient Client => FlurlHttp.Clients.GetOrAdd(Name, null, ConfigureClient);
-
-	/// <summary>
-	/// Base URI
-	/// </summary>
-	public virtual Url Url { get; }
-
-	public virtual string Name => Option.ToString();
-
-	public abstract SearchEngineOptions Option { get; }
-
-	[JI]
-	public TimeSpan Timeout { get; protected set; }
-
-	[JI]
-	public long? MaxLength { get; protected init; }
-
-	protected BaseSearchEngine([NN] Url url)
-	{
-		Url       = url;
-		Timeout   = TimeSpan.FromSeconds(30);
-		MaxLength = null;
-	}
+	protected BaseSearchEngine([NN] Url url) : base(url) { }
 
 
 	/*
@@ -73,7 +51,7 @@ public abstract class BaseSearchEngine : INamedEnumOption<SearchEngineOptions>, 
 		var res = GetRawResult(query);
 		res.ResponseFlags = srs;
 
-		Logger.LogInformation("{Engine} with {Query} returned {Status}", Name, query, res.ResponseFlags);
+		m_logger.LogInformation("{Engine} with {Query} returned {Status}", Name, query, res.ResponseFlags);
 
 		return Task.FromResult(res);
 	}
@@ -98,35 +76,12 @@ public abstract class BaseSearchEngine : INamedEnumOption<SearchEngineOptions>, 
 		return u;
 	}
 
-	public virtual bool VerifyQuery(SearchQuery q)
-	{
-		bool b = true;
-
-		if (MaxLength.HasValue) {
-			b = q.AllocImage.Length <= MaxLength;
-		}
-
-		return b;
-	}
-
-
-	public virtual void ConfigureClient(IFlurlClientBuilder builder)
-	{
-		IClient.ConfigureClient2(this, builder);
-
-		builder.OnError(f =>
-		{
-			//
-			Logger.LogError(f.Exception, "[{Eng}] | Error: {Req}", Name, f.Request);
-		});
-
-	}
 
 	public virtual ValueTask<bool> ApplyConfigAsync(SearchConfig cfg, CancellationToken ct = default)
 	{
 		try {
 			if (this is ICookiesReceiver receiver) {
-				Logger.LogTrace("Applying cookies to {Engine}", Name);
+				m_logger.LogTrace("Applying cookies to {Engine}", Name);
 				receiver.CookiesSource = cfg.GetCookiesSource();
 			}
 
@@ -203,22 +158,11 @@ public abstract class BaseSearchEngine : INamedEnumOption<SearchEngineOptions>, 
 	}
 
 
-	public override bool Equals(object obj)
-	{
-		if (obj is null) {
-			return false;
-		}
+	public static bool operator ==([CBN] BaseSearchEngine left, [CBN] BaseSearchEngine right)
+		=> Equals(left, right);
 
-		if (ReferenceEquals(this, obj)) {
-			return true;
-		}
-
-		if (obj.GetType() != GetType()) {
-			return false;
-		}
-
-		return Equals((BaseSearchEngine) obj);
-	}
+	public static bool operator !=([CBN] BaseSearchEngine left, [CBN] BaseSearchEngine right)
+		=> !Equals(left, right);
 
 	public bool Equals(BaseSearchEngine other)
 	{
@@ -233,21 +177,23 @@ public abstract class BaseSearchEngine : INamedEnumOption<SearchEngineOptions>, 
 		return Option == other.Option;
 	}
 
-	/// <inheritdoc />
+	public override bool Equals(object obj)
+	{
+		if (obj is null)
+			return false;
+
+		if (ReferenceEquals(this, obj))
+			return true;
+
+		if (obj.GetType() != GetType())
+			return false;
+
+		return Equals((BaseSearchEngine) obj);
+	}
+
 	public override int GetHashCode()
 	{
-		return (Name != null ? Name.GetHashCode() : 0);
+		return base.GetHashCode();
 	}
-
-	public virtual void Dispose()
-	{
-		Logger.LogDebug("Disposing engine {Name}", Name);
-	}
-
-	public static bool operator ==([CBN] BaseSearchEngine left, [CBN] BaseSearchEngine right)
-		=> Equals(left, right);
-
-	public static bool operator !=([CBN] BaseSearchEngine left, [CBN] BaseSearchEngine right)
-		=> !Equals(left, right);
 
 }

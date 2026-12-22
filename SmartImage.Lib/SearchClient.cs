@@ -111,11 +111,11 @@ public sealed class SearchClient : IDisposable /*ISearchConfigReceiver*/
 		s_logger.LogTrace("Results: {Res}", results.Length);
 
 		if (Config.PriorityEngines == SearchEngineOptions.Auto) {
-			var best = EngineUtilities.GetBest(results);
+			var best = ResultUtilities.GetBest(results);
 
 			if (best != null) {
 				s_logger.LogInformation("Best: {Sr}", best.Url);
-				EngineUtilities.OpenResult(best.Url);
+				ResultUtilities.OpenResult(best.Url);
 			}
 		}
 
@@ -168,7 +168,7 @@ public sealed class SearchClient : IDisposable /*ISearchConfigReceiver*/
 		if (Config.PriorityEngines.HasFlag(result.Engine.Option)) {
 			var url = Config.OpenRaw ? result.RawUrl : result.GetBestResult()?.Url;
 
-			EngineUtilities.OpenResult(url);
+			ResultUtilities.OpenResult(url);
 		}
 
 	}

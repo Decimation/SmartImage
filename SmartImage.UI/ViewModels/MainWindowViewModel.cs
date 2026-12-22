@@ -4,6 +4,9 @@
 #region Global usings
 
 global using IAvImage = Avalonia.Media.IImage;
+
+
+#endregion
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -32,9 +35,6 @@ using SmartImage.Lib.Results;
 using SmartImage.UI.Controls;
 using SmartImage.UI.Model;
 using SmartImage.UI.Utilities;
-
-#endregion
-
 // ReSharper disable InconsistentNaming
 
 namespace SmartImage.UI.ViewModels;
@@ -438,7 +438,7 @@ public partial class MainWindowViewModel : ViewModelBase
 	private void OpenItem()
 	{
 		if (SelectedItem?.Url is { } url) {
-			EngineUtilities.OpenResult(url);
+			ResultUtilities.OpenResult(url);
 		}
 	}
 

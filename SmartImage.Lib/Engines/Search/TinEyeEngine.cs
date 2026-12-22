@@ -65,7 +65,7 @@ public sealed class TinEyeEngine : BaseSearchEngine
 		}
 		catch (Exception e) {
 			// Debugger.Break();
-			Logger.LogError(e, "{Name}", Name);
+			m_logger.LogError(e, "{Name}", Name);
 			sr.ResponseFlags |= SearchResponseFlags.Unknown;
 			goto ret;
 		}

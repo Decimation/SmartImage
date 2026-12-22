@@ -5,46 +5,24 @@ using SmartImage.Lib.Clients;
 using SmartImage.Lib.Engines.Search.Other;
 using SmartImage.Lib.Images.Alloc;
 using SmartImage.Lib.Internal;
+using SmartImage.Lib.NetData.Utilities;
 
 #pragma warning disable CS0618 // Type or member is obsolete
 #pragma warning disable CS0612
 namespace SmartImage.Lib.Engines.Upload.Base;
 
-public abstract class BaseUploadEngine : IUploadEngine, IDisposable, IClient
+public abstract class BaseUploadEngine : BaseEngine<UploadEngineOption>, IUploadEngine, IClient
 {
 
-	protected static readonly ILogger s_Logger = AppSupport.Factory.CreateLogger(nameof(BaseUploadEngine));
+	public override IFlurlClient Client => HttpDataUtilities.ClientBase.GetOrAdd(Name, Url, ConfigureClient);
 
-	public IFlurlClient Client => FlurlHttp.Clients.GetOrAdd(Name, null, ConfigureClient);
-
-	public virtual void ConfigureClient(IFlurlClientBuilder builder)
+	public override void ConfigureClient(IFlurlClientBuilder builder)
 	{
-		IClient.ConfigureClient2(this, builder);
-		builder.OnError(static f =>
-		{
-			//
-			s_Logger.LogError(f.Exception, $"from {nameof(BaseUploadEngine)}");
-		});
+		base.ConfigureClient(builder);
+		builder.Settings.JsonSerializer = new DefaultJsonSerializer(HttpDataUtilities.DefaultSerializerOptions);
 	}
 
-	public Url Url { get; }
-
-	public string Name => Option.ToString();
-
-	/// <summary>
-	/// Max file size, in bytes
-	/// </summary>
-	public abstract long? MaxLength { get; }
-
-	public abstract UploadEngineOption Option { get; }
-
-	public TimeSpan Timeout { get; protected set; }
-
-	protected BaseUploadEngine(Url s)
-	{
-		Url     = s;
-		Timeout = TimeSpan.FromSeconds(15);
-	}
+	protected BaseUploadEngine(Url url) : base(url) { }
 
 	public abstract Task<IUploadResult> UploadFileAsync(string file, CancellationToken ct = default);
 
@@ -79,9 +57,10 @@ public abstract class BaseUploadEngine : IUploadEngine, IDisposable, IClient
 		};
 	}
 
-	public virtual void Dispose()
+	public override void Dispose()
 	{
 		GC.SuppressFinalize(this);
+		base.Dispose();
 	}
 
 }

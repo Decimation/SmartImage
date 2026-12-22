@@ -4,16 +4,28 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Flurl.Http;
 using Flurl.Http.Configuration;
+using SmartImage.Lib.Clients;
 using SmartImage.Lib.Hydrus.Data;
+using SmartImage.Lib.NetData.Model;
 using SmartImage.Lib.NetData.Utilities;
 
 namespace SmartImage.Lib.Hydrus;
 
 [RequiresUnreferencedCode("Client with serialization")]
-public partial class HydrusClient : INotifyPropertyChanged, IDisposable
+public partial class HydrusClient : INotifyPropertyChanged, IDisposable, IEndpointUrl, IClient
 {
 
-	public FlurlClient Client { get; }
+	public IFlurlClient Client => HttpDataUtilities.ClientBase.GetOrAdd(nameof(HydrusClient), Endpoint, ConfigureClient);
+
+	public void ConfigureClient(IFlurlClientBuilder builder)
+	{
+		builder.CommonConfigure(this);
+		builder.Settings.UrlEncodedSerializer = new QueryStringSerializer(HydrusOptions);
+		builder.Settings.JsonSerializer       = new DefaultJsonSerializer(HydrusOptions);
+
+		// { HeaderNames.Accept, CONTENT_TYPE_CBOR },
+		// { HeaderNames.ContentType, CONTENT_TYPE_CBOR },
+	}
 
 	public string Key
 	{
@@ -33,36 +45,23 @@ public partial class HydrusClient : INotifyPropertyChanged, IDisposable
 		}
 	}
 
-	public string EndpointUrl
+	public Url Endpoint
 	{
 		get => Client.BaseUrl;
 		set => Client.BaseUrl = value;
 	}
 
-	[MNNW(true, nameof(EndpointUrl), nameof(Key))]
-	public bool IsValid => EndpointUrl != null && Key != null;
+	[MNNW(true, nameof(Endpoint), nameof(Key))]
+	public bool IsValid => Endpoint != null && Key != null;
 
 	public HydrusClient(string endpoint, string key) : this()
 	{
-		EndpointUrl = endpoint;
-		Key         = key;
+		Endpoint = endpoint;
+		Key      = key;
 	}
 
 	public HydrusClient()
 	{
-		Client = new FlurlClient()
-		{
-			Settings =
-			{
-				UrlEncodedSerializer = new QueryStringSerializer(HydrusOptions),
-				JsonSerializer       = new DefaultJsonSerializer(HydrusOptions)
-			},
-			Headers =
-			{
-				// { HeaderNames.Accept, CONTENT_TYPE_CBOR },
-				// { HeaderNames.ContentType, CONTENT_TYPE_CBOR },
-			}
-		};
 	}
 
 	public async Task<HydrusFileHashResponse> GetFileHashesAsync(string hash, HashType srcHashType = HashType.Sha256, HashType desiredHashType = HashType.Sha256,

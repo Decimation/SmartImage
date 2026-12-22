@@ -110,7 +110,7 @@ public sealed class Ascii2DEngine : WebSearchEngine<Ascii2DItem, IList<INode>>, 
 				var cookies = fsr.Solution.Cookies;
 				var newUrl  = fsr.Solution.Url;
 
-				Logger.LogTrace("{Name} using {Fs}: {CookieCnt} {NewUrl}", Name, fsr, cookies.Length, newUrl);
+				m_logger.LogTrace("{Name} using {Fs}: {CookieCnt} {NewUrl}", Name, fsr, cookies.Length, newUrl);
 
 				foreach (FlareSolverrCookie cookie in cookies) {
 					Jar.AddOrReplace(new FlurlCookie(cookie.Name, cookie.Value, fsr.Solution.Url));
@@ -133,16 +133,16 @@ public sealed class Ascii2DEngine : WebSearchEngine<Ascii2DItem, IList<INode>>, 
 			return document;
 		}
 		catch (FlareSolverrException fse) {
-			Logger.LogError(fse, "FlareSolverr exception");
+			m_logger.LogError(fse, "FlareSolverr exception");
 		}
 		catch (ArgumentException argE) {
-			Logger.LogError(argE, "Argument exception");
+			m_logger.LogError(argE, "Argument exception");
 		}
 		catch (TaskCanceledException tc) {
-			Logger.LogError(tc, "Task cancelled exception");
+			m_logger.LogError(tc, "Task cancelled exception");
 		}
 		catch (FlurlHttpException e) {
-			Logger.LogError(e, "{Name} error in {Fn}", Name, nameof(GetSourceAsync));
+			m_logger.LogError(e, "{Name} error in {Fn}", Name, nameof(GetSourceAsync));
 		}
 
 		return null;

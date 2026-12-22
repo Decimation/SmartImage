@@ -198,7 +198,7 @@ public sealed class SearchConfig : INotifyPropertyChanged
 #region Hydrus
 
 	/// <remarks>
-	/// API URL for <see cref="HydrusClient.EndpointUrl"/>
+	/// API URL for <see cref="HydrusClient.Endpoint"/>
 	/// </remarks>
 	public string HydrusApiUrl
 	{

@@ -1,8 +1,10 @@
 ﻿using System.Text.Json;
 using Flurl.Http;
+using Flurl.Http.Configuration;
 using Flurl.Http.Content;
 using Kantan.Net.Utilities;
 using Microsoft.Net.Http.Headers;
+using SmartImage.Lib.Clients;
 using SmartImage.Lib.NetData.Model;
 
 namespace SmartImage.Lib.NetData.Utilities;
@@ -18,18 +20,6 @@ public static class HttpDataUtilities
 		},
 		PropertyNameCaseInsensitive = true
 	};
-
-	internal static bool TryParseIndex<T>(this IList<T> col, string s, out int i, out T val)
-	{
-		val = default;
-
-		if (Int32.TryParse(s, out i) && (i < col.Count && i >= 0)) {
-			val = col[i];
-			return true;
-		}
-
-		return false;
-	}
 
 	extension(CapturedMultipartContent content)
 	{
@@ -68,5 +58,27 @@ public static class HttpDataUtilities
 	public static readonly string[] HttpSchemes = ["http", "https"];
 
 	internal const char URL_DELIM = '/';
+
+	public static IFlurlClientCache ClientBase { get; } = FlurlHttp.Clients.WithDefaults(builder =>
+	{
+		builder.Headers.AddOrReplace(HeaderNames.UserAgent, R1.UserAgent1);
+
+		builder.Settings.AllowedHttpStatusRange = "*";
+		builder.Settings.HttpVersion            = "2.0";
+
+		// builder.AddMiddleware(static () => new HttpLoggingHandler(_logger));
+	});
+
+	internal static void CommonConfigure(this IFlurlClientBuilder builder, IClient cl)
+	{
+
+		if (cl is ITimeout t) {
+			builder.WithTimeout(t.Timeout);
+		}
+
+		if (cl is IUrl u) {
+			cl.Client.BaseUrl = u.Url;
+		}
+	}
 
 }

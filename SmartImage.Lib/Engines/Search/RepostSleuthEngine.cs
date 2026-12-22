@@ -2,6 +2,8 @@
 using System.Text.Json;
 using Flurl.Http;
 using SmartImage.Lib.Engines.Search.Base;
+using SmartImage.Lib.Hydrus;
+using SmartImage.Lib.NetData.Model;
 using SmartImage.Lib.Results;
 using JsonSerializer = System.Text.Json.JsonSerializer;
 
@@ -15,7 +17,7 @@ using JsonSerializer = System.Text.Json.JsonSerializer;
 
 namespace SmartImage.Lib.Engines.Search;
 
-public sealed class RepostSleuthEngine : BaseSearchEngine, IDisposable
+public sealed class RepostSleuthEngine : BaseSearchEngine, IDisposable, IEndpointUrl
 {
 
 	private const string URL_API   = "https://api.repostsleuth.com/api/image";

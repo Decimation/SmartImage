@@ -1,11 +1,13 @@
 ﻿using Flurl.Http;
 using SmartImage.Lib.Engines.Search.Base;
+using SmartImage.Lib.Hydrus;
 using SmartImage.Lib.Internal;
+using SmartImage.Lib.NetData.Model;
 using SmartImage.Lib.Results;
 
 namespace SmartImage.Lib.Engines.Search;
 
-public class FluffleEngine : BaseSearchEngine, IDisposable
+public class FluffleEngine : BaseSearchEngine, IDisposable, IEndpointUrl
 {
 
 	public override SearchEngineOptions Option => SearchEngineOptions.Fluffle;

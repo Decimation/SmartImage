@@ -11,6 +11,7 @@ using Kantan.Net.Utilities;
 using Kantan.Text;
 using Microsoft.Extensions.Logging;
 using SmartImage.Lib.Engines.Search.Base;
+using SmartImage.Lib.Hydrus;
 using SmartImage.Lib.NetData.Model;
 using SmartImage.Lib.Results;
 
@@ -26,7 +27,7 @@ using SmartImage.Lib.Results;
 
 namespace SmartImage.Lib.Engines.Search;
 
-public sealed class SauceNaoEngine : WebSearchEngine<SauceNaoResultItem, IList<INode>>, IDisposable, ISearchConfigReceiver
+public sealed class SauceNaoEngine : WebSearchEngine<SauceNaoResultItem, IList<INode>>, IDisposable, ISearchConfigReceiver, IEndpointUrl
 {
 
 	private const string URL_BASE = "https://saucenao.com/";
@@ -68,7 +69,7 @@ public sealed class SauceNaoEngine : WebSearchEngine<SauceNaoResultItem, IList<I
 		};
 
 		if (UsingAPI) {
-			Logger.LogInformation("[{Name}] API key: {Auth}", Name, Authentication);
+			m_logger.LogInformation("[{Name}] API key: {Auth}", Name, Authentication);
 
 			var results = await GetAPIResultsAsync(result, query.Upload.Url);
 			result.Results.AddRange(results);
@@ -126,7 +127,7 @@ public sealed class SauceNaoEngine : WebSearchEngine<SauceNaoResultItem, IList<I
 
 	private async Task<IDocument> GetHtmlResultsAsync(SearchResult sr, SearchQuery query, CancellationToken token)
 	{
-		Logger.LogTrace("[{Name}] Parsing HTML", Name);
+		m_logger.LogTrace("[{Name}] Parsing HTML", Name);
 
 		var docp = new HtmlParser();
 
@@ -180,7 +181,7 @@ public sealed class SauceNaoEngine : WebSearchEngine<SauceNaoResultItem, IList<I
 		// Excerpts of code adapted from https://github.com/Lazrius/SharpNao/blob/master/SharpNao.cs
 		// TODO: This deserialization code is bad -- copied from aforementioned source, outdated, and inconsistent with common procedures
 
-		Logger.LogTrace("[{Name}] Using API", Name);
+		m_logger.LogTrace("[{Name}] Using API", Name);
 
 		const string DB_INDEX = "999";
 

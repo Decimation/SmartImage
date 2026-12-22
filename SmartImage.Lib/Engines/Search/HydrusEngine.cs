@@ -14,7 +14,7 @@ public class HydrusEngine : BaseSearchEngine, INotifyPropertyChanged
 	private readonly HydrusClient m_client;
 
 
-	public HydrusEngine(HydrusClient client) : base(client.EndpointUrl)
+	public HydrusEngine(HydrusClient client) : base(client.Endpoint)
 	{
 		m_client = client;
 	}
@@ -64,7 +64,7 @@ public class HydrusEngine : BaseSearchEngine, INotifyPropertyChanged
 
 	protected override Url GetRawUrl(SearchQuery query)
 	{
-		return m_client.EndpointUrl;
+		return m_client.Endpoint;
 	}
 
 	public override void ConfigureClient(IFlurlClientBuilder builder)
@@ -78,7 +78,7 @@ public class HydrusEngine : BaseSearchEngine, INotifyPropertyChanged
 
 		// HydrusClient ??= new HydrusClient(cfg.HydrusApiUrl, cfg.HydrusKey);
 
-		m_client.EndpointUrl = cfg.HydrusApiUrl;
+		m_client.Endpoint = cfg.HydrusApiUrl;
 		m_client.Key         = cfg.HydrusKey;
 
 		return ok && !String.IsNullOrWhiteSpace(cfg.HydrusApiUrl) && !String.IsNullOrWhiteSpace(cfg.HydrusKey);

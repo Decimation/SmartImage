@@ -8,6 +8,8 @@ using Kantan.Text;
 using Microsoft.Extensions.Logging;
 using SmartImage.Lib.Clients;
 using SmartImage.Lib.Engines.Search.Base;
+using SmartImage.Lib.Hydrus;
+using SmartImage.Lib.NetData.Model;
 using SmartImage.Lib.Results;
 
 // ReSharper disable InconsistentNaming
@@ -18,7 +20,7 @@ namespace SmartImage.Lib.Engines.Search;
 /// 
 /// </summary>
 /// <a href="https://soruly.github.io/trace.moe/#/">Documentation</a>
-public sealed class TraceMoeEngine : BaseSearchEngine, IDisposable
+public sealed class TraceMoeEngine : BaseSearchEngine, IDisposable, IEndpointUrl
 {
 
 	public TraceMoeEngine() : base(URL_QUERY)
@@ -80,7 +82,7 @@ public sealed class TraceMoeEngine : BaseSearchEngine, IDisposable
 
 		if (!String.IsNullOrWhiteSpace(tm?.Error)) {
 			// Debug.WriteLine($"{Name} :: API error: {tm.Error}", nameof(GetResultAsync));
-			Logger.LogDebug("{Name} :: API error {Err} in {Fn}", Name, tm.Error, nameof(GetResultAsync));
+			m_logger.LogDebug("{Name} :: API error {Err} in {Fn}", Name, tm.Error, nameof(GetResultAsync));
 			sr.ErrorMessage = tm.Error;
 			sr.ResponseFlags       = SearchResponseFlags.IllegalInput;
 

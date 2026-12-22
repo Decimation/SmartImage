@@ -95,7 +95,7 @@ public sealed class EHentaiEngine : WebSearchEngine<EhResult, IList<INode>>, ICo
 		}
 
 		if (filePath != null) {
-			Logger.LogTrace("Allocated {Path}", filePath);
+			m_logger.LogTrace("Allocated {Path}", filePath);
 		}
 
 		var data = new MultipartFormDataContent

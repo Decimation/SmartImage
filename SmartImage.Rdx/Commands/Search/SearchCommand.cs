@@ -261,7 +261,7 @@ public sealed partial class SearchCommand : CommonAsyncCommand<SearchCommandSett
 				s_logger.LogDebug("Selected {Item} {Scn} | {Idx1}, {Idx2}", sel.Item, sel.ScannedItem, selIdx, selIdx2);
 
 				if (cmd == R2.Chc_Open) {
-					EngineUtilities.OpenResult(item.Url);
+					ResultUtilities.OpenResult(item.Url);
 					clrWrite = false;
 					continue;
 				}
