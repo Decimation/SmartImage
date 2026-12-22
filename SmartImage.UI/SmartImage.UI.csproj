@@ -1,83 +1,81 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0-windows</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
-    <UseWPF>true</UseWPF>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <DefineConstants>JETBRAINS_ANNOTATIONS;TRACE</DefineConstants>
     <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
-    <Authors>Read Stanton</Authors>
+    <Authors>Read Stanton (Decimation)</Authors>
     <PackageProjectUrl>https://github.com/Decimation/SmartImage</PackageProjectUrl>
     <RepositoryUrl>https://github.com/Decimation/SmartImage</RepositoryUrl>
-    <AssemblyName>SmartImage</AssemblyName>
-    <ApplicationIcon>Icon.ico</ApplicationIcon>
-    <FileVersion></FileVersion>
-    <AssemblyVersion>4.0.9.0</AssemblyVersion>
-    <NoWarn>IDE0290</NoWarn>
-    <EnableSourceControlManagerQueries>True</EnableSourceControlManagerQueries>
+    <PackageIcon>Icon.png</PackageIcon>
+    <Title>SmartImage</Title>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <!-- <AssemblyName>SmartImage</AssemblyName> -->
+    <LangVersion>latest</LangVersion>
+
+    <!-- Need to stay on vulnerable ImageSharp version due to licensing -->
+    <NoWarn>$(NoWarn);NU1902;NU1903</NoWarn>
+    <Configurations>Debug;Release;Test</Configurations>
+
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
+    <DefineConstants>DEBUG;TRACE;JETBRAINS_ANNOTATIONS</DefineConstants>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
+    <DefineConstants>TRACE;JETBRAINS_ANNOTATIONS</DefineConstants>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Test|AnyCPU'">
+    <DefineConstants>DEBUG;TRACE;JETBRAINS_ANNOTATIONS;TEST</DefineConstants>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='UnitTest|AnyCPU'">
+    <DefineConstants>DEBUG;TRACE;JETBRAINS_ANNOTATIONS;TEST</DefineConstants>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Avalonia">
+    <AvaloniaXamlCreateSourceInfo>False</AvaloniaXamlCreateSourceInfo>
+    <AvaloniaXamlIlDebuggerLaunch>False</AvaloniaXamlIlDebuggerLaunch>
+    <ApplicationIcon>Assets\Icon.ico</ApplicationIcon>
+    <PackageTags>search;image search;reverse image search;</PackageTags>
   </PropertyGroup>
 
   <ItemGroup>
-    <None Remove="Resources\accept.png" />
-    <None Remove="Resources\arrow_down.png" />
-    <None Remove="Resources\arrow_redo.png" />
-    <None Remove="Resources\arrow_refresh.png" />
-    <None Remove="Resources\arrow_rotate_anticlockwise.png" />
-    <None Remove="Resources\arrow_undo.png" />
-    <None Remove="Resources\artwork.png" />
-    <None Remove="Resources\asterisk_yellow.png" />
-    <None Remove="Resources\clipboard_invoice.png" />
-    <None Remove="Resources\clipboard_sign.png" />
-    <None Remove="Resources\emotion_question.png" />
-    <None Remove="Resources\exclamation.png" />
-    <None Remove="Resources\help.png" />
-    <None Remove="Resources\image.png" />
-    <None Remove="Resources\image_link.png" />
-    <None Remove="Resources\information.png" />
-    <None Remove="Resources\link.png" />
-    <None Remove="Resources\picture.png" />
-    <None Remove="Resources\pictures.ico" />
-    <None Remove="Resources\pictures.png" />
-    <None Remove="Resources\picture_add.ico" />
-    <None Remove="Resources\picture_add.png" />
-    <None Remove="Resources\picture_delete.ico" />
-    <None Remove="Resources\picture_delete.png" />
-    <None Remove="Resources\picture_empty.ico" />
-    <None Remove="Resources\picture_empty.png" />
-    <None Remove="Resources\picture_error.ico" />
-    <None Remove="Resources\picture_error.png" />
-    <None Remove="Resources\picture_go.ico" />
-    <None Remove="Resources\picture_go.png" />
-    <None Remove="Resources\picture_insert.ico" />
-    <None Remove="Resources\picture_insert.png" />
-    <None Remove="Resources\picture_insert_from_web.ico" />
-    <None Remove="Resources\picture_link.ico" />
-    <None Remove="Resources\picture_link.png" />
-    <None Remove="Resources\picture_save.png" />
-  </ItemGroup>
+    <PackageReference Include="AsyncImageLoader.Avalonia" Version="4.0.0" />
+    <PackageReference Include="Avalonia" Version="12.2.0" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.0" />
+    <PackageReference Include="Avalonia.Native" Version="12.2.0" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.0" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.0" />
+    <PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="11.0.0" />
+    <PackageReference Include="ReactiveUI" Version="28.0.0" />
+    <PackageReference Include="ReactiveUI.Avalonia" Version="12.1.9" />
+    <PackageReference Include="ReactiveUI.SourceGenerators" Version="*" PrivateAssets="all" />
+    <PackageReference Include="ReactiveMarbles.ObservableEvents.SourceGenerator" Version="*" PrivateAssets="all" />
 
-  <ItemGroup>
-    <Content Include="Icon.ico" />
+    <!--Condition below is needed to remove Avalonia.Diagnostics package from build output in Release configuration.-->
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="CoenM.ImageSharp.ImageHash" Version="1.3.6" />
-    <PackageReference Include="CommunityToolkit.Common" Version="8.4.0" />
+    <PackageReference Include="CommunityToolkit.Common" Version="8.4.2" />
+    <PackageReference Include="CommunityToolkit.HighPerformance" Version="8.4.2" />
     <PackageReference Include="Flurl.Http" Version="4.0.2" />
-    <PackageReference Include="JetBrains.Annotations" Version="2025.2.2" />
-    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.1" />
-    <PackageReference Include="Microsoft.Extensions.Logging" Version="9.0.9" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="9.0.9" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="9.0.9" />
-    <PackageReference Include="Microsoft.Win32.Primitives" Version="4.3.0" />
-    <!-- <PackageReference Include="ReactiveUI.WPF" Version="20.1.63" /> -->
-    <PackageReference Include="SixLabors.ImageSharp" Version="3.1.11" />
-    <PackageReference Include="System.Drawing.Common" Version="9.0.9" />
-    <PackageReference Include="System.Net.Primitives" Version="4.3.1" />
-    <PackageReference Include="System.Security.Cryptography.X509Certificates" Version="4.3.2" />
-    <PackageReference Include="System.Text.Json" Version="9.0.9" />
+    <PackageReference Include="JetBrains.Annotations" Version="2026.2.0" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="11.0.0" />
+    <PackageReference Include="SixLabors.ImageSharp" Version="3.1.12" />
+    <PackageReference Include="System.Drawing.Common" Version="11.0.0" />
   </ItemGroup>
 
   <ItemGroup>
@@ -89,59 +87,23 @@
       <HintPath>..\..\..\VSProjects\FlareSolverrSharp\src\FlareSolverrSharp\bin\Release\net10.0\FlareSolverrSharp.dll</HintPath>
     </Reference>
     <Reference Include="Kantan">
-      <HintPath>..\..\..\VSProjects\Kantan\Kantan\bin\Release\net10.0\Kantan.dll</HintPath>
+      <HintPath>..\..\..\VSProjects\Kantan\Kantan\bin\Release\net11.0\Kantan.dll</HintPath>
     </Reference>
     <Reference Include="Kantan.Net">
-      <HintPath>..\..\..\VSProjects\Kantan\Kantan.Net\bin\Release\net10.0\Kantan.Net.dll</HintPath>
+      <HintPath>..\..\..\VSProjects\Kantan\Kantan.Net\bin\Release\net11.0\Kantan.Net.dll</HintPath>
     </Reference>
     <Reference Include="Novus">
-      <HintPath>..\..\..\VSProjects\Novus\Novus\bin\Release\net10.0\Novus.dll</HintPath>
+      <HintPath>..\..\..\VSProjects\Novus\Novus\bin\Release\net11.0\Novus.dll</HintPath>
     </Reference>
   </ItemGroup>
 
   <ItemGroup>
-    <Resource Include="Resources\accept.png" />
-    <Resource Include="Resources\arrow_down.png" />
-    <Resource Include="Resources\arrow_redo.png" />
-    <Resource Include="Resources\arrow_refresh.png" />
-    <Resource Include="Resources\arrow_rotate_anticlockwise.png" />
-    <Resource Include="Resources\arrow_undo.png" />
-    <Resource Include="Resources\artwork.png" />
-    <Resource Include="Resources\asterisk_yellow.png" />
-    <Resource Include="Resources\clipboard_invoice.png" />
-    <Resource Include="Resources\clipboard_sign.png" />
-    <Resource Include="Resources\emotion_question.png" />
-    <Resource Include="Resources\exclamation.png" />
-    <Resource Include="Resources\help.png" />
-    <Resource Include="Resources\image.png" />
-    <Resource Include="Resources\image_link.png" />
-    <Resource Include="Resources\information.png" />
-    <Resource Include="Resources\link.png" />
-    <Resource Include="Resources\picture.png" />
-    <Resource Include="Resources\pictures.png" />
-    <Resource Include="Resources\picture_add.png" />
-    <Resource Include="Resources\picture_delete.png" />
-    <Resource Include="Resources\picture_empty.png" />
-    <Resource Include="Resources\picture_error.png" />
-    <Resource Include="Resources\picture_go.png" />
-    <Resource Include="Resources\picture_insert.png" />
-    <Resource Include="Resources\picture_link.png" />
-    <Resource Include="Resources\picture_save.png" />
+    <AvaloniaResource Include="Assets\**" />
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Update="Resources.Designer.cs">
-      <DesignTime>True</DesignTime>
-      <AutoGen>True</AutoGen>
-      <DependentUpon>Resources.resx</DependentUpon>
-    </Compile>
+    <Content Include="Assets\Icon.ico" />
   </ItemGroup>
 
-  <ItemGroup>
-    <EmbeddedResource Update="Resources.resx">
-      <Generator>ResXFileCodeGenerator</Generator>
-      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
-    </EmbeddedResource>
-  </ItemGroup>
-
+  <Import Project="..\..\..\VSProjects\SmartImage.Shared\SmartImage.Shared.projitems" Label="Shared" />
 </Project>
