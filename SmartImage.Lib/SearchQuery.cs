@@ -1,6 +1,7 @@
 ﻿// ReSharper disable RedundantUsingDirective.Global
 
 
+
 #region Global usings
 
 global using MN = System.Diagnostics.CodeAnalysis.MaybeNullAttribute;
@@ -28,6 +29,7 @@ global using CA = JetBrains.Annotations.ContractAnnotationAttribute;
 
 #region Usings
 
+using SmartImage.Shared;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using Microsoft.Extensions.Logging;
@@ -35,7 +37,6 @@ using SmartImage.Lib.Engines.Upload;
 using SmartImage.Lib.Engines.Upload.Base;
 using SmartImage.Lib.Images.Alloc;
 using SmartImage.Lib.Utilities;
-using SmartImage.Shared;
 
 #endregion
 

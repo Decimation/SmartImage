@@ -212,7 +212,7 @@ internal static partial class Renderables
 	[
 		typeof(IResultItem),
 		typeof(ISimilarity),
-		typeof(IHashable),
+		typeof(IPerceptualHash),
 		typeof(IResultMetadata),
 		typeof(IAllocImage)
 	];
