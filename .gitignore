@@ -485,3 +485,6 @@ SmartImage.UI/Properties/
 SmartImage.UI/Properties/*
 /SmartImage.UI/Assets/Engines/hydrus-white.svg
 /SmartImage.UI/Assets/Engines/Hydrus.png
+/NuGet.config
+/Directory.Build.props
+/.vsconfig
