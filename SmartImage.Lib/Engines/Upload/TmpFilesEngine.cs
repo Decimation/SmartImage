@@ -26,9 +26,11 @@ public class TmpFilesEngine : BaseUploadEngine
 
 #endregion
 
-	public TmpFilesEngine() : base(TMPFILES_URL_BASE) { }
+	public TmpFilesEngine() : base(TMPFILES_URL_BASE)
+	{
+		MaxLength=100_000_000;
+	}
 
-	public override long? MaxLength => 100_000_000;
 
 	public override UploadEngineOption Option => UploadEngineOption.TmpFiles;
 

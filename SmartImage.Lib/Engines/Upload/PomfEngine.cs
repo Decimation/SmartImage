@@ -14,9 +14,11 @@ public sealed class PomfEngine : BaseUploadEngine
 
 	public override UploadEngineOption Option => UploadEngineOption.Pomf;
 
-	public PomfEngine() : base("https://pomf.lain.la/upload.php") { }
+	public PomfEngine() : base("https://pomf.lain.la/upload.php")
+	{
+		MaxLength = 1_000_000_000;
+	}
 
-	public override long? MaxLength => 1_000_000_000;
 
 	public override async Task<IUploadResult> UploadFileAsync(string file, CancellationToken ct = default)
 	{
@@ -41,7 +43,7 @@ public sealed class PomfEngine : BaseUploadEngine
 	{
 		// var pr = await response.GetJsonAsync<PomfResult>();
 		var sz = await response.GetStringAsync();
-		
+
 		var pr    = JsonSerializer.Deserialize<PomfResult>(sz, HttpDataUtilities.DefaultSerializerOptions);
 		var file0 = pr.Files[0];
 

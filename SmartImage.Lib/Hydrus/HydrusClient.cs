@@ -60,9 +60,7 @@ public partial class HydrusClient : INotifyPropertyChanged, IDisposable, IEndpoi
 		Key      = key;
 	}
 
-	public HydrusClient()
-	{
-	}
+	public HydrusClient() { }
 
 	public async Task<HydrusFileHashResponse> GetFileHashesAsync(string hash, HashType srcHashType = HashType.Sha256, HashType desiredHashType = HashType.Sha256,
 	                                                             CancellationToken ct = default)
@@ -169,6 +167,19 @@ public partial class HydrusClient : INotifyPropertyChanged, IDisposable, IEndpoi
 		                            .GetAsync(cancellationToken: ct);
 
 		return await res.GetJsonAsync<HydrusUrlFilesResponse>();
+	}
+
+	/// <summary>
+	/// <a href="https://hydrusnetwork.github.io/hydrus/developer_api.html#get_files_search_files">See</a>
+	/// </summary>
+	public async Task<HydrusSearchFilesResponse> SearchFilesAsync(HydrusSearchFilesQuery query, CancellationToken ct = default)
+	{
+		using var res = await Client.Request(Url_GetFiles, "search_files")
+		                            .SetQueryParams(query.ToKeyValues())
+		                            .GetAsync(cancellationToken: ct);
+
+		return await res.GetJsonAsync<HydrusSearchFilesResponse>();
+
 	}
 
 	public void Dispose()

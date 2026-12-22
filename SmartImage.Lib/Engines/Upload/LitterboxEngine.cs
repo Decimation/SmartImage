@@ -17,7 +17,6 @@ public sealed class LitterboxEngine : BaseCatboxEngine
 
 	public override UploadEngineOption Option => UploadEngineOption.Litterbox;
 
-	public override long? MaxLength => 1_000_000_000L;
 
 	protected override CapturedMultipartContent BuildContent(CapturedMultipartContent mp, string file)
 	{
@@ -28,7 +27,8 @@ public sealed class LitterboxEngine : BaseCatboxEngine
 
 	public LitterboxEngine() : base(LITTERBOX_API_URL)
 	{
-		Timeout = TimeSpan.FromSeconds(30);
+		MaxLength = 1_000_000_000L;
+		Timeout   = TimeSpan.FromSeconds(30);
 	}
 
 }
