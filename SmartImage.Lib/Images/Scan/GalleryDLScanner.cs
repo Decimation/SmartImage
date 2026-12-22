@@ -2,9 +2,9 @@
 using System.Text;
 using System.Threading.Channels;
 using CliWrap;
-using SmartImage.Lib.Engines.Results;
 using SmartImage.Lib.Images.Alloc;
-using SmartImage.Lib.Utilities.Integration;
+using SmartImage.Lib.Internal.Integration;
+using SmartImage.Lib.Results;
 
 // ReSharper disable InconsistentNaming
 
@@ -13,12 +13,7 @@ namespace SmartImage.Lib.Images.Scan;
 public class GalleryDLScanner : ImageScanner
 {
 
-	public override IEnumerable<string> ParseImageUrls(string html, Url url)
-	{
-		return [];
-	}
-
-	protected override ValueTask<string> GetDocument(IAllocImage ai, CancellationToken ct = default)
+	protected override ValueTask<string> GetDocument(IAllocSource ai, CancellationToken ct = default)
 	{
 		return ValueTask.FromResult(String.Empty);
 	}
@@ -28,7 +23,7 @@ public class GalleryDLScanner : ImageScanner
 		var ch = Channel.CreateUnbounded<Url>();
 
 		var run = RunAsync(item.Url, ch, ct);
-		
+
 		while (await ch.Reader.WaitToReadAsync(ct)) {
 			var res = await ch.Reader.ReadAsync(ct);
 
@@ -46,7 +41,7 @@ public class GalleryDLScanner : ImageScanner
 				resAi?.Dispose();
 			}
 		}
-		
+
 		cw.TryComplete();
 
 		return await run;

@@ -4,7 +4,7 @@
 
 using Flurl.Http.Content;
 using SmartImage.Lib.Engines.Upload.Base;
-using SmartImage.Lib.Utilities;
+using SmartImage.Lib.NetData.Utilities;
 
 #pragma warning disable CS0618 // Type or member is obsolete
 namespace SmartImage.Lib.Engines.Upload;

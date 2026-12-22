@@ -2,7 +2,7 @@
 // Date: 2026/03/21 @ 14:03:16
 
 using System.Collections.Concurrent;
-using SmartImage.Lib.Engines.Results;
+using SmartImage.Lib.Results;
 using SmartImage.Rdx.Commands.Search;
 using Spectre.Console;
 

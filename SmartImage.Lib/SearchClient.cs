@@ -1,14 +1,12 @@
-﻿using System.Diagnostics;
-using System.Runtime.CompilerServices;
+﻿using System.Runtime.CompilerServices;
 using System.Threading.Channels;
 using Flurl.Http;
 using Microsoft.Extensions.Logging;
 using Novus;
-using Novus.OS;
 using SmartImage.Lib.Engines;
-using SmartImage.Lib.Engines.Results;
 using SmartImage.Lib.Engines.Search.Base;
-using SmartImage.Lib.Utilities;
+using SmartImage.Lib.Internal;
+using SmartImage.Lib.Results;
 
 #pragma warning disable CS0162, CS2255, CA1822
 namespace SmartImage.Lib;

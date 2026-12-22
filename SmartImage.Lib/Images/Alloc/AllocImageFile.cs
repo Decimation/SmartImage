@@ -1,7 +1,7 @@
 ﻿// Author: Deci | Project: SmartImage.Lib | Name: AllocImageFile.cs
 // Date: 2024/07/17 @ 02:07:16
 
-using System.Security.Cryptography;
+using SmartImage.Lib.Images.Scan;
 
 namespace SmartImage.Lib.Images.Alloc;
 
@@ -50,7 +50,7 @@ public class AllocImageFile : AllocImageStream
 			f = new FileInfo(s);
 		}
 
-		return f != null && ImageUtilities.FormatExtensions.Contains(f.Extension[1..]);
+		return f != null && ImageScanner.FormatExtensions.Contains(f.Extension[1..]);
 	}
 
 }

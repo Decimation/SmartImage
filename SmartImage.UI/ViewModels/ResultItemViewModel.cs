@@ -9,9 +9,9 @@ using ReactiveUI;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Signals;
 using ReactiveUI.SourceGenerators;
-using SmartImage.Lib.Engines.Results;
 using SmartImage.Lib.Engines.Search.Base;
 using SmartImage.Lib.Images.Alloc;
+using SmartImage.Lib.Results;
 using SmartImage.UI.Model;
 using SmartImage.UI.Utilities;
 

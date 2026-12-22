@@ -17,6 +17,7 @@ global using MURV = JetBrains.Annotations.MustUseReturnValueAttribute;
 global using NN = System.Diagnostics.CodeAnalysis.NotNullAttribute;
 global using R1 = SmartImage.Lib.Resources;
 global using R2 = SmartImage.Rdx.Resources;
+#endregion
 using System.Diagnostics;
 using System.Runtime.Caching;
 using System.Runtime.CompilerServices;
@@ -25,21 +26,20 @@ using Flurl;
 using Microsoft.Extensions.Logging;
 using SmartImage.Lib;
 using SmartImage.Lib.Engines;
-using SmartImage.Lib.Engines.Results;
 using SmartImage.Lib.Engines.Upload.Base;
 using SmartImage.Lib.Images.Alloc;
 using SmartImage.Lib.Images.Scan;
-using SmartImage.Lib.Utilities;
-using SmartImage.Lib.Utilities.Diagnostics;
-using SmartImage.Lib.Utilities.Integration;
+using SmartImage.Lib.Internal;
+using SmartImage.Lib.Internal.Diagnostics;
+using SmartImage.Lib.Internal.Integration;
 using SmartImage.Rdx.Commands.Common;
 using SmartImage.Rdx.Shell;
 using SmartImage.Shared;
 using Spectre.Console;
 using Spectre.Console.Cli;
 using Spectre.Console.Rendering;
+using SmartImage.Lib.Results;
 
-#endregion
 
 // ReSharper disable UseSymbolAlias
 

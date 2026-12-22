@@ -1,8 +1,7 @@
 ﻿using System.Diagnostics;
 using Microsoft.Extensions.Logging;
-using Novus.OS;
 using Novus.Win32;
-using SmartImage.Lib.Engines.Results;
+using SmartImage.Lib.Results;
 
 namespace SmartImage.Lib.Engines;
 

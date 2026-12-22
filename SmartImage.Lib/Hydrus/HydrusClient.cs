@@ -1,19 +1,15 @@
 ﻿using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using System.Text.Json.Serialization;
-using Dahomey.Cbor;
-using Dahomey.Cbor.Serialization.Conventions;
 using Flurl.Http;
 using Flurl.Http.Configuration;
-using Flurl.Util;
-using Kantan.Net.Utilities;
-using Microsoft.Net.Http.Headers;
 using SmartImage.Lib.Hydrus.Data;
-using SmartImage.Lib.Utilities;
+using SmartImage.Lib.NetData.Utilities;
 
 namespace SmartImage.Lib.Hydrus;
 
+[RequiresUnreferencedCode("Client with serialization")]
 public partial class HydrusClient : INotifyPropertyChanged, IDisposable
 {
 

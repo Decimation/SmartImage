@@ -2,7 +2,7 @@
 // Date: 2024/06/18 @ 14:06:04
 
 using System.Diagnostics.CodeAnalysis;
-using SmartImage.Lib.Utilities;
+using SmartImage.Lib.Internal;
 
 namespace SmartImage.Lib.Clients.Booru;
 // TODO

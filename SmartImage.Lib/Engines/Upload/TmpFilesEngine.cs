@@ -3,8 +3,8 @@ using AngleSharp.Dom;
 using AngleSharp.Html.Parser;
 using Flurl.Http;
 using SmartImage.Lib.Engines.Upload.Base;
-using SmartImage.Lib.Model;
-using SmartImage.Lib.Utilities;
+using SmartImage.Lib.NetData.Model;
+using SmartImage.Lib.NetData.Utilities;
 
 namespace SmartImage.Lib.Engines.Upload;
 

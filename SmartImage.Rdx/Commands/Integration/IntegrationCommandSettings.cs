@@ -1,7 +1,7 @@
 ﻿// Author: Deci | Project: SmartImage.Rdx | Name: IntegrationCommandSettings.cs
 // Date: 2024/05/22 @ 16:05:47
 
-using SmartImage.Lib.Utilities.Integration;
+using SmartImage.Lib.Internal.Integration;
 using Spectre.Console;
 using Spectre.Console.Cli;
 

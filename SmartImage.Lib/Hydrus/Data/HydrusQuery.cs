@@ -1,13 +1,9 @@
 ﻿// Author: Deci | Project: SmartImage.Lib | Name: HydrusQuery.cs
 // Date: 2026/12/13 @ 13:12:55
 
-using Flurl.Util;
 using Kantan.Utilities;
-using SmartImage.Lib.Images.Alloc;
-using SmartImage.Lib.Model;
-using System.Runtime.CompilerServices;
-using System.Text.Json.Nodes;
-using static System.Net.WebRequestMethods;
+using SmartImage.Lib.NetData.Model;
+using SmartImage.Lib.Images.Model;
 
 namespace SmartImage.Lib.Hydrus.Data;
 

@@ -4,7 +4,7 @@
 using AngleSharp.Dom;
 using AngleSharp.Html.Parser;
 using Flurl.Http;
-using SmartImage.Lib.Engines.Results;
+using SmartImage.Lib.Results;
 
 namespace SmartImage.Lib.Engines.Search.Base;
 

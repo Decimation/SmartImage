@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace SmartImage.Lib.Hydrus.Data;
+﻿namespace SmartImage.Lib.Hydrus.Data;
 
 public class HydrusUrlFilesResponse
 {

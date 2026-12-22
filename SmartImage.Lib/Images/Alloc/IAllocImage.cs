@@ -1,7 +1,7 @@
 ﻿// Author: Deci | Project: SmartImage.Lib | Name: IAllocImage.cs
 // Date: 2026/02/08 @ 02:02:10
 
-using SmartImage.Lib.Model;
+using SmartImage.Lib.Images.Model;
 
 namespace SmartImage.Lib.Images.Alloc;
 

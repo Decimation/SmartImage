@@ -4,7 +4,7 @@
 using System.Collections.ObjectModel;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
-using SmartImage.Lib.Engines.Results;
+using SmartImage.Lib.Results;
 
 namespace SmartImage.UI.Model;
 

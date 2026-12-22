@@ -7,11 +7,12 @@ using AngleSharp.Html.Parser;
 using Flurl.Http;
 using Kantan.Net.Web;
 using Microsoft.Extensions.Logging;
-using SmartImage.Lib.Cookies;
-using SmartImage.Lib.Engines.Results;
+
 using SmartImage.Lib.Engines.Search.Base;
 using SmartImage.Lib.Images.Alloc;
-using SmartImage.Lib.Model;
+using SmartImage.Lib.NetData.Cookies;
+using SmartImage.Lib.NetData.Model;
+using SmartImage.Lib.Results;
 
 // ReSharper disable UnusedMember.Local
 #pragma warning disable IDE0051

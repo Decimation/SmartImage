@@ -2,8 +2,7 @@
 // Date: 2024/06/06 @ 14:06:00
 
 using System.Diagnostics;
-using SmartImage.Lib.Engines.Results;
-using SmartImage.Lib.Engines.Results.Enums;
+using SmartImage.Lib.Results;
 
 namespace SmartImage.Lib.Engines.Search.Base;
 

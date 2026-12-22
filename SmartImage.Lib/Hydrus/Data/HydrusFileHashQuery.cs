@@ -2,8 +2,7 @@
 // Date: 2026/12/13 @ 14:12:06
 
 using System.Numerics;
-using SmartImage.Lib.Model;
-using static System.Net.WebRequestMethods;
+using SmartImage.Lib.NetData.Model;
 
 namespace SmartImage.Lib.Hydrus.Data;
 

@@ -1,8 +1,7 @@
 ﻿using Flurl.Http;
-using SmartImage.Lib.Engines.Results;
-using SmartImage.Lib.Engines.Results.Enums;
 using SmartImage.Lib.Engines.Search.Base;
-using SmartImage.Lib.Utilities;
+using SmartImage.Lib.Internal;
+using SmartImage.Lib.Results;
 
 namespace SmartImage.Lib.Engines.Search;
 

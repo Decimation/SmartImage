@@ -2,8 +2,8 @@
 using System.Runtime.Caching;
 using Microsoft.Extensions.Logging;
 using SixLabors.ImageSharp.Processing;
-using SmartImage.Lib.Engines.Results;
 using SmartImage.Lib.Images;
+using SmartImage.Lib.Results;
 using SmartImage.Rdx.Shell;
 using Spectre.Console;
 

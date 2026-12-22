@@ -24,11 +24,11 @@ using ReactiveUI.Primitives.Signals;
 using ReactiveUI.SourceGenerators;
 using SmartImage.Lib;
 using SmartImage.Lib.Engines;
-using SmartImage.Lib.Engines.Results;
 using SmartImage.Lib.Engines.Search.Base;
 using SmartImage.Lib.Engines.Upload.Base;
 using SmartImage.Lib.Images.Alloc;
 using SmartImage.Lib.Images.Scan;
+using SmartImage.Lib.Results;
 using SmartImage.UI.Controls;
 using SmartImage.UI.Model;
 using SmartImage.UI.Utilities;
@@ -201,7 +201,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
 		/* Is not searching */
 
-		m_notSearching = LinqExtensions.Select<bool, bool>(SearchCommand.IsExecuting, static executing => !executing);
+		m_notSearching = SearchCommand.IsExecuting.Select(static executing => !executing);
 
 		/* Can scan / gallery-dl*/
 
@@ -227,15 +227,15 @@ public partial class MainWindowViewModel : ViewModelBase
 
 		/* Is busy */
 
-		m_isBusy = LinqExtensions
-		                     .CombineLatest<bool, bool>(new[]
-		                     {
-			                     SearchCommand.IsExecuting,
-			                     UploadCommand.IsExecuting,
-			                     ScanItemCommand.IsExecuting,
-			                     GalleryDLItemCommand.IsExecuting,
-			                     HashItemCommand.IsExecuting,
-		                     }, static states => Enumerable.Any<bool>(states, static x => x))
+		m_isBusy = new[]
+		           {
+			           SearchCommand.IsExecuting,
+			           UploadCommand.IsExecuting,
+			           ScanItemCommand.IsExecuting,
+			           GalleryDLItemCommand.IsExecuting,
+			           HashItemCommand.IsExecuting,
+		           }
+		                     .CombineLatest(static states => states.Any(static x => x))
 		                     .DistinctUntilChanged();
 
 		m_isNotBusy = m_isBusy.Select(static x => !x);

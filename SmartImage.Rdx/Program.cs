@@ -2,7 +2,7 @@
 using System.Text;
 using Microsoft.Extensions.DependencyInjection;
 using SmartImage.Lib;
-using SmartImage.Lib.Utilities.Integration;
+using SmartImage.Lib.Internal.Integration;
 using SmartImage.Rdx.Commands.Common;
 using SmartImage.Rdx.Commands.Integration;
 using SmartImage.Rdx.Commands.Search;

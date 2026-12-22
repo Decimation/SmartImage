@@ -3,7 +3,8 @@
 
 using Flurl.Http;
 using SmartImage.Lib.Images.Alloc;
-using SmartImage.Lib.Model;
+using SmartImage.Lib.Images.Model;
+using SmartImage.Lib.NetData.Model;
 
 namespace SmartImage.Lib.Engines.Upload.Base;
 

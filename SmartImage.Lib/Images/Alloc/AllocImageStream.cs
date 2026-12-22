@@ -6,17 +6,17 @@
 #pragma warning disable CS0168 // Variable is declared but never used
 
 using CoenM.ImageHash;
-using Kantan.Utilities;
 using Microsoft.Extensions.Logging;
 using Novus.FileTypes.Uni;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats;
-using SmartImage.Lib.Model;
-using SmartImage.Lib.Utilities;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Security.Cryptography;
+using Novus.Streams;
 using SmartImage.Lib.Hydrus.Data;
+using SmartImage.Lib.Images.Model;
+using SmartImage.Lib.Internal;
 
 namespace SmartImage.Lib.Images.Alloc;
 

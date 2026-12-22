@@ -3,7 +3,6 @@
 
 
 
-
 #region
 
 global using SizeIS = SixLabors.ImageSharp.Size;
@@ -14,17 +13,16 @@ using EU = Kantan.Console.ElementUtility;
 
 #nullable disable
 using System.Reflection;
+using SmartImage.Lib.Images.Model;
 using Kantan.Text;
 using Novus.Utilities;
-using SmartImage.Lib.Engines.Results;
 using Spectre.Console;
 using Spectre.Console.Rendering;
 using Kantan.Console;
 using System.Resources;
 using Flurl;
-using SmartImage.Lib.Images;
 using SmartImage.Lib.Images.Alloc;
-using SmartImage.Lib.Model;
+using SmartImage.Lib.Results;
 
 namespace SmartImage.Rdx.Shell;
 

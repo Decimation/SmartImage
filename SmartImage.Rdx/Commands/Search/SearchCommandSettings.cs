@@ -3,7 +3,7 @@
 
 using System.ComponentModel;
 using SmartImage.Lib.Images.Alloc;
-using SmartImage.Lib.Utilities.Integration;
+using SmartImage.Lib.Internal.Integration;
 using SmartImage.Rdx.Commands.Common;
 using Spectre.Console.Cli;
 using ValidationResult = Spectre.Console.ValidationResult;

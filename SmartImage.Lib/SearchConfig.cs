@@ -3,12 +3,12 @@ using System.Configuration;
 using Kantan.Utilities;
 using Microsoft.Extensions.Logging;
 using SmartImage.Lib.Clients;
-using SmartImage.Lib.Cookies;
 using SmartImage.Lib.Engines.Search;
 using SmartImage.Lib.Engines.Search.Base;
 using SmartImage.Lib.Engines.Upload.Base;
 using SmartImage.Lib.Hydrus;
-using SmartImage.Lib.Utilities;
+using SmartImage.Lib.Internal;
+using SmartImage.Lib.NetData.Cookies;
 using Configuration = System.Configuration.Configuration;
 using ConfigurationManager = System.Configuration.ConfigurationManager;
 

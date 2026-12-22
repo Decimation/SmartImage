@@ -2,9 +2,8 @@
 using System.Text.Json.Serialization;
 using Flurl.Http;
 using Microsoft.Extensions.Logging;
-using SmartImage.Lib.Engines.Results;
-using SmartImage.Lib.Engines.Results.Enums;
 using SmartImage.Lib.Engines.Search.Base;
+using SmartImage.Lib.Results;
 
 namespace SmartImage.Lib.Engines.Search;
 
@@ -30,7 +29,7 @@ public sealed class TinEyeEngine : BaseSearchEngine
 			goto ret;
 		}
 
-		if (q.AllocImage.Image.Width >= 10000) {
+		if (q.AllocImage.Image.Width >= 10_000) {
 			ok = false;
 			goto ret;
 		}
@@ -127,13 +126,6 @@ public sealed class TinEyeEngine : BaseSearchEngine
 		response?.Dispose();
 		return sr;
 	}
-
-	protected override Url GetRawUrl(SearchQuery query)
-	{
-		return base.GetRawUrl(query);
-	}
-
-	// Root myDeserializedClass = JsonSerializer.Deserialize<Root>(myJsonResponse);
 
 }
 

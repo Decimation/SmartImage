@@ -12,11 +12,10 @@ using Kantan.Net.Utilities;
 using Kantan.Net.Web;
 using Kantan.Text;
 using Microsoft.Extensions.Logging;
-using SmartImage.Lib.Cookies;
-using SmartImage.Lib.Engines.Results;
-using SmartImage.Lib.Engines.Results.Enums;
 using SmartImage.Lib.Engines.Search.Base;
-using SmartImage.Lib.Model;
+using SmartImage.Lib.NetData.Cookies;
+using SmartImage.Lib.NetData.Model;
+using SmartImage.Lib.Results;
 
 namespace SmartImage.Lib.Engines.Search;
 

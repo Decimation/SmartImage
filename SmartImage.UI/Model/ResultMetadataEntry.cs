@@ -2,7 +2,7 @@
 // Date: 2026/11/28 @ 21:11:07
 
 using System;
-using SmartImage.Lib.Utilities;
+using SmartImage.Lib.NetData.Utilities;
 
 namespace SmartImage.UI.Model;
 

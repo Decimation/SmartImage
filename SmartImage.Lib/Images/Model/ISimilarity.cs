@@ -1,0 +1,30 @@
+﻿// Author: Deci | Project: SmartImage.Lib | Name: ISimilarity.cs
+// Date: 2024/11/13 @ 16:11:26
+
+using CoenM.ImageHash;
+
+namespace SmartImage.Lib.Images.Model;
+
+public interface ISimilarity
+{
+
+	public double? Similarity { get; set; }
+
+	[MNNW(true, nameof(Similarity))]
+	public bool HasSimilarity => Similarity is not null;
+
+	public bool TryCalculateSimilarity(IPerceptualHash hashable)
+	{
+		if (this is IPerceptualHash h) {
+			Similarity = CompareHash.Calculate(h, hashable);
+		}
+
+		return HasSimilarity;
+	}
+
+	/// <summary>
+	/// Scalar for <see cref="ISimilarity.Similarity"/> when implementing <see cref="IMetadataScore"/>
+	/// </summary>
+	public const double SIMILARITY_SCORE_SCALAR = 0.66D;
+
+}

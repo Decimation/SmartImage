@@ -2,23 +2,18 @@
 // Date: 2024/06/06 @ 14:06:00
 
 
+using System.Runtime.CompilerServices;
 using Flurl.Http;
 using Flurl.Http.Configuration;
 using Microsoft.Extensions.Logging;
-using Microsoft.Net.Http.Headers;
-using SmartImage.Lib.Cookies;
-using SmartImage.Lib.Engines.Results;
-using SmartImage.Lib.Engines.Results.Enums;
+using SmartImage.Lib.Clients;
 using SmartImage.Lib.Engines.Search.Other;
-using SmartImage.Lib.Model;
-using SmartImage.Lib.Utilities;
-using System.Runtime.CompilerServices;
-using System.Xml.Linq;
-using SmartImage.Lib;
 using SmartImage.Lib.Hydrus;
-using SmartImage.Shared;
-using SmartImage.Lib;
-using SmartImage.Lib.Hydrus;
+using SmartImage.Lib.Images.Model;
+using SmartImage.Lib.Internal;
+using SmartImage.Lib.NetData.Cookies;
+using SmartImage.Lib.NetData.Model;
+using SmartImage.Lib.Results;
 using SmartImage.Shared;
 
 #region Friend assemblies
@@ -31,31 +26,6 @@ using SmartImage.Shared;
 namespace SmartImage.Lib.Engines.Search.Base;
 
 #pragma warning disable CA1822
-
-public interface IClient : IName
-{
-
-	IFlurlClient Client { get; }
-
-	void ConfigureClient(IFlurlClientBuilder builder);
-
-	protected internal static void ConfigureClient2(IClient cl, IFlurlClientBuilder builder)
-	{
-		builder.Headers.AddOrReplace(HeaderNames.UserAgent, R1.UserAgent1);
-
-		// builder.Settings.JsonSerializer = new DefaultJsonSerializer();
-
-		builder.Settings.AllowedHttpStatusRange = "*";
-		builder.Settings.HttpVersion            = "2.0";
-
-		if (cl is ITimeout t) {
-			builder.WithTimeout(t.Timeout);
-		}
-
-		// builder.AddMiddleware(static () => new HttpLoggingHandler(_logger));
-	}
-
-}
 
 public abstract class BaseSearchEngine : INamedEnumOption<SearchEngineOptions>, IDisposable, IEquatable<BaseSearchEngine>, IUrl, IMaxLength, ITimeout,
                                          ISearchConfigReceiver, IClient

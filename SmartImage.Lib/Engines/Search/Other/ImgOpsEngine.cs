@@ -3,7 +3,7 @@ using SmartImage.Lib.Engines.Search.Base;
 using SmartImage.Lib.Engines.Upload;
 using SmartImage.Lib.Engines.Upload.Base;
 using SmartImage.Lib.Images.Alloc;
-using SmartImage.Lib.Model;
+using SmartImage.Lib.NetData.Model;
 
 #pragma warning disable CS0162 // Unreachable code detected
 

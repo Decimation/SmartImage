@@ -1,6 +1,6 @@
 ﻿using System.Text;
 using CliWrap;
-using SmartImage.Lib.Engines.Results;
+using SmartImage.Lib.Results;
 
 // ReSharper disable UseSymbolAlias
 

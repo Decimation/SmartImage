@@ -1,7 +1,8 @@
 ﻿// Read S SmartImage.Lib BaseUploadResponse.cs
 // 2023-05-28 @ 7:49 PM
 
-using SmartImage.Lib.Model;
+using SmartImage.Lib.Images.Model;
+using SmartImage.Lib.NetData.Model;
 
 namespace SmartImage.Lib.Engines.Upload;
 

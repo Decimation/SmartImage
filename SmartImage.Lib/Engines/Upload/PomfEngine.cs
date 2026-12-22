@@ -1,12 +1,14 @@
 ﻿using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using Flurl.Http;
 using SmartImage.Lib.Engines.Upload.Base;
-using SmartImage.Lib.Utilities;
+using SmartImage.Lib.NetData.Utilities;
 
 namespace SmartImage.Lib.Engines.Upload;
 
 [Obsolete]
+[RequiresUnreferencedCode("Client with serialization")]
 public sealed class PomfEngine : BaseUploadEngine
 {
 
@@ -39,7 +41,7 @@ public sealed class PomfEngine : BaseUploadEngine
 	{
 		// var pr = await response.GetJsonAsync<PomfResult>();
 		var sz = await response.GetStringAsync();
-
+		
 		var pr    = JsonSerializer.Deserialize<PomfResult>(sz, HttpDataUtilities.DefaultSerializerOptions);
 		var file0 = pr.Files[0];
 

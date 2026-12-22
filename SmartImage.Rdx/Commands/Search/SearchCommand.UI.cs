@@ -5,7 +5,7 @@ using System.Collections.Concurrent;
 using Kantan.Console;
 using Novus.OS;
 using SmartImage.Lib;
-using SmartImage.Lib.Engines.Results;
+using SmartImage.Lib.Results;
 using SmartImage.Rdx.Shell;
 using Spectre.Console;
 using Spectre.Console.Rendering;

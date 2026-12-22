@@ -4,7 +4,7 @@
 using FlareSolverrSharp;
 using FlareSolverrSharp.Types;
 using Microsoft.Extensions.Logging;
-using SmartImage.Lib.Utilities;
+using SmartImage.Lib.Internal;
 
 namespace SmartImage.Lib.Clients;
 

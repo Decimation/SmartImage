@@ -11,10 +11,10 @@ using Flurl.Http;
 using Kantan.Net.Utilities;
 using Microsoft.Extensions.Logging;
 using SmartImage.Lib.Clients;
-using SmartImage.Lib.Cookies;
-using SmartImage.Lib.Engines.Results;
 using SmartImage.Lib.Engines.Search.Base;
-using SmartImage.Lib.Model;
+using SmartImage.Lib.NetData.Cookies;
+using SmartImage.Lib.NetData.Model;
+using SmartImage.Lib.Results;
 
 // ReSharper disable CognitiveComplexity
 // ReSharper disable IdentifierTypo

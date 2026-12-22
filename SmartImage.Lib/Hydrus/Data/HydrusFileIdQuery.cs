@@ -1,9 +1,8 @@
 ﻿// Author: Deci | Project: SmartImage.Lib | Name: HydrusFileIdQuery.cs
 // Date: 2026/12/13 @ 14:12:03
 
-using SmartImage.Lib.Model;
+using SmartImage.Lib.NetData.Model;
 using System.Numerics;
-using static System.Net.WebRequestMethods;
 
 namespace SmartImage.Lib.Hydrus.Data;
 

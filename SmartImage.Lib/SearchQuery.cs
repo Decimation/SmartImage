@@ -36,7 +36,7 @@ using Microsoft.Extensions.Logging;
 using SmartImage.Lib.Engines.Upload;
 using SmartImage.Lib.Engines.Upload.Base;
 using SmartImage.Lib.Images.Alloc;
-using SmartImage.Lib.Utilities;
+using SmartImage.Lib.Internal;
 
 #endregion
 

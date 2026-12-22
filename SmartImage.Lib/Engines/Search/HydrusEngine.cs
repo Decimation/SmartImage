@@ -1,15 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Security.Cryptography;
-using System.Text;
+﻿using System.ComponentModel;
 using Flurl.Http.Configuration;
-using Kantan.Utilities;
-using SmartImage.Lib.Engines.Results;
 using SmartImage.Lib.Engines.Search.Base;
 using SmartImage.Lib.Hydrus;
 using SmartImage.Lib.Hydrus.Data;
 using SmartImage.Lib.Images.Alloc;
+using SmartImage.Lib.Results;
 
 namespace SmartImage.Lib.Engines.Search;
 

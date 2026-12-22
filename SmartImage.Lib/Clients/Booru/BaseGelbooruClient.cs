@@ -1,12 +1,13 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using Flurl.Http;
-using SmartImage.Lib.Utilities;
+using SmartImage.Lib.Internal;
 
 namespace SmartImage.Lib.Clients.Booru;
 
 // TODO
 
+[RequiresUnreferencedCode("Client with serialization")]
 [Experimental(AppSupport.DIAG_ID_EXPERIMENTAL)]
 public abstract class BaseGelbooruClient : BaseBooruClient
 {

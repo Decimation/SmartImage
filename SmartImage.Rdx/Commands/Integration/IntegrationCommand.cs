@@ -2,7 +2,7 @@
 // Date: 2024/05/22 @ 16:05:51
 
 using SmartImage.Lib;
-using SmartImage.Lib.Utilities.Integration;
+using SmartImage.Lib.Internal.Integration;
 using SmartImage.Shared;
 using Spectre.Console.Cli;
 

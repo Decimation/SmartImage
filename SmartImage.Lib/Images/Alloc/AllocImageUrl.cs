@@ -1,12 +1,10 @@
 ﻿// Author: Deci | Project: SmartImage.Lib | Name: AllocImageUrl.cs
 // Date: 2024/07/17 @ 02:07:26
 
-using System.Security.Cryptography;
 using Flurl.Http;
 using Kantan.Net.Utilities;
-using Kantan.Utilities;
-using SmartImage.Lib.Model;
-using SmartImage.Lib.Utilities;
+using SmartImage.Lib.NetData.Model;
+using SmartImage.Lib.NetData.Utilities;
 
 namespace SmartImage.Lib.Images.Alloc;
 
@@ -35,9 +33,8 @@ public class AllocImageUrl : AllocImageStream, IUrl
 		if (HasSource) {
 			goto ret;
 		}
-
-		response = await ImageUtilities.Client.Request(Url)
-		                               .GetAsync(cancellationToken: ct);
+		// todo
+		response = await Url.GetAsync(cancellationToken: ct);
 
 		if (response is null or { StatusCode: 403 }) {
 			goto ret;

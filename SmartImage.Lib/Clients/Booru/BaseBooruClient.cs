@@ -1,6 +1,6 @@
 ﻿using System.Diagnostics.CodeAnalysis;
-using SmartImage.Lib.Model;
-using SmartImage.Lib.Utilities;
+using SmartImage.Lib.Internal;
+using SmartImage.Lib.NetData.Model;
 
 namespace SmartImage.Lib.Clients.Booru;
 
