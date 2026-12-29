@@ -491,3 +491,5 @@ SmartImage.UI/Properties/*
 /NuGet.config
 /Directory.Build.props
 /.vsconfig
+/sixlabors.lic
+/Directory.Packages.props
