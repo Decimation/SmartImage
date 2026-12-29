@@ -97,7 +97,7 @@ public sealed class SearchCommandSettings : CommonCommandSettings
 
 		}
 
-		if (!AllocImageStream.IsValidSourceType(Query)) {
+		if (!AllocImage.IsValidSourceType(Query)) {
 			return ValidationResult.Error($"Invalid query: {Query}");
 		}
 

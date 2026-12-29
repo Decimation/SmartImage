@@ -19,7 +19,7 @@ public union HydrusQuery(HydrusFileIdQuery, HydrusFileHashQuery) : IKeyValueTupl
 {
 
 	public static HydrusQuery FromSearchQuery(SearchQuery q)
-		=> FromHash(q.AllocImage);
+		=> FromHash(q);
 
 	public static HydrusQuery FromHash(ICryptoHash q)
 	{

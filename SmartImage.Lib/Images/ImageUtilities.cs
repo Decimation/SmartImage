@@ -2,17 +2,18 @@
 
 #region Aliases
 
-global using SizeVdS2 = Kantan.Numeric.SizeVariadic<short>;
-global using SizeVdS4 = Kantan.Numeric.SizeVariadic<int>;
-global using SizeVdS8 = Kantan.Numeric.SizeVariadic<long>;
-global using SizeVdF4 = Kantan.Numeric.SizeVariadic<float>;
-global using SizeVdF8 = Kantan.Numeric.SizeVariadic<double>;
 global using SizeIm = SixLabors.ImageSharp.Size;
 
 #endregion
 
 using SixLabors.ImageSharp.Processing;
 using Kantan.Text;
+using SixLabors.ImageSharp.Formats;
+using SixLabors.ImageSharp.Formats.Bmp;
+using SixLabors.ImageSharp.Formats.Gif;
+using SixLabors.ImageSharp.Formats.Jpeg;
+using SixLabors.ImageSharp.Formats.Png;
+using SixLabors.ImageSharp.Formats.Webp;
 
 namespace SmartImage.Lib.Images;
 
@@ -91,5 +92,15 @@ public static class ImageUtilities
 		}
 
 	}
+
+#region Image formats
+
+	public static readonly IImageFormat[] ImageFormats = [PngFormat.Instance, JpegFormat.Instance, BmpFormat.Instance, GifFormat.Instance, WebpFormat.Instance];
+
+	public static readonly string[] FormatExtensions = [.. ImageFormats.SelectMany(static fmt => fmt.FileExtensions)];
+
+	public static readonly string[] ImageUrlSegmentBlacklist = ["thumbs", ".svg", ".ico", "twitter.svg", "pinterest.svg", "favicon", "logo"];
+
+#endregion
 
 }

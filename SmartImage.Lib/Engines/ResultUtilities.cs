@@ -13,7 +13,7 @@ public static class ResultUtilities
 	[return: MN]
 	public static IResultItem GetBest(IEnumerable<SearchResult> results)
 	{
-		// TODO: WIP
+		// IMPROVE: wip
 		var ordered = results.Select(static x => x.GetBestResult())
 		                     .Where(static x => x != null)
 		                     .OrderByDescending(static x => x.Similarity);
@@ -31,8 +31,10 @@ public static class ResultUtilities
 	public static void OpenResult(Url url)
 	{
 #if (DEBUG && !TEST) || UNITTEST
+#pragma warning disable CS0162
+
 		// ReSharper disable once MemberCanBeMadeStatic.Local
-		m_logger.LogDebug("Not opening result {result}", url);
+		s_logger.LogDebug("Not opening result {result}", url);
 		return;
 #endif
 
@@ -47,9 +49,9 @@ public static class ResultUtilities
 			UseShellExecute = true
 		};
 
-		var ok = proc.Start();
+		var  ok    = proc.Start();
 		nint mwHnd = default;
-		bool  foc = false;
+		bool foc   = false;
 
 		if (ok && OperatingSystem.IsWindows()) {
 			mwHnd = proc.MainWindowHandle;

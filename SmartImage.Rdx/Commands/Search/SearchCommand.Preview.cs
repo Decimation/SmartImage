@@ -24,11 +24,15 @@ public partial class SearchCommand
 			Key         = ConsoleKey.S,
 			Func = static (ci, sri) =>
 			{
-				ci.Mutate(act =>
-				{
-					//
-					act.Resize(sri.AllocImage.Image.Width, sri.AllocImage.Image.Height);
-				});
+				if (sri.AllocImage is { HasImage: true, HasDimensions: true }) {
+					ci.Mutate(act =>
+					{
+						//
+						act.Resize(sri.AllocImage.Image.Width, sri.AllocImage.Image.Height);
+					});
+
+				}
+
 				return false;
 			},
 		},
@@ -77,8 +81,9 @@ public partial class SearchCommand
 	private static readonly CacheItemPolicy s_cacheItemPolicy = new CacheItemPolicy
 	{
 		AbsoluteExpiration = DateTimeOffset.Now + TimeSpan.FromMinutes(1),
-		RemovedCallback = static arguments =>
+		RemovedCallback    = static arguments =>
 		{
+			//
 			s_logger.LogDebug("Cache item {CacheItem} removed: {RemRes}", arguments.CacheItem.Key, arguments.RemovedReason);
 		}
 	};

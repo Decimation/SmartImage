@@ -17,17 +17,15 @@ using Novus.Streams;
 using SmartImage.Lib.Hydrus.Data;
 using SmartImage.Lib.Images.Model;
 using SmartImage.Lib.Internal;
+// ReSharper disable AsyncApostle.ConfigureAwaitHighlighting
 
 namespace SmartImage.Lib.Images.Alloc;
-
-//todo
-public union AllocImage(AllocImageStream, AllocImageUrl, AllocImageFile);
 
 /// <summary>
 /// Represents an image dynamically loaded from a described source
 /// <seealso cref="UniSource"/>
 /// </summary>	
-public class AllocImageStream : IAllocImage, IEquatable<AllocImageStream>, IFromSource<IAllocImage>, ICryptoHash
+public class AllocImageStream : IAllocImage, IEquatable<AllocImageStream>, IAllocFromSource<IAllocImage>, ICryptoHash, ISourceValidator<Stream>
 {
 
 	private protected static readonly ILogger s_logger = AppSupport.Factory.CreateLogger(nameof(AllocImageStream));
@@ -202,6 +200,86 @@ public class AllocImageStream : IAllocImage, IEquatable<AllocImageStream>, IFrom
 		return HasImage;
 	}
 
+	/// <summary>
+	/// Attempts to create the appropriate <see cref="AllocImageStream" /> for <paramref name="src" />.
+	/// </summary>
+	[MDR]
+	public static async Task<IAllocImage> FromSourceAsync(object src, AllocOptions opt = AllocImage.Default, CancellationToken ct = default)
+	{
+		AllocImageStream ui = null;
+
+		if (src == null || (src is string { } sz && String.IsNullOrWhiteSpace(sz))) {
+			goto ret;
+		}
+
+		try {
+
+			if (AllocImageFile.IsValidType(src, out var fi)) {
+				ui = new AllocImageFile(fi);
+			}
+			else if (AllocImageUrl.IsValidType(src, out var url2)) {
+				ui = new AllocImageUrl(url2);
+			}
+			else if (IsValidType(src, out Stream stream)) {
+				byte[] data = await stream.CopyToArrayAsync(ct);
+
+				ui = new AllocImageStream($"<stream> {data.Length}", AllocImageType.Stream)
+				{
+					Source = data
+				};
+
+				if (opt.HasFlag(AllocOptions.AcquireAllocations)) {
+					stream?.Dispose();
+				}
+			}
+			else {
+				goto ret;
+			}
+
+			if (opt.HasFlag(AllocOptions.AutoInit)) {
+				bool allocOk = false;
+
+				if (opt.HasFlag(AllocOptions.AutoAllocSource)) {
+					allocOk = await ui.AllocSourceAsync(ct);
+				}
+
+				bool allocImgOk = allocOk;
+
+				if (allocImgOk && opt.HasFlag(AllocOptions.AutoAllocImage)) {
+					allocImgOk = await ui.AllocImageAsync(ct);
+				}
+
+				s_logger.LogTrace("[Source {Value}] | Alloc Src: {AllocSrcOk}, Alloc Img: {AllocImgOk}", src, allocOk, allocImgOk);
+
+				if (opt.HasFlag(AllocOptions.AutoDisposeOnError) && (!allocOk || !allocImgOk)) {
+					ui?.Dispose();
+				}
+			}
+
+		}
+		catch (Exception e) {
+			// str?.Dispose();
+			s_logger.LogError(e, "{Value}", src);
+		}
+
+	ret:
+		return ui;
+	}
+
+	public static bool IsValidType(object o, out Stream stream)
+	{
+		stream = o switch
+		{
+			MemoryStream ms => ms,
+			Stream s        => s,
+			_               => null
+		};
+
+		return stream is { CanRead: true };
+	}
+
+#endregion
+
 	public virtual bool CalculatePerceptualHash()
 	{
 		if (!PerceptualHash.HasValue) {
@@ -220,88 +298,6 @@ public class AllocImageStream : IAllocImage, IEquatable<AllocImageStream>, IFrom
 
 		return HasCryptoHash;
 	}
-
-	/// <summary>
-	/// Attempts to create the appropriate <see cref="AllocImageStream" /> for <paramref name="src" />.
-	/// </summary>
-	public static async Task<IAllocImage> FromSourceAsync(object src, bool autoInit = true, bool autoDisposeOnError = true, CancellationToken ct = default)
-	{
-		AllocImageStream ui = null;
-
-		if (src == null || (src is string { } sz && String.IsNullOrWhiteSpace(sz))) {
-			goto ret;
-		}
-
-		try {
-
-			if (AllocImageFile.IsFileType(src, out var fi)) {
-				ui = new AllocImageFile(fi);
-			}
-			else if (AllocImageUrl.IsUrlType(src, out var url2)) {
-				ui = new AllocImageUrl(url2);
-			}
-			else if (IsStreamType(src, out Stream stream)) {
-
-				byte[] data = await stream.CopyToArrayAsync(ct);
-
-				ui = new AllocImageStream($"<stream> {data.Length}", AllocImageType.Stream)
-				{
-					Source = data
-				};
-
-			}
-			else {
-				goto ret;
-			}
-
-			if (autoInit) {
-				bool allocOk = await ui.AllocSourceAsync(ct);
-
-				bool allocImgOk = allocOk;
-
-				if (allocImgOk) {
-					allocImgOk = await ui.AllocImageAsync(ct);
-				}
-
-				s_logger.LogTrace("[Alloc {Value}] :: Src: {AllocSrcOk} | Img: {AllocImgOk}", src, allocOk, allocImgOk);
-
-				if (autoDisposeOnError && (!allocOk || !allocImgOk)) {
-					ui?.Dispose();
-				}
-			}
-
-		}
-		catch (Exception e) {
-			// str?.Dispose();
-			s_logger.LogError(e, "{Value}", src);
-		}
-
-	ret:
-		return ui;
-	}
-
-	public static bool IsStreamType(object o, out Stream stream)
-	{
-		stream = o as Stream;
-		return stream is { CanRead: true };
-	}
-
-	public static bool IsValidSourceType([CBN] object o)
-	{
-		if (o == null) {
-			return false;
-		}
-
-		bool isFile   = AllocImageFile.IsFileType(o, out var f);
-		bool isUri    = AllocImageUrl.IsUrlType(o, out var url);
-		bool isStream = IsStreamType(o, out Stream stream);
-
-		bool ok = isFile || isUri || isStream;
-
-		return ok;
-	}
-
-#endregion
 
 #region
 

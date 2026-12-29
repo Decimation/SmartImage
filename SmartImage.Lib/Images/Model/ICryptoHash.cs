@@ -5,7 +5,6 @@ using SmartImage.Lib.Hydrus.Data;
 
 namespace SmartImage.Lib.Images.Model;
 
-#pragma warning disable CS0168
 public interface ICryptoHash
 {
 

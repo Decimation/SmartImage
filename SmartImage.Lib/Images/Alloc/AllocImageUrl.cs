@@ -8,7 +8,7 @@ using SmartImage.Lib.NetData.Utilities;
 
 namespace SmartImage.Lib.Images.Alloc;
 
-public class AllocImageUrl : AllocImageStream, IUrl
+public class AllocImageUrl : AllocImageStream, IUrl, ISourceValidator<Url>
 {
 
 	[MN]
@@ -33,6 +33,7 @@ public class AllocImageUrl : AllocImageStream, IUrl
 		if (HasSource) {
 			goto ret;
 		}
+
 		// todo
 		response = await Url.GetAsync(cancellationToken: ct);
 
@@ -52,7 +53,7 @@ public class AllocImageUrl : AllocImageStream, IUrl
 	}
 
 
-	public static bool IsUrlType(object o, out Url u)
+	public static bool IsValidType(object o, out Url u)
 	{
 		u = o switch
 		{

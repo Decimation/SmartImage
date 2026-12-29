@@ -180,7 +180,7 @@ public sealed class WindowsOSIntegration : BaseOSIntegration
 			data = tempFileName;
 		}
 
-		if (AllocImageStream.IsValidSourceType(data)) {
+		if (AllocImage.IsValidSourceType(data)) {
 			
 		}
 

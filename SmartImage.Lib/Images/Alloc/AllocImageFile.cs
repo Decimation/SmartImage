@@ -5,8 +5,7 @@ using SmartImage.Lib.Images.Scan;
 
 namespace SmartImage.Lib.Images.Alloc;
 
-
-public class AllocImageFile : AllocImageStream
+public class AllocImageFile : AllocImageStream, ISourceValidator<FileInfo>
 {
 
 	internal AllocImageFile(FileInfo fi) : base(fi.FullName, AllocImageType.File)
@@ -42,7 +41,7 @@ public class AllocImageFile : AllocImageStream
 		return Value;
 	}
 
-	public static bool IsFileType(object o, out FileInfo f)
+	public static bool IsValidType(object o, out FileInfo f)
 	{
 		f = null;
 
@@ -50,7 +49,7 @@ public class AllocImageFile : AllocImageStream
 			f = new FileInfo(s);
 		}
 
-		return f != null && ImageScanner.FormatExtensions.Contains(f.Extension[1..]);
+		return f != null && ImageUtilities.FormatExtensions.Contains(f.Extension[1..]);
 	}
 
 }

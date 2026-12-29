@@ -91,14 +91,11 @@ public class GoogleLensEngine : WebSearchEngine<GoogleLensItem, IList<INode>>, I
 	private Task<IFlurlResponse> SearchFileAsync(SearchQuery query, CancellationToken token)
 	{
 		string               endpoint;
-		AllocImageFile         uif      = query.AllocImage as AllocImageFile;
-		string               filename = uif.LocalFileInfo.Name;
+		string               filename = query.Name;
 		Task<IFlurlResponse> req;
 		endpoint = "v3/upload";
 
 		// filename = "image.jpg";
-		// filename = (query.AllocImage is AllocImageFile uif) ? uif.FileInfo.Name : "image.jpg";
-		filename = uif.LocalFileInfo.Name;
 
 		req = Client.Request(Url, endpoint)
 		            .SetQueryParam("hl", HlParam)
@@ -110,7 +107,7 @@ public class GoogleLensEngine : WebSearchEngine<GoogleLensItem, IList<INode>>, I
 		            .PostMultipartAsync(bc =>
 		            {
 			            //
-			            bc.AddFile("encoded_image", uif.LocalFilePath, contentType: "image/jpeg", fileName: filename);
+			            bc.AddFile("encoded_image", query.LocalFilePath, contentType: "image/jpeg", fileName: filename);
 		            }, cancellationToken: token);
 
 		return req;
@@ -123,11 +120,11 @@ public class GoogleLensEngine : WebSearchEngine<GoogleLensItem, IList<INode>>, I
 
 		//todo
 
-		if (query.AllocImage.IsUrl) {
+		if (query.IsUrl) {
 			req = SearchUrlAsync(query, token);
 			res = await req.ConfigureAwait(false);
 		}
-		else if (query.AllocImage.IsFile) {
+		else if (query.IsFile) {
 			req = SearchFileAsync(query, token);
 			res = await req.ConfigureAwait(false);
 		}

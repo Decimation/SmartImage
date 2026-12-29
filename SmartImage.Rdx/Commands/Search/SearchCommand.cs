@@ -15,9 +15,8 @@ global using MN = System.Diagnostics.CodeAnalysis.MaybeNullAttribute;
 global using MNNW = System.Diagnostics.CodeAnalysis.MemberNotNullWhenAttribute;
 global using MURV = JetBrains.Annotations.MustUseReturnValueAttribute;
 global using NN = System.Diagnostics.CodeAnalysis.NotNullAttribute;
-global using R1 = SmartImage.Lib.Resources;
-global using R2 = SmartImage.Rdx.Resources;
 #endregion
+
 using System.Diagnostics;
 using System.Runtime.Caching;
 using System.Runtime.CompilerServices;
@@ -88,7 +87,7 @@ public sealed partial class SearchCommand : CommonAsyncCommand<SearchCommandSett
 		var p = ctx.AddTask("Creating query");
 		p.IsIndeterminate = true;
 
-		Query = await SearchQuery.TryCreateAsync(CommandSettings.Query);
+		Query = await SearchQuery.FromSourceAsync(CommandSettings.Query);
 
 		if (Query == SearchQuery.Null) {
 			throw new SmartImageException($"Could not create query {Query}");
@@ -103,7 +102,7 @@ public sealed partial class SearchCommand : CommonAsyncCommand<SearchCommandSett
 			throw new SmartImageException($"Could not upload {Query}");
 		}
 
-		m_queryCanvasImg = new CanvasImage(Query.AllocImage.GetSource());
+		m_queryCanvasImg = new CanvasImage(Query.GetSource());
 
 		p.Increment(ElementStyles.COMPLETE / 2);
 
@@ -302,7 +301,7 @@ public sealed partial class SearchCommand : CommonAsyncCommand<SearchCommandSett
 
 					AnsiConsole.Live(srTable).Start(f =>
 					{
-						item.TryCalculateSimilarity(Query.AllocImage);
+						item.TryCalculateSimilarity(Query);
 
 						srTableCpy.Rows.Update(selIdx2, (int) ResultRowIndex.ROW_SIMILARITY, item.GetSimilarity());
 						f.Refresh();
@@ -362,7 +361,7 @@ public sealed partial class SearchCommand : CommonAsyncCommand<SearchCommandSett
 							if (resAi is { HasImage: true }) {
 								var scn = new ScannedResultItem(item, resAi);
 								sri.ScannedItems.Add(scn);
-								item.TryCalculateSimilarity(Query.AllocImage);
+								item.TryCalculateSimilarity(Query);
 								var i = sri.ScannedItems.IndexOf(scn);
 
 								var scnRow = scn.Parent.GetItemRow(sel.ItemIdx, i);

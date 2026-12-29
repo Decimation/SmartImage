@@ -52,7 +52,7 @@ public abstract class BaseEngine<TOption> : INamedEnumOption<TOption>, IDisposab
 		bool b = true;
 
 		if (MaxLength is { } ml) {
-			b = q.AllocImage.Length <= ml;
+			b = q.Length <= ml;
 		}
 
 		return b;

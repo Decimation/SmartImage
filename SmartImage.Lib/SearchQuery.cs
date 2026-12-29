@@ -1,7 +1,6 @@
 ﻿// ReSharper disable RedundantUsingDirective.Global
 
 
-
 #region Global usings
 
 global using MN = System.Diagnostics.CodeAnalysis.MaybeNullAttribute;
@@ -22,7 +21,6 @@ global using CBN = JetBrains.Annotations.CanBeNullAttribute;
 global using INN = JetBrains.Annotations.ItemNotNullAttribute;
 global using MURV = JetBrains.Annotations.MustUseReturnValueAttribute;
 global using MDR = JetBrains.Annotations.MustDisposeResourceAttribute;
-global using R1 = SmartImage.Lib.Resources;
 global using CA = JetBrains.Annotations.ContractAnnotationAttribute;
 
 #endregion
@@ -51,11 +49,17 @@ using SmartImage.Lib.Internal;
 
 namespace SmartImage.Lib;
 
-// TODO: This should be a AllocImage?
-public sealed class SearchQuery : IDisposable, IEquatable<SearchQuery>, INotifyPropertyChanged, IUploadable, IAllocImageView<AllocImageStream>
+/// <summary>
+/// An allocated image which can be uploaded and searched.
+/// </summary>
+/// <remarks>
+/// The kind of source is described by <see cref="AllocImageStream.Type"/>; an instance is never an
+/// <see cref="AllocImageUrl"/> or <see cref="AllocImageFile"/>.
+/// </remarks>
+public sealed class SearchQuery : AllocImageStream, IEquatable<SearchQuery>, INotifyPropertyChanged, IUploadable, IAllocFromSource<SearchQuery>
 {
 
-	private static readonly ILogger s_logger = AppSupport.Factory.CreateLogger(nameof(SearchQuery));
+	private new static readonly ILogger s_logger = AppSupport.Factory.CreateLogger(nameof(SearchQuery));
 
 	[MNNW(true, nameof(Upload))]
 	public bool IsUploaded => Upload != null && Url.IsValid(Upload.Url);
@@ -72,25 +76,29 @@ public sealed class SearchQuery : IDisposable, IEquatable<SearchQuery>, INotifyP
 		}
 	}
 
-	public AllocImageStream AllocImage { get; }
-
-	private SearchQuery(AllocImageStream img, UploadResult upload)
+	/// <summary>
+	/// Takes ownership of the data allocated by <paramref name="img"/>, which must not be disposed afterwards.
+	/// </summary>
+	private SearchQuery(AllocImageStream img) : base(img.Value, img.Type)
 	{
-		AllocImage = img;
-		Upload     = upload;
-
-		// Length = Uni == null ? default : Uni.Stream.Length;
+		Name           = img.Name;
+		LocalFilePath  = img.LocalFilePath;
+		Source         = img.Source;
+		Image          = img.Image;
+		PerceptualHash = img.PerceptualHash;
+		HashType       = img.HashType;
+		CryptoHash     = img.CryptoHash;
 	}
 
-	private SearchQuery(AllocImageStream img) : this(img, null) { }
+	private SearchQuery() : base(null, AllocImageType.Unknown) { }
 
 	static SearchQuery() { }
 
-	public static readonly SearchQuery Null = new(null);
+	public static readonly SearchQuery Null = new();
 
-	public static async Task<SearchQuery> TryCreateAsync(object o, CancellationToken t = default)
+	public new static async Task<SearchQuery> FromSourceAsync(object o, AllocOptions opt = AllocOptions.Default, CancellationToken t = default)
 	{
-		var ui = (AllocImageStream) await AllocImageStream.FromSourceAsync(o, ct: t);
+		var ui = (AllocImageStream) await AllocImageStream.FromSourceAsync(o, opt, ct: t);
 
 		var isValid = ui is { HasImage: true, HasSource: true };
 
@@ -102,7 +110,6 @@ public sealed class SearchQuery : IDisposable, IEquatable<SearchQuery>, INotifyP
 		return Null;
 	}
 
-
 	public async ValueTask<bool> TryUploadAsync(IUploadEngine ue = null, CancellationToken ct = default)
 	{
 		// todo: make IUploadEngine accept an IUploadable and move this func there
@@ -113,28 +120,28 @@ public sealed class SearchQuery : IDisposable, IEquatable<SearchQuery>, INotifyP
 
 		ue ??= BaseUploadEngine.GetUploadEngine(SearchConfig.UE_DEFAULT); //todo
 
-		ue.Verify(AllocImage);
+		ue.Verify(this);
 
-		if (AllocImage is AllocImageUrl { } uri) {
-			s_logger.LogTrace("Not uploading {Uni} {Val}", AllocImage, AllocImage.Value);
-			Upload = new UploadResult(uri.Url, uri.Length);
+		if (IsUrl) {
+			s_logger.LogTrace("Not uploading {Uni} {Val}", this, Value);
+			Upload = new UploadResult(Value, Length);
 		}
 		else {
-			Upload = await ue.UploadFileAsync(AllocImage.Value, ct);
+			Upload = await ue.UploadFileAsync(Value, ct);
 		}
 
 		return IsUploaded;
 	}
 
-	public void Dispose()
+	public override void Dispose()
 	{
-		s_logger.LogTrace($"Disposing {AllocImage}");
-		AllocImage?.Dispose();
+		s_logger.LogTrace($"Disposing {this}");
+		base.Dispose();
 	}
 
 	public override string ToString()
 	{
-		return $"{AllocImage}: {IsUploaded}";
+		return $"{base.ToString()}: {IsUploaded}";
 	}
 
 #region Equality members
@@ -147,7 +154,7 @@ public sealed class SearchQuery : IDisposable, IEquatable<SearchQuery>, INotifyP
 		if (ReferenceEquals(this, other))
 			return true;
 
-		return Equals(AllocImage, other.AllocImage) && Equals(Upload, other.Upload);
+		return base.Equals(other) && Equals(Upload, other.Upload);
 	}
 
 	public override bool Equals(object obj)
@@ -157,7 +164,7 @@ public sealed class SearchQuery : IDisposable, IEquatable<SearchQuery>, INotifyP
 
 	public override int GetHashCode()
 	{
-		return HashCode.Combine(AllocImage);
+		return base.GetHashCode();
 	}
 
 	public static bool operator ==(SearchQuery left, SearchQuery right)
@@ -167,20 +174,5 @@ public sealed class SearchQuery : IDisposable, IEquatable<SearchQuery>, INotifyP
 		=> !Equals(left, right);
 
 #endregion
-
-	public event PropertyChangedEventHandler PropertyChanged;
-
-	private void OnPropertyChanged([CMN] string propertyName = null)
-		=> PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-
-	private bool SetField<T>(ref T field, T value, [CMN] string propertyName = null)
-	{
-		if (EqualityComparer<T>.Default.Equals(field, value))
-			return false;
-
-		field = value;
-		OnPropertyChanged(propertyName);
-		return true;
-	}
 
 }

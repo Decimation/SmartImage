@@ -77,17 +77,17 @@ public sealed class EHentaiEngine : WebSearchEngine<EhResult, IList<INode>>, ICo
 		string fileName;
 		string filePath = null;
 
-		if (query.AllocImage.HasLocalFilePath) {
-			filePath = query.AllocImage.LocalFilePath;
+		if (query.HasLocalFilePath) {
+			filePath = query.LocalFilePath;
 			fileName = Path.GetFileName(filePath);
 
 		}
 		else {
 			fileName = SFILE_NAME_DEFAULT;
-			var ok = query.AllocImage.TryWriteOrGetFile(fileName);
+			var ok = query.TryWriteOrGetFile(fileName);
 
 			if (ok) {
-				filePath = query.AllocImage.LocalFilePath;
+				filePath = query.LocalFilePath;
 			}
 			else {
 				Debugger.Break();

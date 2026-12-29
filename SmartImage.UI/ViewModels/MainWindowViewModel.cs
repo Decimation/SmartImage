@@ -320,7 +320,7 @@ public partial class MainWindowViewModel : ViewModelBase
 		ErrorMessage = null;
 
 		var inputTrim = Input?.Trim('\"');
-		Query = await SearchQuery.TryCreateAsync(inputTrim);
+		Query = await SearchQuery.FromSourceAsync(inputTrim);
 
 		if (Query == SearchQuery.Null) {
 			m_inputBlacklist.Add(Input);
@@ -335,7 +335,7 @@ public partial class MainWindowViewModel : ViewModelBase
 		if (isReady) {
 			// todo: verify
 			Trace.Assert(Query.Upload != null);
-			Image = AllocImageLoader.GetKey(Query.AllocImage);
+			Image = AllocImageLoader.GetKey(Query);
 		}
 
 
@@ -460,7 +460,7 @@ public partial class MainWindowViewModel : ViewModelBase
 			if (ch.Reader.TryRead(out var scnItem)) {
 				scannable.ScannedItems.Add(scnItem);
 
-				// scannable.TryCalculateSimilarity(Query?.AllocImage);
+				// scannable.TryCalculateSimilarity(Query);
 				await HashItemAsync(scnItem);
 				AddChild(node, scnItem);
 			}
@@ -496,7 +496,7 @@ public partial class MainWindowViewModel : ViewModelBase
 		// SearchResultItem/ScannedResultItem raise PropertyChanged for Similarity/Hash themselves
 
 		if (item is { HasPerceptualHash: true, /*HasSimilarity: false*/ }) {
-			item.TryCalculateSimilarity(Query?.AllocImage);
+			item.TryCalculateSimilarity(Query);
 		}
 
 	}
@@ -546,7 +546,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
 	private bool IsValidInput(string? x)
 	{
-		return !m_inputBlacklist.Contains(x) && AllocImageStream.IsValidSourceType(x);
+		return !String.IsNullOrWhiteSpace(x) && !m_inputBlacklist.Contains(x) && AllocImage.IsValidSourceType(x);
 	}
 
 	/// <returns><see cref="AllocImageLoader"/> key for <paramref name="item"/>'s image, falling back to the query image</returns>
@@ -554,7 +554,7 @@ public partial class MainWindowViewModel : ViewModelBase
 	{
 		// Use query image if item does not have an image
 		if (item is not IAllocImageView<IAllocImage> { AllocImage: { HasSource: true } allocImg }) {
-			return Query?.AllocImage is { HasSource: true } queryAlloc
+			return Query is { HasSource: true } queryAlloc
 				       ? AllocImageLoader.GetKey(queryAlloc)
 				       : null;
 		}

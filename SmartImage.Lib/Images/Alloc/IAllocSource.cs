@@ -5,19 +5,22 @@ namespace SmartImage.Lib.Images.Alloc;
 
 public interface IAllocSource
 {
+	/// <summary>
+	/// String representation of source
+	/// </summary>
+	string Value { get; }
+
 
 	byte[] Source { get; }
 
 	[MNNW(true, nameof(Source))]
 	bool HasSource { get; }
 
-	string Value { get; }
-
 	[MNNW(true, nameof(HasSource))]
 	Stream GetSource();
 
 	/// <summary>
-	/// Allocates <see cref="Source"/> (<see cref="GetSource"/>)
+	/// Allocates <see cref="Source"/> (<see cref="GetSource"/>) or returns <see cref="Source"/> (<see cref="GetSource"/>) if already allocated
 	/// </summary>
 	Task<bool> AllocSourceAsync(CancellationToken ct = default);
 

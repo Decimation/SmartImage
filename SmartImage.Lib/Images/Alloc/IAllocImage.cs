@@ -24,7 +24,7 @@ public interface IAllocImage : IImage, ILength, IAllocSource, IDisposable
 
 
 	/// <summary>
-	/// Allocates <see cref="IImage.Image"/> from <see cref="IAllocSource.Source"/>
+	/// Allocates <see cref="IImage.Image"/> from <see cref="IAllocSource.Source"/> or returns <see cref="IImage.Image"/> if already allocated
 	/// </summary>
 	Task<bool> AllocImageAsync(CancellationToken ct = default);
 

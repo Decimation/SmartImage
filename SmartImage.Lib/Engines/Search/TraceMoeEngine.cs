@@ -100,11 +100,11 @@ public sealed class TraceMoeEngine : BaseSearchEngine, IDisposable, IEndpointUrl
 
 		return req.PostMultipartAsync(ac =>
 		{
-			if (query.AllocImage.IsFile) {
-				ac.AddFile("file", query.AllocImage.Value);
+			if (query.IsFile) {
+				ac.AddFile("file", query.Value);
 			}
 			else {
-				ac.AddFile("image", query.AllocImage.GetSource(), "image");
+				ac.AddFile("image", query.GetSource(), "image");
 			}
 		}, cancellationToken: ct);
 	}

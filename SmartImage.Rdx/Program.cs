@@ -1,4 +1,5 @@
-﻿using System.Reflection;
+﻿using System.Diagnostics;
+using System.Reflection;
 using System.Text;
 using Microsoft.Extensions.DependencyInjection;
 using SmartImage.Lib;
@@ -132,13 +133,13 @@ public static class Program
 				Converter = s =>
 				{
 					/*
-					var task = SearchQuery.TryCreateAsync(s);
+					var task = SearchQuery.FromSourceAsync(s);
 					task.Wait();
 					var res = task.Result;
 					#1#
 
 					if (AllocImage.IsValidSourceType(s)) {
-						// var sq = SearchQuery.TryCreateAsync(s).Result;
+						// var sq = SearchQuery.FromSourceAsync(s).Result;
 
 						return s;
 					}

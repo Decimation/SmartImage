@@ -28,7 +28,7 @@ public class HydrusEngine : BaseSearchEngine, INotifyPropertyChanged
 		var sr = await base.GetResultAsync(query, ct);
 		var hq = HydrusQuery.FromSearchQuery(query);
 
-		Url urlFilesSrch = query.AllocImage is AllocImageUrl { Url: { } allcUrl }   ? allcUrl
+		Url urlFilesSrch = query.IsUrl                                              ? (Url) query.Value
 		                   : query is { IsUploaded: true, Upload.Url: { } upldUrl } ? upldUrl
 		                                                                              : null;
 		if (urlFilesSrch != null) {

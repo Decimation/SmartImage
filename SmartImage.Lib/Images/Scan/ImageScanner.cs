@@ -65,16 +65,6 @@ public partial class ImageScanner
 		});
 	}
 
-#region Image formats
-
-	public static readonly IImageFormat[] ImageFormats = [PngFormat.Instance, JpegFormat.Instance, BmpFormat.Instance, GifFormat.Instance, WebpFormat.Instance];
-
-	public static readonly string[] FormatExtensions = [.. ImageFormats.SelectMany(static fmt => fmt.FileExtensions)];
-
-	public static readonly string[] ImageUrlSegmentBlacklist = ["thumbs", ".svg", ".ico", "twitter.svg", "pinterest.svg", "favicon", "logo"];
-
-#endregion
-
 #region Regex
 
 	[GeneratedRegex("""(?i)<(?:img|video|source)\s[^>]*src(?:set)?=[\"]?(?<URL>[^\"\s>]+)""", RegexOptions.Compiled, "en-US")]
@@ -108,7 +98,7 @@ public partial class ImageScanner
 		where TAllocSource : IParseableResultImage<TAllocSource>
 	{
 		// todo: static abstract T for AllocImageStream
-		var ai = await AllocImageStream.FromSourceAsync(item.Url, autoInit: true, autoDisposeOnError: false, ct);
+		var ai = await AllocImageStream.FromSourceAsync(item.Url, ct: ct);
 
 		await cw.WaitToWriteAsync(ct);
 
@@ -170,7 +160,7 @@ public partial class ImageScanner
 		var imgUrls    = imgUrlsSrc.Concat(imgUrlsExt);
 
 		if (opt.HasFlag(ImageScannerOptions.Heuristic)) {
-			imgUrls = imgUrls.Where(static u => !ImageUrlSegmentBlacklist.Any(u.Contains));
+			imgUrls = imgUrls.Where(static u => !ImageUtilities.ImageUrlSegmentBlacklist.Any(u.Contains));
 		}
 
 		Match baseMatch = r_imgHtml().Match(html);
