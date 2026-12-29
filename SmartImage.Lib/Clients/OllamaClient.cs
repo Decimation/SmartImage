@@ -56,7 +56,7 @@ public class OllamaClient
 
 	public Task<IFlurlResponse> CreateRequestAsync(SearchQuery query, CancellationToken ct = default)
 	{
-		var b64   = Convert.ToBase64String(query.Source);
+		var b64   = Convert.ToBase64String(query.AllocImage.Source);
 
 		var ollamaRequest = new OllamaRequest()
 		{

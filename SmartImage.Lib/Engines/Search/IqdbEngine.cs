@@ -60,11 +60,11 @@ public class IqdbEngine : WebSearchEngine<IqdbItem, IEnumerable<IHtmlCollection<
 			                           {
 				                           m.AddString("MAX_FILE_SIZE", MaxLength.ToString());
 
-				                           if (query.IsUrl) {
+				                           if (query.AllocImage.IsUrl) {
 					                           m.AddString("url", query.Upload.Url);
 				                           }
-				                           else if (query.IsFile) {
-					                           m.AddFile("file", query.Value, fileName: "image.jpg");
+				                           else if (query.AllocImage.IsFile) {
+					                           m.AddFile("file", query.AllocImage.Value, fileName: "image.jpg");
 				                           }
 
 				                           // m.AddString("url", query.Upload.Url);

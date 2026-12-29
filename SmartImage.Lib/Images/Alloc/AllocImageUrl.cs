@@ -3,12 +3,13 @@
 
 using Flurl.Http;
 using Kantan.Net.Utilities;
+using SmartImage.Lib.Images.Scan;
 using SmartImage.Lib.NetData.Model;
 using SmartImage.Lib.NetData.Utilities;
 
 namespace SmartImage.Lib.Images.Alloc;
 
-public class AllocImageUrl : AllocImageStream, IUrl, ISourceValidator<Url>
+public class AllocImageUrl : AllocImage, IUrl, ISourceValidator<Url>
 {
 
 	[MN]
@@ -35,7 +36,7 @@ public class AllocImageUrl : AllocImageStream, IUrl, ISourceValidator<Url>
 		}
 
 		// todo
-		response = await Url.GetAsync(cancellationToken: ct);
+		response = await ImageScanner.Client.Request(Url).GetAsync(cancellationToken: ct);
 
 		if (response is null or { StatusCode: 403 }) {
 			goto ret;

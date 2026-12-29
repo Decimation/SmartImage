@@ -335,7 +335,7 @@ public partial class MainWindowViewModel : ViewModelBase
 		if (isReady) {
 			// todo: verify
 			Trace.Assert(Query.Upload != null);
-			Image = AllocImageLoader.GetKey(Query);
+			Image = AllocImageLoader.GetKey(Query.AllocImage);
 		}
 
 
@@ -554,7 +554,7 @@ public partial class MainWindowViewModel : ViewModelBase
 	{
 		// Use query image if item does not have an image
 		if (item is not IAllocImageView<IAllocImage> { AllocImage: { HasSource: true } allocImg }) {
-			return Query is { HasSource: true } queryAlloc
+			return Query is { AllocImage: { HasSource: true } queryAlloc }
 				       ? AllocImageLoader.GetKey(queryAlloc)
 				       : null;
 		}

@@ -102,7 +102,7 @@ public sealed partial class SearchCommand : CommonAsyncCommand<SearchCommandSett
 			throw new SmartImageException($"Could not upload {Query}");
 		}
 
-		m_queryCanvasImg = new CanvasImage(Query.GetSource());
+		m_queryCanvasImg = new CanvasImage(Query.AllocImage.GetSource());
 
 		p.Increment(ElementStyles.COMPLETE / 2);
 
@@ -356,7 +356,7 @@ public sealed partial class SearchCommand : CommonAsyncCommand<SearchCommandSett
 						var res = await ch.Reader.ReadAsync(ct);
 
 						if (res is not null) {
-							var resAi = await AllocImageStream.FromSourceAsync(res, ct: ct);
+							var resAi = await AllocImage.FromSourceAsync(res, ct: ct);
 
 							if (resAi is { HasImage: true }) {
 								var scn = new ScannedResultItem(item, resAi);

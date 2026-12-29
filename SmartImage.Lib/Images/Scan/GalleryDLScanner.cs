@@ -31,7 +31,7 @@ public class GalleryDLScanner : ImageScanner
 				continue;
 			}
 
-			var resAi = await AllocImageStream.FromSourceAsync(res, ct: ct);
+			var resAi = await AllocImage.FromSourceAsync(res, ct: ct);
 
 			if (resAi is { HasImage: true }) {
 				var scn = TAllocSource.Parse(item, resAi);

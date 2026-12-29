@@ -31,10 +31,14 @@ using SmartImage.Shared;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using Microsoft.Extensions.Logging;
+using SixLabors.ImageSharp.Formats;
 using SmartImage.Lib.Engines.Upload;
 using SmartImage.Lib.Engines.Upload.Base;
+using SmartImage.Lib.Hydrus.Data;
 using SmartImage.Lib.Images.Alloc;
+using SmartImage.Lib.Images.Model;
 using SmartImage.Lib.Internal;
+using AI = SmartImage.Lib.Images.Alloc.AllocImage;
 
 #endregion
 
@@ -53,13 +57,15 @@ namespace SmartImage.Lib;
 /// An allocated image which can be uploaded and searched.
 /// </summary>
 /// <remarks>
-/// The kind of source is described by <see cref="AllocImageStream.Type"/>; an instance is never an
-/// <see cref="AllocImageUrl"/> or <see cref="AllocImageFile"/>.
+/// The underlying image is <see cref="AllocImage"/>, which is owned by this instance; the <see cref="IAllocImage"/>
+/// members forward to it.
 /// </remarks>
-public sealed class SearchQuery : AllocImageStream, IEquatable<SearchQuery>, INotifyPropertyChanged, IUploadable, IAllocFromSource<SearchQuery>
+public sealed class SearchQuery : /*IAllocImageView<AllocImage>,*/
+	IAllocImageView<AllocImage>, IEquatable<SearchQuery>, INotifyPropertyChanged, IUploadable, IAllocFromSource<SearchQuery>, ICryptoHash, IPerceptualHash,
+	IDisposable
 {
 
-	private new static readonly ILogger s_logger = AppSupport.Factory.CreateLogger(nameof(SearchQuery));
+	private static readonly ILogger s_logger = AppSupport.Factory.CreateLogger(nameof(SearchQuery));
 
 	[MNNW(true, nameof(Upload))]
 	public bool IsUploaded => Upload != null && Url.IsValid(Upload.Url);
@@ -70,37 +76,44 @@ public sealed class SearchQuery : AllocImageStream, IEquatable<SearchQuery>, INo
 		get;
 		private set
 		{
-			if (SetField(ref field, value)) {
+			if (!Equals(field, value)) {
+				field = value;
+				OnPropertyChanged();
 				OnPropertyChanged(nameof(IsUploaded));
 			}
 		}
 	}
 
 	/// <summary>
-	/// Takes ownership of the data allocated by <paramref name="img"/>, which must not be disposed afterwards.
+	/// The image being searched. Never empty; <see cref="Null"/> holds an image of type <see cref="AllocImageType.Unknown"/>.
 	/// </summary>
-	private SearchQuery(AllocImageStream img) : base(img.Value, img.Type)
+	public AllocImage AllocImage { get; }
+
+
+	/// <summary>
+	/// Takes ownership of <paramref name="img"/>, which is disposed with this instance.
+	/// </summary>
+	private SearchQuery(AllocImage img)
 	{
-		Name           = img.Name;
-		LocalFilePath  = img.LocalFilePath;
-		Source         = img.Source;
-		Image          = img.Image;
-		PerceptualHash = img.PerceptualHash;
-		HashType       = img.HashType;
-		CryptoHash     = img.CryptoHash;
+		AllocImage = img;
+
+		if (img is INotifyPropertyChanged inf) {
+			inf.PropertyChanged += (_, e) => OnPropertyChanged(e.PropertyName);
+
+		}
 	}
 
-	private SearchQuery() : base(null, AllocImageType.Unknown) { }
+	private SearchQuery() : this(new AllocImageStream(null, AllocImageType.Unknown)) { }
 
 	static SearchQuery() { }
 
 	public static readonly SearchQuery Null = new();
 
-	public new static async Task<SearchQuery> FromSourceAsync(object o, AllocOptions opt = AllocOptions.Default, CancellationToken t = default)
+	public static async Task<SearchQuery> FromSourceAsync(object o, AllocOptions opt = AllocImage.Default, CancellationToken t = default)
 	{
-		var ui = (AllocImageStream) await AllocImageStream.FromSourceAsync(o, opt, ct: t);
+		var ui = await AI.FromSourceAsync(o, opt, ct: t);
 
-		var isValid = ui is { HasImage: true, HasSource: true };
+		var isValid = ui is { HasImage: true, HasSource: true } ais;
 
 		if (isValid) {
 			return new SearchQuery(ui);
@@ -120,28 +133,28 @@ public sealed class SearchQuery : AllocImageStream, IEquatable<SearchQuery>, INo
 
 		ue ??= BaseUploadEngine.GetUploadEngine(SearchConfig.UE_DEFAULT); //todo
 
-		ue.Verify(this);
+		ue.Verify(AllocImage);
 
-		if (IsUrl) {
-			s_logger.LogTrace("Not uploading {Uni} {Val}", this, Value);
-			Upload = new UploadResult(Value, Length);
+		if (AllocImage is AllocImageUrl {IsUrl: true} a) {
+			s_logger.LogTrace("Not uploading {Uni} {Val}", a, a.Value);
+			Upload = new UploadResult(a.Value, a.Length);
 		}
 		else {
-			Upload = await ue.UploadFileAsync(Value, ct);
+			Upload = await ue.UploadFileAsync(AllocImage.Value, ct);
 		}
 
 		return IsUploaded;
 	}
 
-	public override void Dispose()
+	public void Dispose()
 	{
 		s_logger.LogTrace($"Disposing {this}");
-		base.Dispose();
+		AllocImage.Dispose();
 	}
 
 	public override string ToString()
 	{
-		return $"{base.ToString()}: {IsUploaded}";
+		return $"{AllocImage}: {IsUploaded}";
 	}
 
 #region Equality members
@@ -154,7 +167,7 @@ public sealed class SearchQuery : AllocImageStream, IEquatable<SearchQuery>, INo
 		if (ReferenceEquals(this, other))
 			return true;
 
-		return base.Equals(other) && Equals(Upload, other.Upload);
+		return AllocImage.Equals(other.AllocImage) && Equals(Upload, other.Upload);
 	}
 
 	public override bool Equals(object obj)
@@ -164,7 +177,7 @@ public sealed class SearchQuery : AllocImageStream, IEquatable<SearchQuery>, INo
 
 	public override int GetHashCode()
 	{
-		return base.GetHashCode();
+		return AllocImage.GetHashCode();
 	}
 
 	public static bool operator ==(SearchQuery left, SearchQuery right)
@@ -174,5 +187,20 @@ public sealed class SearchQuery : AllocImageStream, IEquatable<SearchQuery>, INo
 		=> !Equals(left, right);
 
 #endregion
+
+	public event PropertyChangedEventHandler PropertyChanged;
+
+	private void OnPropertyChanged([CMN] string propertyName = null)
+	{
+		PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+	}
+
+	public byte[] CryptoHash => AllocImage.CryptoHash;
+
+	public bool HasCryptoHash => AllocImage.HasCryptoHash;
+
+	public HashType HashType => AllocImage.HashType;
+
+	public ulong? PerceptualHash => AllocImage.PerceptualHash;
 
 }

@@ -13,6 +13,7 @@ using Kantan.Net.Web;
 using Kantan.Text;
 using Microsoft.Extensions.Logging;
 using SmartImage.Lib.Engines.Search.Base;
+using SmartImage.Lib.Images.Alloc;
 using SmartImage.Lib.NetData.Cookies;
 using SmartImage.Lib.NetData.Model;
 using SmartImage.Lib.Results;
@@ -77,17 +78,17 @@ public sealed class EHentaiEngine : WebSearchEngine<EhResult, IList<INode>>, ICo
 		string fileName;
 		string filePath = null;
 
-		if (query.HasLocalFilePath) {
-			filePath = query.LocalFilePath;
+		if (query.AllocImage.HasLocalFilePath) {
+			filePath = query.AllocImage.LocalFilePath;
 			fileName = Path.GetFileName(filePath);
 
 		}
 		else {
 			fileName = SFILE_NAME_DEFAULT;
-			var ok = query.TryWriteOrGetFile(fileName);
+			var ok = query.AllocImage.TryWriteOrGetFile(fileName);
 
 			if (ok) {
-				filePath = query.LocalFilePath;
+				filePath = query.AllocImage.LocalFilePath;
 			}
 			else {
 				Debugger.Break();
@@ -334,7 +335,7 @@ public sealed record EhResult : SearchResultItem, IParseableResultItem<EhResult,
 		eh.Url = page.TryGetAttribute("href");
 		var thumb = page.ChildNodes[0].TryGetAttribute("src");
 		eh.Thumbnail = thumb;
-		
+
 		var gl2e = td[1];
 		var gl3e = gl2e.ChildNodes[0].ChildNodes[0];
 

@@ -29,7 +29,7 @@ public sealed class TinEyeEngine : BaseSearchEngine
 			goto ret;
 		}
 
-		if (q.Image.Width >= 10_000) {
+		if (q.AllocImage.Image.Width >= 10_000) {
 			ok = false;
 			goto ret;
 		}

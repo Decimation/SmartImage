@@ -45,7 +45,7 @@ public class FluffleEngine : BaseSearchEngine, IDisposable, IEndpointUrl
 		                       .OnError(e => { e.ExceptionHandled = true; })
 		                       .PostMultipartAsync(c =>
 		                       {
-			                       string file = query.WriteImageToFile();
+			                       string file = query.AllocImage.WriteImageToFile();
 			                       c.AddFile("file", file, "file");
 			                       c.AddString("includeNsfw", true.ToString());
 			                       c.AddString("limit", LIM_MAX.ToString());

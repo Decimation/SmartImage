@@ -28,16 +28,17 @@ public class HydrusEngine : BaseSearchEngine, INotifyPropertyChanged
 		var sr = await base.GetResultAsync(query, ct);
 		var hq = HydrusQuery.FromSearchQuery(query);
 
-		Url urlFilesSrch = query.IsUrl                                              ? (Url) query.Value
-		                   : query is { IsUploaded: true, Upload.Url: { } upldUrl } ? upldUrl
-		                                                                              : null;
+		Url urlFilesSrch = query.AllocImage.IsUrl
+			                   ? (Url) query.AllocImage.Value
+			                   : query is { IsUploaded: true, Upload.Url: { } upldUrl }
+				                   ? upldUrl
+				                   : null;
+
 		if (urlFilesSrch != null) {
 			var hFiles = await m_client.GetUrlFilesAsync(urlFilesSrch, ct: ct);
 
 			if (hFiles.UrlFileStatuses != null) {
-				foreach (var hFile in hFiles.UrlFileStatuses) {
-
-				}
+				foreach (var hFile in hFiles.UrlFileStatuses) { }
 
 			}
 		}

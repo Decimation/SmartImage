@@ -49,8 +49,8 @@ public sealed class RepostSleuthEngine : BaseSearchEngine, IDisposable, IEndpoin
 				                     .WithTimeout(Timeout)
 				                     .PostMultipartAsync(buildContent: content =>
 				                     {
-					                     var stream = query.GetSource();
-					                     content.AddFile("image", stream, query.Name);
+					                     var stream = query.AllocImage.GetSource();
+					                     content.AddFile("image", stream, query.AllocImage.Name);
 				                     }, cancellationToken: ct);
 
 			if (response.StatusCode == 530) {

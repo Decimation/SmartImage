@@ -98,7 +98,7 @@ public partial class ImageScanner
 		where TAllocSource : IParseableResultImage<TAllocSource>
 	{
 		// todo: static abstract T for AllocImageStream
-		var ai = await AllocImageStream.FromSourceAsync(item.Url, ct: ct);
+		var ai = await AllocImage.FromSourceAsync(item.Url, ct: ct);
 
 		await cw.WaitToWriteAsync(ct);
 
@@ -126,7 +126,7 @@ public partial class ImageScanner
 
 				await Parallel.ForEachAsync(urls, ct, async (url, token) =>
 				{
-					var curAi = await AllocImageStream.FromSourceAsync(url, ct: token);
+					var curAi = await AllocImage.FromSourceAsync(url, ct: token);
 
 					if (curAi is { HasImage: true }) {
 

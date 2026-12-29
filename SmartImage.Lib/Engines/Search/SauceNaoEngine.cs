@@ -133,16 +133,16 @@ public sealed class SauceNaoEngine : WebSearchEngine<SauceNaoResultItem, IList<I
 
 		IFlurlResponse response = await Client.Request(Endpoint).WithTimeout(Timeout).PostMultipartAsync(m =>
 		{
-			m.AddString("url", query.IsUrl ? query.Value : String.Empty);
+			m.AddString("url", query.AllocImage.IsUrl ? query.AllocImage.Value : String.Empty);
 			string s;
 
-			if (query.IsUrl) { }
+			if (query.AllocImage.IsUrl) { }
 			else {
-				if (query.IsFile) {
-					s = query.Value;
+				if (query.AllocImage.IsFile) {
+					s = query.AllocImage.Value;
 				}
 				else {
-					s = query.LocalFilePath;
+					s = query.AllocImage.LocalFilePath;
 				}
 
 				m.AddFile("file", s, fileName: "image.png");
