@@ -49,7 +49,7 @@ public class HydrusEngine : BaseSearchEngine, INotifyPropertyChanged
 			foreach (var hfm in hfMetadata.Metadata) {
 				var sri = new HydrusResult(sr)
 				{
-					Url       = hfm.KnownUrls.FirstOrDefault(),
+					Url       = hfm.KnownUrls?.FirstOrDefault(),
 					Width     = hfm.Width,
 					Height    = hfm.Height,
 					ExtraData = hfm,

@@ -54,6 +54,7 @@ public partial class HydrusClient : INotifyPropertyChanged, IDisposable, IEndpoi
 			if (SetField(ref field, value)) {
 				OnPropertyChanged(nameof(Client));
 				OnPropertyChanged(nameof(IsValid));
+				Client.BaseUrl = value;
 			}
 		}
 	}
