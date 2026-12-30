@@ -147,15 +147,19 @@ public sealed class EHentaiEngine : WebSearchEngine<EhResult, IList<INode>>, ICo
 			}
 		};
 
-		var req = Client.Request(LookupUrl).WithAutoRedirect(true).WithCookies(Jar).WithHeader(HeaderNames.UserAgent, R1.UserAgent1);
+		var req = new FlurlRequest(LookupUrl)
+		{
+			CookieJar = Jar,
+			Verb      = HttpMethod.Post,
+			Content   = data,
+			Headers =
+			{
+				{ "User-Agent", R1.UserAgent1 }
+			}
+		};
 
-		using var flurlRes = await req
-		                           .PostMultipartAsync(mc =>
-		                           {
-			                           //
-			                           mc.Add(data);
-		                           }, cancellationToken: token).ConfigureAwait(false);
-		using var httpRes = flurlRes.ResponseMessage;
+		using var flurlRes = await Client.SendAsync(req, cancellationToken: token).ConfigureAwait(false);
+		using var httpRes  = flurlRes.ResponseMessage;
 
 		sr.RawUrl = httpRes.RequestMessage.RequestUri;
 		var old = sr.Results.Find(static r => r is SearchResultItem { IsRaw: true });
