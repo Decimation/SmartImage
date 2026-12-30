@@ -49,7 +49,7 @@ public sealed class YandexEngine : BaseSearchEngine, ICookiesReceiver, ISearchCo
 		CookiesSource = cookiesSource ?? new();
 	}
 
-	public CookiesSource CookiesSource { get; set; }
+	public CookiesSource CookiesSource { get; }
 
 	public async ValueTask<bool> AddCookies()
 	{

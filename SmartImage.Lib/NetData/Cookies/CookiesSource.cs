@@ -27,7 +27,6 @@ public union UniCookie(Cookie, FlurlCookie, FirefoxCookie);
 /// Shared store of cookies, intended to be registered as a singleton (see <see cref="ServiceCollectionExtensions.AddSmartImage"/>).
 /// Each source is read at most once; subsequent loads use the cached cookies.
 /// </summary>
-/// <remarks>Thread-safe: enumeration always operates on an immutable snapshot</remarks>
 public sealed class CookiesSource : List<Cookie>
 {
 
@@ -87,7 +86,7 @@ public sealed class CookiesSource : List<Cookie>
 
 		var cookies = await rdr.ReadCookiesAsync().ConfigureAwait(false);
 
-		return cookies.Select(static x => x.AsCookie()).ToList();
+		return [.. cookies.Select(static x => x.AsCookie())];
 	}
 
 }

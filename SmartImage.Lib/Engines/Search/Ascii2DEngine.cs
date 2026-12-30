@@ -37,7 +37,7 @@ public sealed class Ascii2DEngine : WebSearchEngine<Ascii2DItem, IList<INode>>, 
 
 	private FlareSolverrClient m_fsClient;
 
-	public CookiesSource CookiesSource { get; set; }
+	public CookiesSource CookiesSource { get; }
 
 	public Ascii2DEngine(CookiesSource cookiesSrc = null) : base(MAIN_URL)
 	{

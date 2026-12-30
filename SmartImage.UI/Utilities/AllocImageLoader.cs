@@ -10,6 +10,7 @@ using AsyncImageLoader.Core.Caching;
 using AsyncImageLoader.Core.Pipeline;
 using AsyncImageLoader.Core.Sources;
 using SmartImage.Lib.Images.Alloc;
+using SmartImage.Lib.NetData.Utilities;
 
 namespace SmartImage.UI.Utilities;
 
@@ -30,16 +31,18 @@ public static class AllocImageLoader
 	private static long s_nextId;
 
 	// Forward map is weak so registered images are not kept alive by the registry
-	private static readonly ConcurrentDictionary<string, WeakReference<IAllocImage>> s_registry = new();
+	internal static readonly ConcurrentDictionary<string, WeakReference<IAllocImage>> s_registry = new();
 
 	// Reverse map: one stable key per instance (so the pipeline's memory cache is hit on reselection)
-	private static readonly ConditionalWeakTable<IAllocImage, string> s_keys = new();
+	internal static readonly ConditionalWeakTable<IAllocImage, string> s_keys      = new();
+	public static readonly   CookiesSourceHttpHandler                  HttpHandler = new();
 
 	private static readonly ImageLoaderPipeline s_pipeline = ImageLoaderPipelineBuilder.RamCached(new MemoryImageCacheOptions
 	                                                                                   {
 		                                                                                   MaxItems          = 256,
 		                                                                                   SlidingExpiration = TimeSpan.FromMinutes(10)
 	                                                                                   })
+	                                                                                   .UseHttpClient(new HttpClient(handler: HttpHandler, disposeHandler: true))
 	                                                                                   .UseSourceResolver(new CompositeImageSourceResolver(
 		                                                                                                      new AllocImageSourceResolver(),
 
@@ -72,29 +75,6 @@ public static class AllocImageLoader
 				s_registry.TryRemove(key, out _);
 			}
 		}
-	}
-
-	private sealed class AllocImageSourceResolver : IImageSourceResolver
-	{
-
-		public Task<ResolvedImageSource?> ResolveAsync(ImageLoadRequest request, CancellationToken ct)
-		{
-			var src = request.Source;
-
-			if (src is null || !src.StartsWith(ALLOC_SCHEME, StringComparison.Ordinal)) {
-				// Not ours: let the next resolver / HTTP transport handle it
-				return Task.FromResult<ResolvedImageSource?>(null);
-			}
-
-			if (!s_registry.TryGetValue(src, out var weak) || !weak.TryGetTarget(out var allocImg) || !allocImg.HasSource) {
-				s_registry.TryRemove(src, out _);
-				throw new InvalidOperationException($"{src} is no longer available");
-			}
-
-			// Non-copying MemoryStream over the existing buffer; the pipeline disposes it after decoding
-			return Task.FromResult<ResolvedImageSource?>(new ResolvedImageSource(allocImg.GetSource()));
-		}
-
 	}
 
 }

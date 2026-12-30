@@ -28,7 +28,7 @@ public class GoogleLensEngine : WebSearchEngine<GoogleLensItem, IList<INode>>, I
 
 	public override SearchEngineOptions Option => SearchEngineOptions.GoogleLens;
 
-	public CookiesSource CookiesSource { get; set; }
+	public CookiesSource CookiesSource { get;  }
 
 
 #region

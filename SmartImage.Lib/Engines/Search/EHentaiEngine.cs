@@ -34,7 +34,7 @@ public sealed class EHentaiEngine : WebSearchEngine<EhResult, IList<INode>>, ICo
 
 	public CookieJar Jar { get; }
 
-	public CookiesSource CookiesSource { get; set; }
+	public CookiesSource CookiesSource { get;  }
 
 	public override SearchEngineOptions Option => SearchEngineOptions.EHentai;
 
@@ -147,12 +147,14 @@ public sealed class EHentaiEngine : WebSearchEngine<EhResult, IList<INode>>, ICo
 			}
 		};
 
-		using var flurlRes = await Client.Request(LookupUrl).WithAutoRedirect(true).WithCookies(Jar).WithHeader(HeaderNames.UserAgent, R1.UserAgent1)
-		                                 .PostMultipartAsync(mc =>
-		                                 {
-			                                 //
-			                                 mc.Add(data);
-		                                 }, cancellationToken: token).ConfigureAwait(false);
+		var req = Client.Request(LookupUrl).WithAutoRedirect(true).WithCookies(Jar).WithHeader(HeaderNames.UserAgent, R1.UserAgent1);
+
+		using var flurlRes = await req
+		                           .PostMultipartAsync(mc =>
+		                           {
+			                           //
+			                           mc.Add(data);
+		                           }, cancellationToken: token).ConfigureAwait(false);
 		using var httpRes = flurlRes.ResponseMessage;
 
 		sr.RawUrl = httpRes.RequestMessage.RequestUri;
@@ -442,7 +444,6 @@ public sealed record EhResult : SearchResultItem, IParseableResultItem<EhResult,
 			eh.Url = page.TryGetAttribute("href");
 			var thumb = page.ChildNodes[0].TryGetAttribute("src");
 			eh.Thumbnail = thumb;
-
 		}
 
 		if (td.Length >= 1) {

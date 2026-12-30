@@ -2,7 +2,7 @@
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using SmartImage.Lib.NetData.Cookies;
 
-namespace SmartImage.Lib;
+namespace SmartImage.Lib.Internal.Integration;
 
 public static class ServiceCollectionExtensions
 {
@@ -12,6 +12,7 @@ public static class ServiceCollectionExtensions
 	/// </summary>
 	public static IServiceCollection AddSmartImage(this IServiceCollection services)
 	{
+		//todo
 		services.TryAddSingleton<CookiesSource>();
 
 		return services;
