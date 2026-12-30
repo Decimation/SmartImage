@@ -9,7 +9,7 @@ using SmartImage.Lib.NetData.Utilities;
 
 namespace SmartImage.Lib.Images.Alloc;
 
-public class AllocImageUrl : AllocImage, IUrl, ISourceValidator<Url>
+public class AllocImageUrl : AllocImage, IUrl, ISourceTypeValidator<Url>
 {
 
 	[MN]

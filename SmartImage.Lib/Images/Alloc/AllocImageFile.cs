@@ -5,7 +5,7 @@ using SmartImage.Lib.Images.Scan;
 
 namespace SmartImage.Lib.Images.Alloc;
 
-public class AllocImageFile : AllocImage, ISourceValidator<FileInfo>
+public class AllocImageFile : AllocImage, ISourceTypeValidator<FileInfo>
 {
 
 	internal AllocImageFile(FileInfo fi) : base(fi.FullName, AllocImageType.File)

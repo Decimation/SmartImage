@@ -61,7 +61,7 @@ namespace SmartImage.Lib;
 /// members forward to it.
 /// </remarks>
 public sealed class SearchQuery : /*IAllocImageView<AllocImage>,*/
-	IAllocImageView<AllocImage>, IEquatable<SearchQuery>, INotifyPropertyChanged, IUploadable, IAllocFromSource<SearchQuery>, ICryptoHash, IPerceptualHash,
+	IAllocImageView<AllocImage>, IEquatable<SearchQuery>, INotifyPropertyChanged, IUploadable, IFromSource<SearchQuery>, ICryptoHash, IPerceptualHash,
 	IDisposable
 {
 

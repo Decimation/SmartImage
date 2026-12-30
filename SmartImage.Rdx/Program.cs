@@ -40,6 +40,7 @@ public static class Program
 		Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
 
 		var services = new ServiceCollection();
+		services.AddSmartImage();
   
 		var registrar = new TypeRegistrar(services);
 

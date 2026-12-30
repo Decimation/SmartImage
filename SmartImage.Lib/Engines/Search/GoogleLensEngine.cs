@@ -7,7 +7,6 @@ using AngleSharp.Html.Parser;
 using Flurl.Http;
 using Kantan.Net.Web;
 using Microsoft.Extensions.Logging;
-
 using SmartImage.Lib.Engines.Search.Base;
 using SmartImage.Lib.Images.Alloc;
 using SmartImage.Lib.NetData.Cookies;
@@ -29,17 +28,17 @@ public class GoogleLensEngine : WebSearchEngine<GoogleLensItem, IList<INode>>, I
 
 	public override SearchEngineOptions Option => SearchEngineOptions.GoogleLens;
 
+	public CookiesSource CookiesSource { get; set; }
 
-	#region
+
+#region
 
 	public const string URL_BASE = "https://www.google.com/";
 	public const string URL_LENS = "https://lens.google.com/";
 
 	public override Url Url => URL_LENS;
 
-	#endregion
-
-	public ICookiesSource CookiesSource { get; set; }
+#endregion
 
 	public static readonly string[] SearchTypes = ["all", "products", "visual_matches", "exact_matches"];
 
@@ -55,10 +54,10 @@ public class GoogleLensEngine : WebSearchEngine<GoogleLensItem, IList<INode>>, I
 		Accept          = "*/*"
 	};
 
-	public GoogleLensEngine(ICookiesSource cookiesSrc = null) : base(URL_LENS)
+	public GoogleLensEngine(CookiesSource cookiesSrc = null) : base(URL_LENS)
 	{
-		Jar           = new CookieJar();
-		CookiesSource = cookiesSrc ?? new ListCookiesSource();
+		Jar = new CookieJar();
+		CookiesSource = cookiesSrc;
 	}
 
 	// public FlurlCookie Nid { get; set; }
@@ -197,21 +196,29 @@ public class GoogleLensEngine : WebSearchEngine<GoogleLensItem, IList<INode>>, I
 		return base.GetRawUrl(query);
 	}
 
+	public async ValueTask<bool> AddCookies()
+	{
+		if (CookiesSource is { Count: > 0 }) {
+			foreach (var cookie in CookiesSource) {
+				if (cookie.Name == "NID") {
+					var fc = cookie.ToFlurlCookie(URL_BASE);
+
+					if (fc.Domain.Contains("google")) {
+						Jar.AddOrReplace(fc);
+
+					}
+				}
+			}
+
+		}
+
+		return true;
+	}
+
 	public override async ValueTask<bool> ApplyConfigAsync(SearchConfig cfg, CancellationToken ct = default)
 	{
 		var ok = await base.ApplyConfigAsync(cfg, ct);
-
-		var cs = await CookiesSource.GetOrLoadCookiesAsync(ct);
-
-		foreach (ICookie cookie in cs) {
-			if (cookie.OriginalName == "NID") {
-				var fc = cookie.AsFlurlCookie(URL_BASE);
-				if (fc.Domain.Contains("google")) {
-					Jar.AddOrReplace(fc);
-
-				}
-			}
-		}
+		ok |= await AddCookies();
 
 		return ok;
 	}

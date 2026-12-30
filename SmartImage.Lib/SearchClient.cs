@@ -6,6 +6,7 @@ using Novus;
 using SmartImage.Lib.Engines;
 using SmartImage.Lib.Engines.Search.Base;
 using SmartImage.Lib.Internal;
+using SmartImage.Lib.NetData.Cookies;
 using SmartImage.Lib.Results;
 
 #pragma warning disable CS0162, CS2255, CA1822
@@ -15,6 +16,8 @@ public sealed class SearchClient : IDisposable /*ISearchConfigReceiver*/
 {
 
 	private static readonly ILogger s_logger = AppSupport.Factory.CreateLogger(nameof(SearchClient));
+
+	private readonly CookiesSource m_cookies;
 
 	public SearchConfig Config { get; private set; }
 
@@ -31,8 +34,11 @@ public sealed class SearchClient : IDisposable /*ISearchConfigReceiver*/
 
 	public bool IsRunning { get; private set; }
 
-	public SearchClient(SearchConfig cfg)
+	/// <param name="cfg">Search config</param>
+	/// <param name="cookies">Shared cookie store; if <c>null</c>, a store private to this client is used</param>
+	public SearchClient(SearchConfig cfg, [CBN] CookiesSource cookies = null)
 	{
+		m_cookies     = cookies ?? new CookiesSource();
 		Config        = cfg;
 		ConfigApplied = false;
 		IsRunning     = false;
@@ -134,7 +140,14 @@ public sealed class SearchClient : IDisposable /*ISearchConfigReceiver*/
 
 		Engines.Clear();
 
-		var selEngines = BaseSearchEngine.GetSelectedEngines(Config).ToList();
+		CookiesSource cookies = null;
+
+		if (Config.ReadCookies) {
+			await m_cookies.LoadAsync(CookiesSourceType.Firefox, ct);
+			cookies = m_cookies;
+		}
+
+		var selEngines = BaseSearchEngine.GetSelectedEngines(Config, cookies).ToList();
 
 		var ok = false;
 

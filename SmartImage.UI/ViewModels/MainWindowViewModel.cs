@@ -31,6 +31,7 @@ using SmartImage.Lib.Engines.Search.Base;
 using SmartImage.Lib.Engines.Upload.Base;
 using SmartImage.Lib.Images.Alloc;
 using SmartImage.Lib.Images.Scan;
+using SmartImage.Lib.NetData.Cookies;
 using SmartImage.Lib.Results;
 using SmartImage.UI.Controls;
 using SmartImage.UI.Model;
@@ -82,6 +83,8 @@ public partial class MainWindowViewModel : ViewModelBase
 	private readonly List<string> m_inputBlacklist;
 
 	private SearchClient m_client;
+
+	private readonly CookiesSource m_cookies;
 
 	private readonly ImageScanner m_scanner;
 	private readonly ImageScanner m_gdlSCanner;
@@ -150,8 +153,14 @@ public partial class MainWindowViewModel : ViewModelBase
 
 #endregion
 
-	public MainWindowViewModel()
+	/// <summary>
+	/// Used by the XAML designer; the application resolves the view model from its service provider
+	/// </summary>
+	public MainWindowViewModel() : this(new CookiesSource()) { }
+
+	public MainWindowViewModel(CookiesSource cookies)
 	{
+		m_cookies        = cookies;
 		m_inputBlacklist = new List<string>();
 
 		Config = new SearchConfig();
@@ -354,7 +363,7 @@ public partial class MainWindowViewModel : ViewModelBase
 		// New search replaces any previous results
 		Items.Clear();
 
-		m_client = new SearchClient(Config);
+		m_client = new SearchClient(Config, m_cookies);
 
 		try {
 			var searchTask = m_client.RunSearchAsync(Query, token);
@@ -367,8 +376,7 @@ public partial class MainWindowViewModel : ViewModelBase
 			_ = searchTask.ContinueWith(static (_, state) => ((ChannelWriter<SearchResult>) state!).TryComplete(),
 			                            writer, TaskScheduler.Default);
 
-			var count = m_client.Engines.Count;
-			int c     = 0;
+			int c = 0;
 
 			while (await reader.WaitToReadAsync(token)) {
 				var res = await reader.ReadAsync(token);
@@ -380,7 +388,8 @@ public partial class MainWindowViewModel : ViewModelBase
 					Items.Add(new ResultNode(item));
 				}
 
-				Progress = (++c / (double) count) * 100d;
+				// Engines are loaded asynchronously, but always before the first result
+				Progress = (++c / (double) m_client.Engines.Count) * 100d;
 			}
 
 			await searchTask;
@@ -428,7 +437,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
 		m_client?.Dispose();
 
-		m_client                  = new SearchClient(Config);
+		m_client                  = new SearchClient(Config, m_cookies);
 		m_client.ReapplyConfigSet = true;
 
 		m_inputBlacklist.Clear();

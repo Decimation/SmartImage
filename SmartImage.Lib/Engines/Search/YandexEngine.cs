@@ -10,6 +10,7 @@ using AngleSharp.XPath;
 using Flurl;
 using Flurl.Http;
 using Kantan.Net.Utilities;
+using Kantan.Net.Web;
 using Microsoft.Extensions.Logging;
 using Microsoft.Net.Http.Headers;
 using SmartImage.Lib.Engines.Search.Base;
@@ -37,17 +38,24 @@ public sealed class YandexEngine : BaseSearchEngine, ICookiesReceiver, ISearchCo
 
 	//"https://yandex.com/images/search?rpt=imageview&url="
 
-	public ICookiesSource CookiesSource { get; set; }
-
 	public CookieJar Jar { get; }
 
 	public override SearchEngineOptions Option => SearchEngineOptions.Yandex;
 
-	public YandexEngine([CBN] ICookiesSource cookiesSource = null) : base(URL_YANDEX)
+	public YandexEngine([CBN] CookiesSource cookiesSource = null) : base(URL_YANDEX)
 	{
 		Timeout       = TimeSpan.FromSeconds(30);
 		Jar           = new CookieJar();
-		CookiesSource = cookiesSource ?? new ListCookiesSource();
+		CookiesSource = cookiesSource ?? new();
+	}
+
+	public CookiesSource CookiesSource { get; set; }
+
+	public async ValueTask<bool> AddCookies()
+	{
+		if (CookiesSource is { Count: > 0 }) { }
+
+		return true;
 	}
 
 	protected override Url GetRawUrl(SearchQuery query)
@@ -137,21 +145,15 @@ public sealed class YandexEngine : BaseSearchEngine, ICookiesReceiver, ISearchCo
 	}
 
 
-	public override async ValueTask<bool> ApplyConfigAsync(SearchConfig cfg, CancellationToken ct = default)
+	public async ValueTask<bool> AddCookies(CookiesSource store)
 	{
-		//todo
-		var ok = await base.ApplyConfigAsync(cfg, ct);
-
-		var cs = await CookiesSource.GetOrLoadCookiesAsync(ct);
-
 		try {
-			foreach (var cookie in cs) {
+			foreach (var asCookie in store) {
 
-				var asCookie = cookie.AsCookie();
-				var domain   = asCookie.Domain;
+				var domain = asCookie.Domain;
 
 				if (domain.StartsWith(HOST_YANDEX)) {
-					var flCk = cookie.AsFlurlCookie(domain.EndsWith(".ru") ? URL_YANDEX_RU : URL_YANDEX);
+					var flCk = asCookie.ToFlurlCookie(domain.EndsWith(".ru") ? URL_YANDEX_RU : URL_YANDEX);
 
 					if (!Jar.TryAddOrReplace(flCk, out string reason)) {
 						m_logger.LogWarning("Could not add cookie {Ck}: {Rsn}", flCk, reason);
@@ -164,6 +166,16 @@ public sealed class YandexEngine : BaseSearchEngine, ICookiesReceiver, ISearchCo
 
 		}
 		finally { }
+
+		return true;
+	}
+
+	public override async ValueTask<bool> ApplyConfigAsync(SearchConfig cfg, CancellationToken ct = default)
+	{
+		//todo
+		var ok = await base.ApplyConfigAsync(cfg, ct);
+
+		ok |= await AddCookies();
 
 		return ok;
 	}

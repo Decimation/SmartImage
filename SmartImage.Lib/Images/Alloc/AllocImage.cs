@@ -13,10 +13,12 @@ using System.Diagnostics;
 using System.Drawing.Imaging;
 using System.Security.Cryptography;
 using CoenM.ImageHash;
+using Novus.FileTypes.Uni;
+using SmartImage.Lib.NetData.Model;
 
 namespace SmartImage.Lib.Images.Alloc;
 
-public abstract class AllocImage : IAllocFromSource<AllocImage>, IAllocImage, INotifyPropertyChanged, ILocalFile, IDisposable
+public abstract class AllocImage : IFromSource<AllocImage>, IAllocImage, INotifyPropertyChanged, ILocalFile, IDisposable
 {
 
 	protected internal static readonly ILogger s_logger = AppSupport.Factory.CreateLogger(nameof(AllocImage));

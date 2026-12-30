@@ -35,16 +35,16 @@ public sealed class Ascii2DEngine : WebSearchEngine<Ascii2DItem, IList<INode>>, 
 
 	public const string MAIN_URL = "https://ascii2d.net/search/url/";
 
-	public ICookiesSource CookiesSource { get; set; }
-
 	private FlareSolverrClient m_fsClient;
 
-	public Ascii2DEngine(ICookiesSource cookiesSource = null) : base(MAIN_URL)
+	public CookiesSource CookiesSource { get; set; }
+
+	public Ascii2DEngine(CookiesSource cookiesSrc = null) : base(MAIN_URL)
 	{
 		Timeout       = s_defaultTimeout;
 		MaxLength     = 10_000_000;
 		Jar           = new CookieJar();
-		CookiesSource = cookiesSource ?? new ListCookiesSource();
+		CookiesSource = cookiesSrc ?? new();
 
 	}
 
@@ -175,6 +175,13 @@ public sealed class Ascii2DEngine : WebSearchEngine<Ascii2DItem, IList<INode>>, 
 		}
 
 		return ok;
+	}
+
+	public async ValueTask<bool> AddCookies()
+	{
+		if (CookiesSource is { Count: > 0 }) { }
+
+		return true;
 	}
 
 	public override void Dispose()

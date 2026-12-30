@@ -31,6 +31,7 @@ using SmartImage.Lib.Images.Scan;
 using SmartImage.Lib.Internal;
 using SmartImage.Lib.Internal.Diagnostics;
 using SmartImage.Lib.Internal.Integration;
+using SmartImage.Lib.NetData.Cookies;
 using SmartImage.Rdx.Commands.Common;
 using SmartImage.Rdx.Shell;
 using SmartImage.Shared;
@@ -60,6 +61,8 @@ public sealed partial class SearchCommand : CommonAsyncCommand<SearchCommandSett
 	private readonly CancellationTokenSource m_ctsRun;
 	private readonly CancellationTokenSource m_ctsRunSearch;
 
+	private readonly CookiesSource m_cookies;
+
 	// private Dictionary<SearchResult, Dictionary<IResultItem, int>>
 
 	public IUploadEngine UploadEngine { get; private set; }
@@ -68,8 +71,9 @@ public sealed partial class SearchCommand : CommonAsyncCommand<SearchCommandSett
 
 	public SearchQuery Query { get; private set; }
 
-	public SearchCommand()
+	public SearchCommand(CookiesSource cookies)
 	{
+		m_cookies      = cookies;
 		m_cts          = new CancellationTokenSource();
 		m_ctsRun       = new CancellationTokenSource();
 		m_ctsRunSearch = new CancellationTokenSource();
@@ -113,7 +117,7 @@ public sealed partial class SearchCommand : CommonAsyncCommand<SearchCommandSett
 		Config = new SearchConfig();
 		base.InitConfig(scs);
 
-		Client = new SearchClient(Config);
+		Client = new SearchClient(Config, m_cookies);
 		UploadEngine = BaseUploadEngine.GetUploadEngine(Config.UploadEngine);
 
 		m_mainTable        = CommandSettings.Interactive ? CreateOverviewTable() : CreateResultTable();

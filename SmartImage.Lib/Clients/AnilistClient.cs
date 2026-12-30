@@ -37,7 +37,7 @@ public sealed class AnilistClient : IDisposable
 		                           			}
 		                           """;
 
-		var response = await m_client.ExecuteAsync(GRAPH_QUERY, new
+		var response = await m_client.ExecuteToJsonAsync(GRAPH_QUERY, new
 		{
 			query = GRAPH_QUERY,
 			id    = anilistId

@@ -8,6 +8,7 @@ using SmartImage.Lib.Engines.Search.Base;
 using SmartImage.Lib.Engines.Upload.Base;
 using SmartImage.Lib.Hydrus;
 using SmartImage.Lib.Internal;
+using SmartImage.Lib.Internal.Integration;
 using SmartImage.Lib.NetData.Cookies;
 using Configuration = System.Configuration.Configuration;
 using ConfigurationManager = System.Configuration.ConfigurationManager;
@@ -18,6 +19,10 @@ public sealed class SearchConfig : INotifyPropertyChanged
 {
 
 	private static readonly ILogger s_logger = AppSupport.Factory.CreateLogger(nameof(SearchConfig));
+
+	public SearchConfig()
+	{
+	}
 
 	public static readonly SearchConfig Default = new();
 
@@ -153,21 +158,12 @@ public sealed class SearchConfig : INotifyPropertyChanged
 	/// </summary>
 	/// <remarks>
 	/// <see cref="ICookiesReceiver"/>
-	/// <see cref="ICookiesSource"/>
+	/// <see cref="CookiesSource"/>
 	/// </remarks>
 	public bool ReadCookies
 	{
 		get => Get(READCOOKIES_DEFAULT);
 		set => Set(value);
-	}
-
-	public ICookiesSource GetCookiesSource()
-	{
-		if (ReadCookies) {
-			return BrowserCookiesSource.Default.Value;
-		}
-
-		return ListCookiesSource.Default;
 	}
 
 #endregion

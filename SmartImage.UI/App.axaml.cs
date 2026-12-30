@@ -2,6 +2,8 @@ using AsyncImageLoader;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Microsoft.Extensions.DependencyInjection;
+using SmartImage.Lib;
 using SmartImage.UI.Utilities;
 using SmartImage.UI.ViewModels;
 using SmartImage.UI.Views;
@@ -21,9 +23,14 @@ public class App : Application
 	{
 		if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
 		{
+			var services = new ServiceCollection()
+			               .AddSmartImage()
+			               .AddSingleton<MainWindowViewModel>()
+			               .BuildServiceProvider();
+
 			desktop.MainWindow = new MainWindow
 			{
-				DataContext = new MainWindowViewModel()
+				DataContext = services.GetRequiredService<MainWindowViewModel>()
 			};
 		}
 

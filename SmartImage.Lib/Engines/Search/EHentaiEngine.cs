@@ -19,6 +19,9 @@ using SmartImage.Lib.NetData.Cookies;
 using SmartImage.Lib.NetData.Model;
 using SmartImage.Lib.Results;
 using System.Diagnostics;
+using System.Net;
+using System.Net.Http.Headers;
+using Microsoft.Net.Http.Headers;
 
 namespace SmartImage.Lib.Engines.Search;
 
@@ -29,9 +32,9 @@ namespace SmartImage.Lib.Engines.Search;
 public sealed class EHentaiEngine : WebSearchEngine<EhResult, IList<INode>>, ICookiesReceiver, ISearchConfigReceiver
 {
 
-	public ICookiesSource CookiesSource { get; set; }
-
 	public CookieJar Jar { get; }
+
+	public CookiesSource CookiesSource { get; set; }
 
 	public override SearchEngineOptions Option => SearchEngineOptions.EHentai;
 
@@ -71,7 +74,7 @@ public sealed class EHentaiEngine : WebSearchEngine<EhResult, IList<INode>>, ICo
 	public static readonly Url EHentaiIndex  = "https://forums.e-hentai.org/index.php";
 	public static readonly Url EHentaiLookup = "https://upld.e-hentai.org/image_lookup.php";
 
-	private const string HOST_EH = ".e-hentai.org";
+	public const string HOST_EH = ".e-hentai.org";
 
 #endregion
 
@@ -80,23 +83,23 @@ public sealed class EHentaiEngine : WebSearchEngine<EhResult, IList<INode>>, ICo
 	public static readonly Url ExHentaiBase   = "https://exhentai.org/";
 	public static readonly Url ExHentaiLookup = "https://upld.exhentai.org/upld/image_lookup.php";
 
-	private const string HOST_EX = ".exhentai.org";
+	public const string HOST_EX = ".exhentai.org";
 
 #endregion
 
 #endregion
 
 
-	public EHentaiEngine(bool useExHentai = true, [CBN] ICookiesSource cookiesSrc = null) : base(EHentaiBase)
+	public EHentaiEngine(bool useExHentai = true, [CBN] CookiesSource cookiesSrc = null) : base(EHentaiBase)
 	{
 		IsLoggedIn    = false;
 		UseExHentai   = useExHentai;
 		Jar           = new CookieJar();
-		CookiesSource = cookiesSrc ?? new ListCookiesSource();
+		CookiesSource = cookiesSrc ?? new();
 		ResultsView   = DEFAULT_VIEW;
 	}
 
-	public const EHentaiResultsView DEFAULT_VIEW = EHentaiResultsView.Compact;
+	public const EHentaiResultsView DEFAULT_VIEW = EHentaiResultsView.Extended;
 
 	// NOTE: a separate HttpClient is used for EHentai because of special network requests and other unique requirements...
 
@@ -144,20 +147,13 @@ public sealed class EHentaiEngine : WebSearchEngine<EhResult, IList<INode>>, ICo
 			}
 		};
 
-
-		var req = new FlurlRequest(LookupUrl)
-		{
-			CookieJar = Jar,
-			Verb      = HttpMethod.Post,
-			Content   = data,
-			Headers =
-			{
-				{ "User-Agent", R1.UserAgent1 }
-			}
-		};
-
-		using var flurlRes = await Client.SendAsync(req, cancellationToken: token).ConfigureAwait(false);
-		using var httpRes  = flurlRes.ResponseMessage;
+		using var flurlRes = await Client.Request(LookupUrl).WithAutoRedirect(true).WithCookies(Jar).WithHeader(HeaderNames.UserAgent, R1.UserAgent1)
+		                                 .PostMultipartAsync(mc =>
+		                                 {
+			                                 //
+			                                 mc.Add(data);
+		                                 }, cancellationToken: token).ConfigureAwait(false);
+		using var httpRes = flurlRes.ResponseMessage;
 
 		sr.RawUrl = httpRes.RequestMessage.RequestUri;
 		var old = sr.Results.Find(static r => r is SearchResultItem { IsRaw: true });
@@ -179,45 +175,6 @@ public sealed class EHentaiEngine : WebSearchEngine<EhResult, IList<INode>>, ICo
 
 		var parser = new HtmlParser();
 		return await parser.ParseDocumentAsync(content, token).ConfigureAwait(false);
-	}
-
-	public override async Task<SearchResult> GetResultAsync(SearchQuery query, CancellationToken ct = default)
-	{
-		var res = await base.GetResultAsync(query, ct);
-
-		IDocument src = default;
-
-		if (res.ResponseFlags == SearchResponseFlags.IllegalInput) {
-			goto ret;
-		}
-
-		src = await GetSourceAsync(res, query: query, token: ct);
-
-		if (!ValidateSource(src)) {
-			goto ret;
-		}
-
-		var data  = await ParseSourceToData(src);
-		var items = await ParseDataToItems(data, res);
-
-		if (items is IEnumerable<IResultItem> { } items2) {
-			res.Results.AddRange(items2);
-		}
-		else {
-			Debugger.Break();
-		}
-
-
-		res.ResponseFlags = SearchResponseFlags.Success;
-
-	ret:
-
-		if (src is IDisposable di) {
-			di.Dispose();
-		}
-
-		// _logger.LogDebug("Disposing {Name} doc", Name);
-		return res;
 	}
 
 	protected override ValueTask<IList<INode>> ParseSourceToData(IDocument src)
@@ -248,7 +205,7 @@ public sealed class EHentaiEngine : WebSearchEngine<EhResult, IList<INode>>, ICo
 			}
 		}
 		else if (ResultsView == EHentaiResultsView.Extended) {
-			array = src.Body.SelectNodes(Serialization.S_EHentai_ExtendedView2);
+			array = src.Body.SelectNodes(Serialization.S_EHentai_ExtendedView3);
 		}
 		else {
 			array = [];
@@ -333,33 +290,36 @@ public sealed class EHentaiEngine : WebSearchEngine<EhResult, IList<INode>>, ICo
 		{ EHentaiResultsView.Thumbnail, "t" },
 	};
 
+	public ValueTask<bool> AddCookies()
+	{
+		if (CookiesSource is { Count: > 0 }) {
+			foreach (var ff in CookiesSource) {
+				string originUrl = null;
+
+				if (ff.Domain.Contains(HOST_EX)) {
+					originUrl = ExHentaiBase;
+				}
+				else if (ff.Domain.Contains(HOST_EH)) {
+					originUrl = EHentaiBase;
+				}
+
+				if (!String.IsNullOrWhiteSpace(originUrl)) {
+					var asCookie = ff.ToFlurlCookie(originUrl);
+					Jar.AddOrReplace(asCookie);
+
+				}
+			}
+
+		}
+
+		return ValueTask.FromResult(true);
+	}
+
 	public override async ValueTask<bool> ApplyConfigAsync(SearchConfig cfg, CancellationToken ct = default)
 	{
 		var ok = await base.ApplyConfigAsync(cfg, ct);
 
-		var cs = await CookiesSource.GetOrLoadCookiesAsync(ct);
-
-		foreach (ICookie cookie in cs) {
-			string originUrl = null;
-
-			if (cookie is FirefoxCookie ff) {
-
-				if (ff.Host.Contains(HOST_EX)) {
-					originUrl = ExHentaiBase;
-				}
-				else if (ff.Host.Contains(HOST_EH)) {
-					originUrl = EHentaiBase;
-
-				}
-
-			}
-
-			if (!String.IsNullOrWhiteSpace(originUrl)) {
-				var asCookie = cookie.AsFlurlCookie(originUrl);
-				Jar.AddOrReplace(asCookie);
-
-			}
-		}
+		ok |= await AddCookies();
 
 		ok |= await LoginAsync();
 
@@ -471,32 +431,40 @@ public sealed record EhResult : SearchResultItem, IParseableResultItem<EhResult,
 		//.itg > tbody > tr
 		var eh      = new EhResult(sr);
 		var docNode = n as IHtmlElement;
+		var tre     = (IHtmlTableRowElement) n;
 
-		var td   = docNode.QuerySelectorAll("td");
-		var gl1e = td[0];
+		var td = docNode.QuerySelectorAll("td");
 
-		var page = gl1e.ChildNodes[0].ChildNodes[0];
-		eh.Url = page.TryGetAttribute("href");
-		var thumb = page.ChildNodes[0].TryGetAttribute("src");
-		eh.Thumbnail = thumb;
+		if (td.Length > 0) {
+			var gl1e = td[0];
 
-		var gl2e = td[1];
-		var gl3e = gl2e.ChildNodes[0].ChildNodes[0];
+			var page = gl1e.ChildNodes[0].ChildNodes[0];
+			eh.Url = page.TryGetAttribute("href");
+			var thumb = page.ChildNodes[0].TryGetAttribute("src");
+			eh.Thumbnail = thumb;
 
-		var type = gl3e.ChildNodes[0].TextContent;
-		var date = DateTime.Parse(gl3e.ChildNodes[1].TextContent);
-		eh.TypeString = type;
-		eh.Time       = date;
+		}
 
-		// rating
-		var gl3eAuthor = gl3e.ChildNodes[3];
-		eh.AuthorUrl = gl3eAuthor.ChildNodes[0].TryGetAttribute("href");
-		eh.Author    = gl3eAuthor.TextContent;
-		eh.Pages     = gl3e.ChildNodes[4].TextContent;
+		if (td.Length >= 1) {
+			var gl2e = td[1];
+			var gl3e = gl2e.ChildNodes[0].ChildNodes[0];
 
-		var gl4e_glname = gl2e.GetElementsByClassName("gl4e glname")[0];
-		eh.Title = gl4e_glname.ChildNodes[0].TextContent;
-		var tags = (gl4e_glname.ChildNodes[1] as IHtmlElement).QuerySelectorAll("td");
+			var type = gl3e.ChildNodes[0].TextContent;
+			var date = DateTime.Parse(gl3e.ChildNodes[1].TextContent);
+			eh.TypeString = type;
+			eh.Time       = date;
+
+			// rating
+			var gl3eAuthor = gl3e.ChildNodes[3];
+			eh.AuthorUrl = gl3eAuthor.ChildNodes[0].TryGetAttribute("href");
+			eh.Author    = gl3eAuthor.TextContent;
+			eh.Pages     = gl3e.ChildNodes[4].TextContent;
+
+			var gl4e_glname = gl2e.GetElementsByClassName("gl4e glname")[0];
+			eh.Title = gl4e_glname.ChildNodes[0].TextContent;
+			var tags = (gl4e_glname.ChildNodes[1] as IHtmlElement).QuerySelectorAll("td");
+
+		}
 
 		return eh;
 	}
@@ -560,7 +528,7 @@ public sealed record EhResult : SearchResultItem, IParseableResultItem<EhResult,
 			}
 		}
 
-		var gl3c = n.ChildNodes.FirstOrDefaultElementByClassName("gl3c glname");
+		var gl3c = n.ChildNodes.FirstOrDefaultElementByClassName<IElement>("gl3c glname");
 
 		if (gl3c is { }) {
 			if (gl3c.FirstChild is { } f) {
@@ -594,7 +562,7 @@ public sealed record EhResult : SearchResultItem, IParseableResultItem<EhResult,
 			}
 		}
 
-		var gl4c = n.ChildNodes.FirstOrDefaultElementByClassName("gl4c glhide");
+		var gl4c = n.ChildNodes.FirstOrDefaultElementByClassName<IElement>("gl4c glhide");
 
 		if (gl4c is { }) {
 			if (gl4c.ChildNodes[0] is { FirstChild: { } div1 } div1Outer) {

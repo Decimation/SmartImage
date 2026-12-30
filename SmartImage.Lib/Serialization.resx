@@ -164,6 +164,10 @@
     <value>.itg &gt; tbody &gt; tr</value>
     <comment>Extended view</comment>
   </data>
+  <data name="S_EHentai_ExtendedView3" xml:space="preserve">
+    <value>//table[contains(@class,'itg')]/tbody/tr</value>
+    <comment>Extended view</comment>
+  </data>
   <data name="S_EHentai_ExtendedView2" xml:space="preserve">
     <value>//table[contains(@class,'itg')]/tbody/tr</value>
     <comment>Extended view (XPath)</comment>

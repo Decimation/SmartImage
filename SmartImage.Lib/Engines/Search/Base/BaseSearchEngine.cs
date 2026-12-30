@@ -80,10 +80,6 @@ public abstract class BaseSearchEngine : BaseEngine<SearchEngineOptions>, IEquat
 	public virtual ValueTask<bool> ApplyConfigAsync(SearchConfig cfg, CancellationToken ct = default)
 	{
 		try {
-			if (this is ICookiesReceiver receiver) {
-				m_logger.LogTrace("Applying cookies to {Engine}", Name);
-				receiver.CookiesSource = cfg.GetCookiesSource();
-			}
 
 			return ValueTask.FromResult(true);
 		}
@@ -92,10 +88,12 @@ public abstract class BaseSearchEngine : BaseEngine<SearchEngineOptions>, IEquat
 		}
 	}
 
-	public static IEnumerable<BaseSearchEngine> GetSelectedEngines(SearchConfig cfg) => GetSelectedEngines(cfg.SearchEngines, cfg);
+	public static IEnumerable<BaseSearchEngine> GetSelectedEngines(SearchConfig cfg, [CBN] CookiesSource cookies = null)
+		=> GetSelectedEngines(cfg.SearchEngines, cfg, cookies);
 
 	///<remarks>All bits matching <see cref="SearchEngineOptions.Obsolete"/> are stripped</remarks>
-	public static IEnumerable<BaseSearchEngine> GetSelectedEngines(SearchEngineOptions options, SearchConfig cfg = null)
+	public static IEnumerable<BaseSearchEngine> GetSelectedEngines(SearchEngineOptions options, SearchConfig cfg = null,
+	                                                               [CBN] CookiesSource cookies = null)
 	{
 		// idea: add SearchConfig parameter for DI
 		options &= ~SearchEngineOptions.Obsolete;
@@ -122,19 +120,19 @@ public abstract class BaseSearchEngine : BaseEngine<SearchEngineOptions>, IEquat
 			yield return new KarmaDecayEngine();
 
 		if (options.HasFlag(SearchEngineOptions.Yandex))
-			yield return new YandexEngine();
+			yield return new YandexEngine(cookies);
 
 		if (options.HasFlag(SearchEngineOptions.Bing))
 			yield return new BingEngine();
 
 		if (options.HasFlag(SearchEngineOptions.Ascii2D))
-			yield return new Ascii2DEngine();
+			yield return new Ascii2DEngine(cookies);
 
 		if (options.HasFlag(SearchEngineOptions.RepostSleuth))
 			yield return new RepostSleuthEngine();
 
 		if (options.HasFlag(SearchEngineOptions.EHentai))
-			yield return new EHentaiEngine();
+			yield return new EHentaiEngine(cookiesSrc: cookies);
 
 		if (options.HasFlag(SearchEngineOptions.ArchiveMoe))
 			yield return new ArchiveMoeEngine();
@@ -146,7 +144,7 @@ public abstract class BaseSearchEngine : BaseEngine<SearchEngineOptions>, IEquat
 			yield return new FluffleEngine();
 
 		if (options.HasFlag(SearchEngineOptions.GoogleLens))
-			yield return new GoogleLensEngine();
+			yield return new GoogleLensEngine(cookies);
 
 		if (options.HasFlag(SearchEngineOptions.Hydrus))
 			yield return new HydrusEngine(new HydrusClient(cfg?.HydrusApiUrl, cfg?.HydrusKey));

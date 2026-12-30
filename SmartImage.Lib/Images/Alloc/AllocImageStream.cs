@@ -26,7 +26,7 @@ namespace SmartImage.Lib.Images.Alloc;
 /// Represents an image dynamically loaded from a described source
 /// <seealso cref="UniSource"/>
 /// </summary>	
-public class AllocImageStream : AllocImage, IEquatable<AllocImageStream>, ICryptoHash, ISourceValidator<Stream>
+public class AllocImageStream : AllocImage, IEquatable<AllocImageStream>, ICryptoHash, ISourceTypeValidator<Stream>
 {
 
 	protected internal AllocImageStream(string value, AllocImageType type) : base(value, type) { }
