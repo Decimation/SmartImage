@@ -1,10 +1,13 @@
 ﻿// Author: Deci | Project: SmartImage.Lib | Name: GoogleLens.cs
 // Date: 2025/04/15 @ 11:04:23
 
+using System.Net.Mime;
 using AngleSharp.Dom;
 using AngleSharp.Html.Dom;
 using AngleSharp.Html.Parser;
+using AngleSharp.Io;
 using Flurl.Http;
+using Flurl.Http.Configuration;
 using Kantan.Net.Web;
 using Microsoft.Extensions.Logging;
 using SmartImage.Lib.Engines.Search.Base;
@@ -22,19 +25,18 @@ public class GoogleLensEngine : WebSearchEngine<GoogleLensItem, IList<INode>>, I
 
 	// TODO: WIP
 
-	public CookieJar Jar { get; private set; }
-
 	public override string Name => "Google Lens";
 
 	public override SearchEngineOptions Option => SearchEngineOptions.GoogleLens;
-
-	public CookiesSource CookiesSource { get;  }
 
 
 #region
 
 	public const string URL_BASE = "https://www.google.com/";
 	public const string URL_LENS = "https://lens.google.com/";
+
+	private const string ENDPOINT_SEARCH_URL  = "uploadbyurl";
+	private const string ENDPOINT_SEARCH_FILE = "v3/upload";
 
 	public override Url Url => URL_LENS;
 
@@ -46,22 +48,7 @@ public class GoogleLensEngine : WebSearchEngine<GoogleLensItem, IList<INode>>, I
 
 	public string SearchType { get; set; } = SearchTypes[0];
 
-	public object Headers = new
-	{
-		User_Agent      = R1.UserAgent1,
-		Connection      = "keep-alive",
-		Accept_Encoding = "gzip, deflate, br",
-		Accept          = "*/*"
-	};
-
-	public GoogleLensEngine(CookiesSource cookiesSrc = null) : base(URL_LENS)
-	{
-		Jar = new CookieJar();
-		CookiesSource = cookiesSrc;
-	}
-
-	// public FlurlCookie Nid { get; set; }
-
+	public GoogleLensEngine(CookiesSource cookiesSrc = null) : base(URL_LENS, cookiesSrc) { }
 
 	public override async Task<SearchResult> GetResultAsync(SearchQuery query, CancellationToken ct = default)
 	{
@@ -87,27 +74,30 @@ public class GoogleLensEngine : WebSearchEngine<GoogleLensItem, IList<INode>>, I
 		return ValueTask.FromResult<IEnumerable<GoogleLensItem>>(buf);
 	}
 
+	public override void ConfigureClient(IFlurlClientBuilder builder)
+	{
+		base.ConfigureClient(builder);
+		builder.Headers.AddOrReplace(HeaderNames.Accept, "*/*");
+		builder.Headers.AddOrReplace(HeaderNames.Connection, "keep-alive");
+		builder.Headers.AddOrReplace(HeaderNames.AcceptEncoding, "gzip, deflate, br");
+	}
+
 	private Task<IFlurlResponse> SearchFileAsync(SearchQuery query, CancellationToken token)
 	{
-		string               endpoint;
-		string               filename = query.AllocImage.Name;
-		Task<IFlurlResponse> req;
-		endpoint = "v3/upload";
+		string filename = query.AllocImage.Name;
 
 		// filename = "image.jpg";
+		Task<IFlurlResponse> req = Client.Request(Url, ENDPOINT_SEARCH_FILE)
+		                                 .SetQueryParam("hl", HlParam)
+		                                 .WithTimeout(Timeout)
+		                                 .WithCookies(Jar)
 
-		req = Client.Request(Url, endpoint)
-		            .SetQueryParam("hl", HlParam)
-		            .WithTimeout(Timeout)
-		            .WithCookies(Jar)
-
-		            // .WithCookie(Nid.Name, Nid.Value)
-		            .WithHeaders(Headers)
-		            .PostMultipartAsync(bc =>
-		            {
-			            //
-			            bc.AddFile("encoded_image", query.AllocImage.LocalFilePath, contentType: "image/jpeg", fileName: filename);
-		            }, cancellationToken: token);
+		                                 // .WithCookie(Nid.Name, Nid.Value)
+		                                 .PostMultipartAsync(bc =>
+		                                 {
+			                                 //
+			                                 bc.AddFile("encoded_image", query.AllocImage.LocalFilePath, contentType: "image/jpeg", fileName: filename);
+		                                 }, cancellationToken: token);
 
 		return req;
 	}
@@ -134,19 +124,6 @@ public class GoogleLensEngine : WebSearchEngine<GoogleLensItem, IList<INode>>, I
 		var requestMessage = res.ResponseMessage.RequestMessage;
 		m_logger.LogTrace("{Uri} {Code}", requestMessage?.RequestUri, res.StatusCode);
 
-		// var stream = await res.GetStringAsync();
-		/*var url = res.ResponseMessage.RequestMessage.RequestUri;
-
-		using var res2 = await Client.Request(url)
-			                 .WithTimeout(Timeout)
-			                 .WithCookie(Nid.Name, Nid.Value)
-
-			                 // .WithHeaders(Headers)
-			                 .GetAsync(cancellationToken: token);
-
-		var resData = await res2.GetStreamAsync();*/
-		// var str = await res.GetStringAsync().ConfigureAwait(false);
-
 		var resData = await res.GetStreamAsync().ConfigureAwait(false);
 
 		var parser = new HtmlParser(new HtmlParserOptions
@@ -159,8 +136,6 @@ public class GoogleLensEngine : WebSearchEngine<GoogleLensItem, IList<INode>>, I
 
 		var doc = await parser.ParseDocumentAsync(resData).ConfigureAwait(false);
 
-		// BrowsingContext.New(Configuration.Default.WithCookies().WithCss());
-
 		return doc;
 	}
 
@@ -171,32 +146,18 @@ public class GoogleLensEngine : WebSearchEngine<GoogleLensItem, IList<INode>>, I
 
 	private Task<IFlurlResponse> SearchUrlAsync(Url url, CancellationToken token)
 	{
-		string               endpoint;
-		Task<IFlurlResponse> req;
-		endpoint = "uploadbyurl";
-
-		var req1 = Client.Request(Url, endpoint)
+		var req1 = Client.Request(Url, ENDPOINT_SEARCH_URL)
 		                 .SetQueryParam("hl", HlParam)
 		                 .SetQueryParam("url", url)
 		                 .WithCookies(Jar)
-
-		                 // .WithCookie(Nid.Name, Nid.Value)
-		                 .WithHeaders(Headers)
 		                 .WithTimeout(Timeout);
 
-		req = req1.GetAsync(cancellationToken: token);
-
-		// var sz = await (await req).GetStringAsync();
+		Task<IFlurlResponse> req = req1.GetAsync(cancellationToken: token);
 
 		return req;
 	}
 
-	protected override Url GetRawUrl(SearchQuery query)
-	{
-		return base.GetRawUrl(query);
-	}
-
-	public async ValueTask<bool> AddCookies()
+	public override async ValueTask<bool> AddCookies()
 	{
 		if (CookiesSource is { Count: > 0 }) {
 			foreach (var cookie in CookiesSource) {

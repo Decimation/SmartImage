@@ -18,6 +18,7 @@ using SmartImage.Lib.Results;
 using SmartImage.Shared;
 
 #pragma warning disable CS0612 // Type or member is obsolete
+#pragma warning disable CA1822
 
 #region Friend assemblies
 
@@ -28,13 +29,11 @@ using SmartImage.Shared;
 
 namespace SmartImage.Lib.Engines.Search.Base;
 
-#pragma warning disable CA1822
 
 public abstract class BaseSearchEngine : BaseEngine<SearchEngineOptions>, IEquatable<BaseSearchEngine>, ISearchConfigReceiver
 {
 
-	protected BaseSearchEngine([NN] Url url) : base(url) { }
-
+	protected BaseSearchEngine([MN] Url url, CookiesSource src = null) : base(url, src) { }
 
 	/*
 	 * IDEA: DI ideas

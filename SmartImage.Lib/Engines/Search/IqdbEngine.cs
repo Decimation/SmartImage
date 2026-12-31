@@ -7,6 +7,7 @@ using AngleSharp.Dom;
 using AngleSharp.Html.Dom;
 using AngleSharp.Html.Parser;
 using AngleSharp.XPath;
+using Flurl;
 using Flurl.Http;
 using Kantan.Net.Utilities;
 using Kantan.Text;
@@ -25,9 +26,9 @@ public class IqdbEngine : WebSearchEngine<IqdbItem, IEnumerable<IHtmlCollection<
 
 	public override SearchEngineOptions Option => SearchEngineOptions.Iqdb;
 
-	public virtual Url Endpoint => URL_BASE;
+	public virtual Url Endpoint => UrlBase;
 
-	public IqdbEngine() : this(URL_QUERY) { }
+	public IqdbEngine() : this(UrlBase) { }
 
 	// private IqdbEngine(string s) : this(s) { }
 
@@ -37,9 +38,13 @@ public class IqdbEngine : WebSearchEngine<IqdbItem, IEnumerable<IHtmlCollection<
 		Timeout   = TimeSpan.FromSeconds(90);
 	}
 
-	private const string URL_BASE  = "https://iqdb.org/";
-	private const string URL_QUERY = "https://iqdb.org/?url=";
+	public static readonly Url UrlBase = "https://iqdb.org/";
+	public static readonly Url UrlQuery = Flurl.Url.Combine(UrlBase).AppendQueryParam("url");
 
+	protected override Url GetRawUrl(SearchQuery query)
+	{
+		return UrlQuery.SetQueryParam("url", query.Upload);
+	}
 
 	protected override async Task<IDocument> GetSourceAsync(SearchResult sr, SearchQuery query, CancellationToken token = default)
 	{

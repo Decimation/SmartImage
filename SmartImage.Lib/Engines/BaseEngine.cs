@@ -1,6 +1,7 @@
 ﻿// Author: Deci | Project: SmartImage.Lib | Name: BaseEngine.cs
 // Date: 2026/12/21 @ 23:12:48
 
+using System.Diagnostics;
 using Flurl.Http;
 using Flurl.Http.Configuration;
 using Microsoft.Extensions.Logging;
@@ -8,29 +9,19 @@ using SmartImage.Lib.Clients;
 using SmartImage.Lib.Engines.Upload.Base;
 using SmartImage.Lib.Images.Model;
 using SmartImage.Lib.Internal;
+using SmartImage.Lib.NetData.Cookies;
 using SmartImage.Lib.NetData.Model;
 using SmartImage.Lib.NetData.Utilities;
 
 namespace SmartImage.Lib.Engines;
 
-public abstract class BaseEngine<TOption> : INamedEnumOption<TOption>, IDisposable, IUrl, IMaxLength, ITimeout, IClient where TOption : Enum
+public abstract class BaseEngine<TOption> : INamedEnumOption<TOption>, IDisposable, IUrl, IMaxLength, ITimeout, IClient, ICookiesReceiver
+	where TOption : Enum
 {
 
-	protected ILogger m_logger;
+	protected readonly ILogger m_logger;
 
 	public virtual IFlurlClient Client => HttpDataUtilities.ClientBase.GetOrAdd(Name, null, ConfigureClient);
-
-	public virtual void ConfigureClient(IFlurlClientBuilder builder)
-	{
-		EngineUtilities.CommonConfigure(builder, this);
-
-		builder.OnError(f =>
-		{
-			//
-			m_logger.LogError(f.Exception, "[{Eng}] | Error: {Req}", Name, f.Request);
-		});
-
-	}
 
 	/// <summary>
 	/// Base URI
@@ -47,23 +38,42 @@ public abstract class BaseEngine<TOption> : INamedEnumOption<TOption>, IDisposab
 	[JI]
 	public long? MaxLength { get; protected init; }
 
+	protected BaseEngine([NN] Url url, CookiesSource src = null)
+	{
+		Url       = url;
+		Timeout   = ITimeout.DefaultTimeout;
+		MaxLength = null;
+
+		var nameFallback = Name ?? nameof(TOption);
+
+		m_logger      = AppSupport.Factory.CreateLogger(nameFallback);
+		CookiesSource = src ?? new CookiesSource();
+		Jar           = [];
+	}
+
+	public virtual void ConfigureClient(IFlurlClientBuilder builder)
+	{
+		builder.CommonConfigure(this);
+
+		builder.OnError(f =>
+		{
+			//
+			m_logger.LogError(f.Exception, "[{Eng}] | Error: {Req}", Name, f.Request);
+		});
+
+	}
+
 	public virtual bool VerifyQuery(SearchQuery q)
 	{
 		bool b = true;
 
 		if (MaxLength is { } ml) {
-			b = q.AllocImage.Length <= ml;
+			b |= q.AllocImage.Length <= ml;
 		}
 
-		return b;
-	}
+		b |= q is { IsUploaded: false };
 
-	protected BaseEngine([NN] Url url)
-	{
-		Url       = url;
-		Timeout   = TimeSpan.FromSeconds(30);
-		MaxLength = null;
-		m_logger  = AppSupport.Factory.CreateLogger(Name);
+		return b;
 	}
 
 	public virtual void Dispose()
@@ -107,19 +117,19 @@ public abstract class BaseEngine<TOption> : INamedEnumOption<TOption>, IDisposab
 		return (Name != null ? Name.GetHashCode() : 0);
 	}
 
-}
+#region
 
-public static class EngineUtilities
-{
+	public virtual string[] CookieHosts => [];
 
-	internal static T CommonConfigure<T>(this T builder, IClient cl) where T : IFlurlClientBuilder
+	public CookieJar Jar { get; protected set; }
+
+	public CookiesSource CookiesSource { get; }
+
+	public virtual async ValueTask<bool> AddCookies()
 	{
-
-		if (cl is ITimeout t) {
-			builder.WithTimeout(t.Timeout);
-		}
-
-		return builder;
+		return false;
 	}
+
+#endregion
 
 }

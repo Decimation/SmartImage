@@ -1,4 +1,5 @@
-﻿using System.ComponentModel;
+﻿using System.Collections.Concurrent;
+using System.ComponentModel;
 using System.Configuration;
 using Kantan.Utilities;
 using Microsoft.Extensions.Logging;
@@ -218,15 +219,44 @@ public sealed class SearchConfig : INotifyPropertyChanged
 	public static readonly Configuration Configuration =
 		ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None);
 
+	/// <summary>
+	/// Session-only values, which take precedence over <see cref="Configuration"/>
+	/// </summary>
+	private readonly ConcurrentDictionary<string, object> m_overrides = new();
+
+	/// <summary>
+	/// Overrides the setting <paramref name="name"/> for the lifetime of this instance, without persisting it.
+	/// </summary>
+	/// <remarks>Subsequent changes to an overridden setting are not persisted either</remarks>
+	/// <param name="name">Property name</param>
+	/// <param name="value">Value; must be of the same type as the property</param>
+	public void Override<T>(string name, T value)
+	{
+		m_overrides[name] = value;
+		OnPropertyChanged(name);
+	}
+
 	private bool Set<T>(T t = default, [CMN] string name = null)
 	{
-		bool b = Configuration.AddUpdateSetting(name, t.ToString());
+		bool b = true;
+
+		if (m_overrides.ContainsKey(name)) {
+			m_overrides[name] = t;
+		}
+		else {
+			b = Configuration.AddUpdateSetting(name, t.ToString());
+		}
+
 		OnPropertyChanged(name);
 		return b;
 	}
 
 	private T Get<T>(T t = default, [CMN] string name = null)
 	{
+		if (m_overrides.TryGetValue(name, out var o)) {
+			return (T) o;
+		}
+
 		T v = Configuration.ReadSetting(name, t);
 		return v;
 	}

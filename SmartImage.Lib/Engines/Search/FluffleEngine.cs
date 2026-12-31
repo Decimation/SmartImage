@@ -2,6 +2,7 @@
 using SmartImage.Lib.Engines.Search.Base;
 using SmartImage.Lib.Hydrus;
 using SmartImage.Lib.Internal;
+using SmartImage.Lib.NetData.Cookies;
 using SmartImage.Lib.NetData.Model;
 using SmartImage.Lib.Results;
 
@@ -22,7 +23,7 @@ public class FluffleEngine : BaseSearchEngine, IDisposable, IEndpointUrl
 
 	// todo: update to new API
 
-	public FluffleEngine() : base(URL_BASE)
+	public FluffleEngine(CookiesSource src = null) : base(URL_BASE, src)
 	{
 		MaxLength = 4_194_304; // MiB
 	}
@@ -54,7 +55,7 @@ public class FluffleEngine : BaseSearchEngine, IDisposable, IEndpointUrl
 		if (response is { ResponseMessage.IsSuccessStatusCode: false }) {
 			var er = await response.GetJsonAsync<FluffleErrorCode>().ConfigureAwait(false);
 
-			sr.ErrorMessage   = $"{er.Message}: {er.Code}";
+			sr.ErrorMessage  = $"{er.Message}: {er.Code}";
 			sr.ResponseFlags = SearchResponseFlags.Unknown;
 
 			// return sr;
@@ -94,6 +95,11 @@ public class FluffleEngine : BaseSearchEngine, IDisposable, IEndpointUrl
 	{
 		base.Dispose();
 		GC.SuppressFinalize(this);
+	}
+
+	public override async ValueTask<bool> AddCookies()
+	{
+		return true;
 	}
 
 }
@@ -159,7 +165,7 @@ public class FluffleResult
 			Artist     = Credits.FirstOrDefault()?.Name,
 			Url        = Location,
 			Similarity = Math.Round(Score * 10000.0d, 2),
-			ExtraData   = this,
+			ExtraData  = this,
 			Thumbnail  = Thumbnail?.Location,
 			Site       = Platform
 		};

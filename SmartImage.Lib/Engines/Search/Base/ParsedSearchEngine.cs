@@ -2,6 +2,7 @@
 // Date: 2024/06/06 @ 14:06:00
 
 using System.Diagnostics;
+using SmartImage.Lib.NetData.Cookies;
 using SmartImage.Lib.Results;
 
 namespace SmartImage.Lib.Engines.Search.Base;
@@ -14,7 +15,7 @@ public abstract class ParsedSearchEngine<TItem, TData, TSource> : BaseSearchEngi
 	where TItem : IResultItem
 {
 
-	protected ParsedSearchEngine([NN] Url url) : base(url) { }
+	protected ParsedSearchEngine([MN] Url url, CookiesSource src = null) : base(url, src) { }
 
 
 	public override async Task<SearchResult> GetResultAsync(SearchQuery query, CancellationToken ct = default)
@@ -33,7 +34,7 @@ public abstract class ParsedSearchEngine<TItem, TData, TSource> : BaseSearchEngi
 			goto ret;
 		}
 
-		var data = await ParseSourceToData(src);
+		var data  = await ParseSourceToData(src);
 		var items = await ParseDataToItems(data, res);
 
 		if (items is IEnumerable<IResultItem> { } items2) {

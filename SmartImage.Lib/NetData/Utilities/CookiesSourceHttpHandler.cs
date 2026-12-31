@@ -39,11 +39,6 @@ public sealed class CookiesSourceHttpHandler : DelegatingHandler
 		Domains = [EHentaiEngine.EHentaiBase.Host, EHentaiEngine.ExHentaiBase.Host];
 	}
 
-	public bool AddReceiver(ICookiesReceiver receiver)
-	{
-		
-	}
-
 	protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage req, CancellationToken ct)
 	{
 		FillJar();

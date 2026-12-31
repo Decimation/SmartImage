@@ -4,6 +4,7 @@
 using AngleSharp.Dom;
 using AngleSharp.Html.Parser;
 using Flurl.Http;
+using SmartImage.Lib.NetData.Cookies;
 using SmartImage.Lib.Results;
 
 namespace SmartImage.Lib.Engines.Search.Base;
@@ -12,9 +13,10 @@ public abstract class WebSearchEngine<TItem, TData> : ParsedSearchEngine<TItem, 
 	where TItem : SearchResultItem
 {
 
-	protected WebSearchEngine(Url url) : base(url) { }
+	protected CookieJar SourceJar { get;set; }
 
-	[MURV]
+	protected WebSearchEngine(Url url, CookiesSource src = null) : base(url, src) { }
+
 	protected override async Task<IDocument> GetSourceAsync(SearchResult sr, SearchQuery query, CancellationToken token = default)
 	{
 		var parser = new HtmlParser();
@@ -22,7 +24,7 @@ public abstract class WebSearchEngine<TItem, TData> : ParsedSearchEngine<TItem, 
 		using var res = await Client.Request(sr.RawUrl)
 		                            .WithCookies(out var cj)
 		                            .GetAsync(cancellationToken: token);
-
+		
 		var str = await res.GetStreamAsync();
 
 		var document = await parser.ParseDocumentAsync(str, token);
@@ -33,12 +35,9 @@ public abstract class WebSearchEngine<TItem, TData> : ParsedSearchEngine<TItem, 
 	/// <inheritdoc />
 	protected override bool ValidateSource(IDocument doc)
 	{
-		if (doc is null or { Body: null }) {
-			return false;
-		}
-
-		return true;
-
+		var notNull  = doc is { Body: not null };
+		var notEmpty = doc is { TextContent: { } tc } && !String.IsNullOrWhiteSpace(tc);
+		return notNull && notEmpty;
 	}
 
 }

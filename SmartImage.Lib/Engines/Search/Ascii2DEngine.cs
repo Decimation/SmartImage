@@ -29,7 +29,6 @@ public sealed class Ascii2DEngine : WebSearchEngine<Ascii2DItem, IList<INode>>, 
 
 	public override SearchEngineOptions Option => SearchEngineOptions.Ascii2D;
 
-	public CookieJar Jar { get; }
 
 	public const string ALT_URL = "https://ascii2d.obfs.dev/search/url/";
 
@@ -37,14 +36,10 @@ public sealed class Ascii2DEngine : WebSearchEngine<Ascii2DItem, IList<INode>>, 
 
 	private FlareSolverrClient m_fsClient;
 
-	public CookiesSource CookiesSource { get; }
-
-	public Ascii2DEngine(CookiesSource cookiesSrc = null) : base(MAIN_URL)
+	public Ascii2DEngine(CookiesSource cookiesSrc = null) : base(MAIN_URL, cookiesSrc)
 	{
 		Timeout       = s_defaultTimeout;
 		MaxLength     = 10_000_000;
-		Jar           = new CookieJar();
-		CookiesSource = cookiesSrc ?? new();
 
 	}
 
@@ -177,7 +172,7 @@ public sealed class Ascii2DEngine : WebSearchEngine<Ascii2DItem, IList<INode>>, 
 		return ok;
 	}
 
-	public async ValueTask<bool> AddCookies()
+	public override async ValueTask<bool> AddCookies()
 	{
 		if (CookiesSource is { Count: > 0 }) { }
 

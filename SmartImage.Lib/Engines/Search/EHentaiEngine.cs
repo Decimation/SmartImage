@@ -26,16 +26,26 @@ using System.Net.Http.Headers;
 
 namespace SmartImage.Lib.Engines.Search;
 
+/*
+ * https://gitlab.com/NekoInverter/EhViewer/-/tree/master/app/src/main/java/com/hippo/ehviewer/client
+ * https://gitlab.com/NekoInverter/EhViewer/-/tree/master/app/src/main/java/com/hippo/ehviewer
+ * https://gitlab.com/NekoInverter/EhViewer/-/blob/master/app/src/main/java/com/hippo/ehviewer/client/EhUrl.java
+ * https://gitlab.com/NekoInverter/EhViewer/-/blob/master/app/src/main/java/com/hippo/ehviewer/client/EhEngine.java
+ * https://gitlab.com/NekoInverter/EhViewer/-/blob/master/app/src/main/java/com/hippo/ehviewer/EhApplication.java
+ * https://gitlab.com/NekoInverter/EhViewer/-/blob/master/app/src/main/java/com/hippo/ehviewer/client/data/ListUrlBuilder.java
+ * https://gitlab.com/NekoInverter/EhViewer/-/blob/master/app/src/main/java/com/hippo/ehviewer/client/EhCookieStore.java
+ *
+ * https://github.com/jiangtian616/JHenTai/blob/master/lib/src/network/eh_cookie_manager.dart
+ * https://github.com/Ehviewer-Overhauled/Ehviewer/issues/873
+ */
+
+
 /// <summary>
 ///     <see cref="SearchEngineOptions.EHentai" />
 /// </summary>
 /// <remarks>Handles both ExHentai and E-Hentai</remarks>
 public sealed class EHentaiEngine : WebSearchEngine<EhResult, IList<INode>>, ICookiesReceiver, ISearchConfigReceiver
 {
-
-	public CookieJar Jar { get; }
-
-	public CookiesSource CookiesSource { get; }
 
 	public override SearchEngineOptions Option => SearchEngineOptions.EHentai;
 
@@ -56,9 +66,12 @@ public sealed class EHentaiEngine : WebSearchEngine<EhResult, IList<INode>>, ICo
 
 #region
 
+	
 	public override Url Url => UseExHentai && IsLoggedIn ? ExHentaiBase : EHentaiBase;
 
-	private Url LookupUrl => UseExHentai && IsLoggedIn ? ExHentaiLookup : EHentaiLookup;
+	public Url LookupUrl => UseExHentai && IsLoggedIn ? ExHentaiLookup : EHentaiLookup;
+
+
 
 	public bool IsLoggedIn { get; private set; }
 
@@ -91,16 +104,14 @@ public sealed class EHentaiEngine : WebSearchEngine<EhResult, IList<INode>>, ICo
 #endregion
 
 
-	public EHentaiEngine(bool useExHentai = true, [CBN] CookiesSource cookiesSrc = null) : base(EHentaiBase)
+	public EHentaiEngine(bool useExHentai = true, [CBN] CookiesSource cookiesSrc = null) : base(EHentaiBase, cookiesSrc)
 	{
-		IsLoggedIn    = false;
-		UseExHentai   = useExHentai;
-		Jar           = new CookieJar();
-		CookiesSource = cookiesSrc ?? new();
-		ResultsView   = DEFAULT_VIEW;
+		IsLoggedIn  = false;
+		UseExHentai = useExHentai;
+		ResultsView = DEFAULT_VIEW;
 	}
 
-	public const EHentaiResultsView DEFAULT_VIEW = EHentaiResultsView.Extended;
+	public static EHentaiResultsView DEFAULT_VIEW { get; set; } = EHentaiResultsView.Extended;
 
 	// NOTE: a separate HttpClient is used for EHentai because of special network requests and other unique requirements...
 
@@ -186,18 +197,6 @@ public sealed class EHentaiEngine : WebSearchEngine<EhResult, IList<INode>>, ICo
 
 	protected override ValueTask<IList<INode>> ParseSourceToData(IDocument src)
 	{
-		/*INode selectedVm = GetResultsView(src);
-
-		if (!s_viewParseFuncs.Keys.Contains(ResultsView)) {
-			m_logger.LogWarning("Eh view mode {Vm} not implemented; setting to {Vm2}", ResultsView, DEFAULT_VIEW);
-			using var res = await SetResultsViewMode(DEFAULT_VIEW);
-			src.Dispose();
-			using var stream = await res.GetStreamAsync();
-
-			HtmlParser parser = new HtmlParser();
-			src = await parser.ParseDocumentAsync(stream);
-
-		}*/
 
 		var images = src.Images;
 
@@ -240,18 +239,6 @@ public sealed class EHentaiEngine : WebSearchEngine<EhResult, IList<INode>>, ICo
 	}
 
 
-	/*
-	 * https://gitlab.com/NekoInverter/EhViewer/-/tree/master/app/src/main/java/com/hippo/ehviewer/client
-	 * https://gitlab.com/NekoInverter/EhViewer/-/tree/master/app/src/main/java/com/hippo/ehviewer
-	 * https://gitlab.com/NekoInverter/EhViewer/-/blob/master/app/src/main/java/com/hippo/ehviewer/client/EhUrl.java
-	 * https://gitlab.com/NekoInverter/EhViewer/-/blob/master/app/src/main/java/com/hippo/ehviewer/client/EhEngine.java
-	 * https://gitlab.com/NekoInverter/EhViewer/-/blob/master/app/src/main/java/com/hippo/ehviewer/EhApplication.java
-	 * https://gitlab.com/NekoInverter/EhViewer/-/blob/master/app/src/main/java/com/hippo/ehviewer/client/data/ListUrlBuilder.java
-	 * https://gitlab.com/NekoInverter/EhViewer/-/blob/master/app/src/main/java/com/hippo/ehviewer/client/EhCookieStore.java
-	 *
-	 * https://github.com/jiangtian616/JHenTai/blob/master/lib/src/network/eh_cookie_manager.dart
-	 * https://github.com/Ehviewer-Overhauled/Ehviewer/issues/873
-	 */
 
 	private async ValueTask<IFlurlResponse> SetResultsViewMode(EHentaiResultsView view)
 	{
@@ -293,11 +280,11 @@ public sealed class EHentaiEngine : WebSearchEngine<EhResult, IList<INode>>, ICo
 
 #region
 
-	public string[] CookieHosts => [EHentaiBase.Host, ExHentaiBase.Host];
+	public override string[] CookieHosts => [EHentaiBase.Host, ExHentaiBase.Host];
 
 	private static readonly string[] s_cookieNames = ["igneous", "ipb_member_id", "ipb_pass_hash", "sk"];
 
-	public ValueTask<bool> AddCookies()
+	public override ValueTask<bool> AddCookies()
 	{
 		if (CookiesSource is { Count: > 0 }) {
 			foreach (var ff in CookiesSource.Where(c => CookieHosts.Any(d => HttpDataUtilities.IsInDomain(c.Domain, d)))) {

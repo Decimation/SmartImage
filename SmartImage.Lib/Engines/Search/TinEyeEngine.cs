@@ -38,6 +38,11 @@ public sealed class TinEyeEngine : BaseSearchEngine
 		return ok;
 	}
 
+	public override ValueTask<bool> AddCookies()
+	{
+		return ValueTask.FromResult(true);
+	}
+
 	public override async Task<SearchResult> GetResultAsync(SearchQuery query, CancellationToken ct = default)
 	{
 		var sr = await base.GetResultAsync(query, ct);
@@ -84,10 +89,10 @@ public sealed class TinEyeEngine : BaseSearchEngine
 			var resultItem = new SearchResultItem(sr)
 			{
 				ExtraData = match,
-				Site     = match.Domain,
+				Site      = match.Domain,
 
 				// Thumbnail   = match.Backlinks[0].Url,
-				Thumbnail = match.ImageUrl,
+				Thumbnail = match.ImageUrl ?? match.Backlinks.FirstOrDefault()?.Url,
 				Width     = match.Width,
 				Height    = match.Height,
 			};

@@ -156,14 +156,14 @@ public partial class MainWindowViewModel : ViewModelBase
 	/// <summary>
 	/// Used by the XAML designer; the application resolves the view model from its service provider
 	/// </summary>
-	public MainWindowViewModel() : this(new CookiesSource()) { }
+	public MainWindowViewModel() : this(new CookiesSource(), new SearchConfig(), new LaunchOptions()) { }
 
-	public MainWindowViewModel(CookiesSource cookies)
+	public MainWindowViewModel(CookiesSource cookies, SearchConfig config, LaunchOptions options)
 	{
 		m_cookies        = cookies;
 		m_inputBlacklist = new List<string>();
 
-		Config = new SearchConfig();
+		Config = config;
 
 		m_scanner = new ImageScanner
 		{
@@ -318,6 +318,18 @@ public partial class MainWindowViewModel : ViewModelBase
 		      )
 		      .Subscribe(OnCommandError)
 		      .DisposeWith(Disposables);
+
+		/* Auto-search once uploaded */
+
+		UploadCommand.Where(uploaded => uploaded && Config.AutoSearch)
+		             .InvokeCommand(SearchCommand)
+		             .DisposeWith(Disposables);
+
+		/* Initial query from the command line */
+
+		if (options.Query is { } query) {
+			Input = query;
+		}
 
 	}
 

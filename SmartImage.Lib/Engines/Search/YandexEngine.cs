@@ -38,24 +38,11 @@ public sealed class YandexEngine : BaseSearchEngine, ICookiesReceiver, ISearchCo
 
 	//"https://yandex.com/images/search?rpt=imageview&url="
 
-	public CookieJar Jar { get; }
-
 	public override SearchEngineOptions Option => SearchEngineOptions.Yandex;
 
-	public YandexEngine([CBN] CookiesSource cookiesSource = null) : base(URL_YANDEX)
+	public YandexEngine([CBN] CookiesSource cookiesSource = null) : base(URL_YANDEX, cookiesSource)
 	{
 		Timeout       = TimeSpan.FromSeconds(30);
-		Jar           = new CookieJar();
-		CookiesSource = cookiesSource ?? new();
-	}
-
-	public CookiesSource CookiesSource { get; }
-
-	public async ValueTask<bool> AddCookies()
-	{
-		if (CookiesSource is { Count: > 0 }) { }
-
-		return true;
 	}
 
 	protected override Url GetRawUrl(SearchQuery query)
@@ -144,11 +131,12 @@ public sealed class YandexEngine : BaseSearchEngine, ICookiesReceiver, ISearchCo
 		return sr;
 	}
 
+	public override string[] CookieHosts => [HOST_YANDEX];
 
-	public async ValueTask<bool> AddCookies(CookiesSource store)
+	public override async ValueTask<bool> AddCookies()
 	{
 		try {
-			foreach (var asCookie in store) {
+			foreach (var asCookie in CookiesSource) {
 
 				var domain = asCookie.Domain;
 

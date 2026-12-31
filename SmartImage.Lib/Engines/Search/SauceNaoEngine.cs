@@ -6,12 +6,14 @@ using AngleSharp.Dom;
 using AngleSharp.Html.Dom;
 using AngleSharp.Html.Parser;
 using AngleSharp.XPath;
+using Flurl;
 using Flurl.Http;
 using Kantan.Net.Utilities;
 using Kantan.Text;
 using Microsoft.Extensions.Logging;
 using SmartImage.Lib.Engines.Search.Base;
 using SmartImage.Lib.Hydrus;
+using SmartImage.Lib.NetData.Cookies;
 using SmartImage.Lib.NetData.Model;
 using SmartImage.Lib.Results;
 
@@ -30,18 +32,16 @@ namespace SmartImage.Lib.Engines.Search;
 public sealed class SauceNaoEngine : WebSearchEngine<SauceNaoResultItem, IList<INode>>, IDisposable, ISearchConfigReceiver, IEndpointUrl
 {
 
-	private const string URL_BASE = "https://saucenao.com/";
-
-	private const string URL_API = URL_BASE + "search.php";
-
-	private const string URL_QUERY = $"{URL_API}?url=";
+	public static readonly Url UrlBase  = "https://saucenao.com/";
+	public static readonly Url UrlApi   = Flurl.Url.Combine(UrlBase, "search.php");
+	public static readonly Url UrlQuery = UrlApi.AppendQueryParam("url");
 
 	/*
 	 * Excerpts adapted from https://github.com/Lazrius/SharpNao/blob/master/SharpNao.cs#L53
 	 * https://github.com/luk1337/SauceNAO/blob/master/app/src/main/java/com/luk/saucenao/MainActivity.java
 	 */
 
-	public Url Endpoint => URL_API;
+	public Url Endpoint => UrlApi;
 
 	public bool UsingAPI => !String.IsNullOrWhiteSpace(Authentication);
 
@@ -49,9 +49,19 @@ public sealed class SauceNaoEngine : WebSearchEngine<SauceNaoResultItem, IList<I
 
 	public override SearchEngineOptions Option => SearchEngineOptions.SauceNao;
 
-	public SauceNaoEngine(string authentication = null) : base(URL_QUERY)
+	public override async ValueTask<bool> AddCookies()
+	{
+		throw new NotImplementedException();
+	}
+
+	public SauceNaoEngine(string authentication = null, CookiesSource src = null) : base(UrlApi, src)
 	{
 		Authentication = authentication;
+	}
+
+	protected override Url GetRawUrl(SearchQuery query)
+	{
+		return UrlQuery.SetQueryParam("url",query.Upload);
 	}
 
 	public override async Task<SearchResult> GetResultAsync(SearchQuery query, CancellationToken ct = default)
@@ -87,7 +97,7 @@ public sealed class SauceNaoEngine : WebSearchEngine<SauceNaoResultItem, IList<I
 
 
 		if (!result.HasResults) {
-			result.ErrorMessage   = "Daily search limit (50) exceeded";
+			result.ErrorMessage  = "Daily search limit (50) exceeded";
 			result.ResponseFlags = SearchResponseFlags.Cooldown;
 
 		}
@@ -164,7 +174,7 @@ public sealed class SauceNaoEngine : WebSearchEngine<SauceNaoResultItem, IList<I
 
 
 			sr.ResponseFlags = SearchResponseFlags.Cooldown;
-			sr.ErrorMessage   = "On cooldown!";
+			sr.ErrorMessage  = "On cooldown!";
 			goto ret;
 		}
 
@@ -197,7 +207,7 @@ public sealed class SauceNaoEngine : WebSearchEngine<SauceNaoResultItem, IList<I
 
 		var content = new FormUrlEncodedContent(values);
 
-		var res = await Client.Request(URL_API)
+		var res = await Client.Request(UrlApi)
 		                      .WithTimeout(Timeout)
 		                      .PostAsync(content)
 		                      .ConfigureAwait(false);

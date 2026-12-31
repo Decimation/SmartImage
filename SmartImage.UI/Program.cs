@@ -24,6 +24,7 @@ global using CA = JetBrains.Annotations.ContractAnnotationAttribute;
 #endregion
 
 using System;
+using System.Runtime.InteropServices;
 using Avalonia;
 using ReactiveUI.Avalonia;
 
@@ -36,13 +37,42 @@ public class Program
 	// SynchronizationContext-reliant code before AppMain is called: things aren't initialized
 	// yet and stuff might break.
 	[STAThread]
-	public static void Main(string[] args)
-		=> BuildAvaloniaApp()
-			.StartWithClassicDesktopLifetime(args);
+	public static int Main(string[] args)
+	{
+		var result = LaunchOptions.Parse(args);
 
-	// Avalonia configuration, don't remove; also used by visual designer.
+		// Parse errors, --help, --version
+		if (result.Errors.Count > 0 || result.Action is not null) {
+			AttachParentConsole();
+			return result.Invoke();
+		}
+
+		return Configure(new LaunchOptions(result))
+			.StartWithClassicDesktopLifetime(args);
+	}
+
+	/// <summary>
+	/// The application is a GUI executable, so on Windows it has no console output unless it attaches to its parent's console
+	/// </summary>
+	private static void AttachParentConsole()
+	{
+		if (OperatingSystem.IsWindows()) {
+			AttachConsole(ATTACH_PARENT_PROCESS);
+		}
+	}
+
+	private const uint ATTACH_PARENT_PROCESS = UInt32.MaxValue;
+
+	[DllImport("kernel32.dll")]
+	[return: MarshalAs(UnmanagedType.Bool)]
+	private static extern bool AttachConsole(uint processId);
+
+	// Avalonia configuration, don't remove; also used by visual designer (which requires it to be parameterless).
 	public static AppBuilder BuildAvaloniaApp()
-		=> AppBuilder.Configure<App>()
+		=> Configure(new LaunchOptions());
+
+	private static AppBuilder Configure(LaunchOptions options)
+		=> AppBuilder.Configure(() => new App { Options = options })
 		             .UsePlatformDetect()
 		             .WithInterFont()
 		             .LogToTrace()

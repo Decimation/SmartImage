@@ -8,6 +8,7 @@ using AngleSharp.Html.Dom;
 using AngleSharp.XPath;
 using SmartImage.Lib.Engines.Search.Base;
 using SmartImage.Lib.Internal.Diagnostics;
+using SmartImage.Lib.NetData.Cookies;
 using SmartImage.Lib.Results;
 
 // ReSharper disable UnusedVariable
@@ -25,9 +26,9 @@ public partial class ArchiveMoeEngine : WebSearchEngine<ChanPost, IList<INode>>
 
 	protected string Base64MD5Hash { get; set; }
 
-	public ArchiveMoeEngine() : this(URL_ENDPOINT) { }
+	public ArchiveMoeEngine(CookiesSource src = null) : this(URL_ENDPOINT, src) { }
 
-	protected ArchiveMoeEngine(Url url) : base(url) { }
+	public ArchiveMoeEngine(Url url, CookiesSource src = null) : base(url, src) { }
 
 	protected override Url GetRawUrl(SearchQuery query)
 	{
@@ -77,6 +78,11 @@ public partial class ArchiveMoeEngine : WebSearchEngine<ChanPost, IList<INode>>
 		GC.SuppressFinalize(this);
 	}
 
+	public override async ValueTask<bool> AddCookies()
+	{
+		return true;
+	}
+
 	public override async ValueTask<bool> ApplyConfigAsync(SearchConfig cfg, CancellationToken ct = default)
 	{
 		var ok = await base.ApplyConfigAsync(cfg, ct);
@@ -84,6 +90,7 @@ public partial class ArchiveMoeEngine : WebSearchEngine<ChanPost, IList<INode>>
 		if (cfg.FlareSolverr) {
 			//todo	
 		}
+
 		return ok;
 	}
 

@@ -4,6 +4,7 @@ using SmartImage.Lib.Engines.Search.Base;
 using SmartImage.Lib.Hydrus;
 using SmartImage.Lib.Hydrus.Data;
 using SmartImage.Lib.Images.Alloc;
+using SmartImage.Lib.NetData.Cookies;
 using SmartImage.Lib.Results;
 
 namespace SmartImage.Lib.Engines.Search;
@@ -14,7 +15,7 @@ public class HydrusEngine : BaseSearchEngine, INotifyPropertyChanged
 	private readonly HydrusClient m_client;
 
 
-	public HydrusEngine(HydrusClient client) : base(client.Endpoint)
+	public HydrusEngine(HydrusClient client, CookiesSource src = null) : base(client.Endpoint, src)
 	{
 		m_client = client;
 	}
@@ -97,6 +98,8 @@ public class HydrusEngine : BaseSearchEngine, INotifyPropertyChanged
 		base.Dispose();
 		m_client.Dispose();
 	}
+
+	
 
 	public event PropertyChangedEventHandler PropertyChanged;
 
