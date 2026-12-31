@@ -22,7 +22,7 @@ public abstract class BaseEngine<TOption> : INamedEnumOption<TOption>, IDisposab
 
 	public virtual void ConfigureClient(IFlurlClientBuilder builder)
 	{
-		builder.CommonConfigure(this);
+		EngineUtilities.CommonConfigure(builder, this);
 
 		builder.OnError(f =>
 		{
@@ -105,6 +105,21 @@ public abstract class BaseEngine<TOption> : INamedEnumOption<TOption>, IDisposab
 	public override int GetHashCode()
 	{
 		return (Name != null ? Name.GetHashCode() : 0);
+	}
+
+}
+
+public static class EngineUtilities
+{
+
+	internal static T CommonConfigure<T>(this T builder, IClient cl) where T : IFlurlClientBuilder
+	{
+
+		if (cl is ITimeout t) {
+			builder.WithTimeout(t.Timeout);
+		}
+
+		return builder;
 	}
 
 }

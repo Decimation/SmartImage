@@ -1,6 +1,10 @@
 ﻿using System.Diagnostics;
 using System.Net;
+using AngleSharp.Io;
 using Flurl.Http;
+using Microsoft.Extensions.Logging;
+using SmartImage.Lib.Engines.Search;
+using SmartImage.Lib.Internal;
 using SmartImage.Lib.NetData.Cookies;
 
 namespace SmartImage.Lib.NetData.Utilities;
@@ -8,50 +12,63 @@ namespace SmartImage.Lib.NetData.Utilities;
 public sealed class CookiesSourceHttpHandler : DelegatingHandler
 {
 
-	private const string USER_AGENT =
-		"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
+	private static readonly ILogger s_logger = AppSupport.Factory.CreateLogger(nameof(CookiesSourceHttpHandler));
 
 	private readonly CookieContainer m_jar;
-	private readonly Lock            m_lock = new();
-	private          bool            m_filled;
 
-	public CookiesSource? Cookies { get; set; }
+	private readonly Lock m_lock;
+
+	private bool m_filled;
+
+	[CBN]
+	public CookiesSource Cookies { get; set; }
+
+	public List<string> Domains { get; }
 
 	public CookiesSourceHttpHandler() : this(new CookieContainer()) { }
-	private static readonly string[] s_domains = ["exhentai.org", "e-hentai.org"];
+
 	private CookiesSourceHttpHandler(CookieContainer jar) : base(new SocketsHttpHandler
 	{
 		CookieContainer        = jar,
 		AutomaticDecompression = DecompressionMethods.All
 	})
 	{
-		m_jar = jar;
+		m_lock = new Lock();
+		m_jar  = jar;
+
+		Domains = [EHentaiEngine.EHentaiBase.Host, EHentaiEngine.ExHentaiBase.Host];
+	}
+
+	public bool AddReceiver(ICookiesReceiver receiver)
+	{
+		
 	}
 
 	protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage req, CancellationToken ct)
 	{
 		FillJar();
-		req.Headers.TryAddWithoutValidation("User-Agent", USER_AGENT);
+		req.Headers.TryAddWithoutValidation(HeaderNames.UserAgent, R1.UserAgent1);
 
 		var res = await base.SendAsync(req, ct).ConfigureAwait(false);
-		Debug.WriteLine($"[thumb] {(int) res.StatusCode} {res.Content.Headers.ContentType} {req.RequestUri}");
+		s_logger.LogDebug("[{Uri}] | {Sc} | {Ct}", req.RequestUri, res.StatusCode, res.Content.Headers.ContentType);
 		return res;
 	}
 
 	// Lazy, because cookies are loaded when the first search starts
+
 	private void FillJar()
 	{
 		lock (m_lock) {
-			if (m_filled || Cookies is not { } src || !src.IsLoaded(CookiesSourceType.Firefox)) {
+			if (m_filled || Cookies is not { Count: > 0 } src || !src.IsLoaded(CookiesSourceType.Firefox)) {
 				return;
 			}
 
-			foreach (var c in src.Where(c => s_domains.Any(d => IsInDomain(c.Domain, d)))) {
+			foreach (var cookie in src.Where(c => Domains.Any(d => HttpDataUtilities.IsInDomain(c.Domain, d)))) {
 				try {
-					m_jar.Add(c);
+					m_jar.Add(cookie);
 				}
 				catch (CookieException e) {
-					Debug.WriteLine($"[thumb] skipped cookie {c.Name}: {e.Message}");
+					s_logger.LogError(e, "Fill jar : {Name}, {Msg}", cookie.Name, e.Message);
 				}
 			}
 
@@ -59,12 +76,10 @@ public sealed class CookiesSourceHttpHandler : DelegatingHandler
 		}
 	}
 
-	private static bool IsInDomain(string host, string domain)
+	protected override void Dispose(bool disposing)
 	{
-		host = host.TrimStart('.');
-
-		return host.Equals(domain, StringComparison.OrdinalIgnoreCase)
-		       || host.EndsWith("." + domain, StringComparison.OrdinalIgnoreCase);
+		base.Dispose(disposing);
+		s_logger.LogTrace("Disposing cookie source HTTP handler");
 	}
 
 }

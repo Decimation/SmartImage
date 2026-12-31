@@ -10,7 +10,7 @@ using SmartImage.Lib.Images.Model;
 
 namespace SmartImage.Lib.Images;
 
-public static class HashExtensions
+public static class HashUtilities
 {
 
 	public static IImageHash PHasher { get; set; } = new PerceptualHash();
@@ -30,29 +30,30 @@ public static class HashExtensions
 
 	}
 
-	extension(HashType h)
+	extension(HashType type)
 	{
 
-		public byte[] HashData(byte[] b)
-			=> HashDataFromBytesLookup[h](b);
+		public byte[] HashData(HashDataSource src) => src.HashData(type);
 
-		public byte[] HashData(Stream s)
-			=> HashDataFromStreamLookup[h](s);
-
-		public byte[] HashData(HashSource src)
-		{
-			return src switch
-			{
-				byte[] b => h.HashData(b),
-				Stream s => h.HashData(s),
-			};
-		}
-
-		public string HashDataString(HashSource hashSource) => FormatHelper.ToString(h.HashData(hashSource));
+		public string HashDataString(HashDataSource src) => FormatHelper.ToString(type.HashData(src));
 
 	}
 
-	public union HashSource(byte[], Stream);
+}
+
+public union HashDataSource(byte[], Stream)
+{
+
+	public byte[] HashData(HashType h)
+	{
+		return this switch
+		{
+			byte[] b => HashDataFromBytesLookup[h](b),
+			Stream s => HashDataFromStreamLookup[h](s),
+			_        => null
+		};
+	}
+
 
 	public static readonly Dictionary<HashType, Func<byte[], byte[]>> HashDataFromBytesLookup = new()
 	{

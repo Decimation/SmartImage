@@ -29,7 +29,7 @@ public class App : Application
 			               .AddSingleton<MainWindowViewModel>()
 			               .BuildServiceProvider();
 
-			AllocImageLoader.HttpHandler.Cookies = services.GetRequiredService<CookiesSource>();
+			AllocImageLoader.s_httpHandler.Cookies = services.GetRequiredService<CookiesSource>();
 
 			desktop.MainWindow = new MainWindow
 			{

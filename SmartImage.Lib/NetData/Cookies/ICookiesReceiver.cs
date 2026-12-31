@@ -9,6 +9,7 @@ namespace SmartImage.Lib.NetData.Cookies;
 
 public interface ICookiesReceiver
 {
+	string[] CookieHosts {get;}
 
 	CookieJar Jar { get; }
 

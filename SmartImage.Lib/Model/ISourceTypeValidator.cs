@@ -1,7 +1,7 @@
 ﻿// Author: Deci | Project: SmartImage.Lib | Name: ISourceTypeValidator.cs
 // Date: 2026/12/30 @ 00:12:57
 
-namespace SmartImage.Lib.Images.Alloc;
+namespace SmartImage.Lib.Model;
 
 public interface ISourceTypeValidator<TQuery>
 {

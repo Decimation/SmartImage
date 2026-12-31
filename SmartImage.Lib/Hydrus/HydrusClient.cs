@@ -9,6 +9,7 @@ using SmartImage.Lib.Clients;
 using SmartImage.Lib.Hydrus.Data;
 using SmartImage.Lib.NetData.Model;
 using SmartImage.Lib.NetData.Utilities;
+using EngineUtilities = SmartImage.Lib.Engines.EngineUtilities;
 
 namespace SmartImage.Lib.Hydrus;
 
@@ -20,7 +21,7 @@ public partial class HydrusClient : INotifyPropertyChanged, IDisposable, IEndpoi
 
 	public void ConfigureClient(IFlurlClientBuilder builder)
 	{
-		builder.CommonConfigure(this);
+		EngineUtilities.CommonConfigure(builder, this);
 		builder.Settings.UrlEncodedSerializer = new QueryStringSerializer(HydrusOptions);
 		builder.Settings.JsonSerializer       = new DefaultJsonSerializer(HydrusOptions);
 

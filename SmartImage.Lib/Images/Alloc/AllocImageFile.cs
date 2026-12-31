@@ -2,6 +2,7 @@
 // Date: 2024/07/17 @ 02:07:16
 
 using SmartImage.Lib.Images.Scan;
+using SmartImage.Lib.Model;
 
 namespace SmartImage.Lib.Images.Alloc;
 

@@ -17,6 +17,7 @@ using Novus.Streams;
 using SmartImage.Lib.Hydrus.Data;
 using SmartImage.Lib.Images.Model;
 using SmartImage.Lib.Internal;
+using SmartImage.Lib.Model;
 
 // ReSharper disable AsyncApostle.ConfigureAwaitHighlighting
 

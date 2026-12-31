@@ -4,6 +4,7 @@
 using Flurl.Http;
 using Kantan.Net.Utilities;
 using SmartImage.Lib.Images.Scan;
+using SmartImage.Lib.Model;
 using SmartImage.Lib.NetData.Model;
 using SmartImage.Lib.NetData.Utilities;
 
@@ -17,10 +18,6 @@ public class AllocImageUrl : AllocImage, IUrl, ISourceTypeValidator<Url>
 	public Url Url { get; protected set; }
 
 	public override string Name => Url.GetFileName();
-
-
-	// public override string Name => Url?.GetFileName();
-
 
 	internal AllocImageUrl(Url url) : base(url?.ToString(), AllocImageType.Url)
 	{

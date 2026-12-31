@@ -12,16 +12,17 @@ using Kantan.Net.Utilities;
 using Kantan.Net.Web;
 using Kantan.Text;
 using Microsoft.Extensions.Logging;
+using Microsoft.Net.Http.Headers;
 using SixLabors.ImageSharp.ColorSpaces;
 using SmartImage.Lib.Engines.Search.Base;
 using SmartImage.Lib.Images.Alloc;
 using SmartImage.Lib.NetData.Cookies;
 using SmartImage.Lib.NetData.Model;
+using SmartImage.Lib.NetData.Utilities;
 using SmartImage.Lib.Results;
 using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Headers;
-using Microsoft.Net.Http.Headers;
 
 namespace SmartImage.Lib.Engines.Search;
 
@@ -34,7 +35,7 @@ public sealed class EHentaiEngine : WebSearchEngine<EhResult, IList<INode>>, ICo
 
 	public CookieJar Jar { get; }
 
-	public CookiesSource CookiesSource { get;  }
+	public CookiesSource CookiesSource { get; }
 
 	public override SearchEngineOptions Option => SearchEngineOptions.EHentai;
 
@@ -51,6 +52,8 @@ public sealed class EHentaiEngine : WebSearchEngine<EhResult, IList<INode>>, ICo
 		}
 	}
 
+	private const string FAVORITES = "favorites.php";
+
 #region
 
 	public override Url Url => UseExHentai && IsLoggedIn ? ExHentaiBase : EHentaiBase;
@@ -65,13 +68,11 @@ public sealed class EHentaiEngine : WebSearchEngine<EhResult, IList<INode>>, ICo
 
 #region
 
+	public static readonly Url EHentaiIndex = "https://forums.e-hentai.org/index.php";
+
 #region
 
-	public static readonly Url EHentaiBase = "https://e-hentai.org/";
-
-	private const string FAVORITES = "favorites.php";
-
-	public static readonly Url EHentaiIndex  = "https://forums.e-hentai.org/index.php";
+	public static readonly Url EHentaiBase   = "https://e-hentai.org/";
 	public static readonly Url EHentaiLookup = "https://upld.e-hentai.org/image_lookup.php";
 
 	public const string HOST_EH = ".e-hentai.org";
@@ -131,7 +132,7 @@ public sealed class EHentaiEngine : WebSearchEngine<EhResult, IList<INode>>, ICo
 			m_logger.LogTrace("Allocated {Path}", filePath);
 		}
 
-		var viewCh = s_viewQueryParam[ResultsView];
+		var viewCh = (char) ResultsView;
 
 		var data = new MultipartFormDataContent
 		{
@@ -154,7 +155,7 @@ public sealed class EHentaiEngine : WebSearchEngine<EhResult, IList<INode>>, ICo
 			Content   = data,
 			Headers =
 			{
-				{ "User-Agent", R1.UserAgent1 }
+				{ HeaderNames.UserAgent, R1.UserAgent1 }
 			}
 		};
 
@@ -238,13 +239,6 @@ public sealed class EHentaiEngine : WebSearchEngine<EhResult, IList<INode>>, ICo
 		return default;
 	}
 
-	protected override ValueTask<IEnumerable<EhResult>> ParseDataToItems(IList<INode> source, SearchResult r)
-	{
-		var parseFn = s_viewParseFuncs[ResultsView];
-
-		return ValueTask.FromResult(source.Select(node => parseFn(node, r)));
-	}
-
 
 	/*
 	 * https://gitlab.com/NekoInverter/EhViewer/-/tree/master/app/src/main/java/com/hippo/ehviewer/client
@@ -263,7 +257,7 @@ public sealed class EHentaiEngine : WebSearchEngine<EhResult, IList<INode>>, ICo
 	{
 		//inline_set=dm_e
 
-		var viewCh = s_viewQueryParam[view];
+		var viewCh = (char) view;
 
 		var req = await Client.Request(Url, FAVORITES).SetQueryParams(new
 		{
@@ -273,33 +267,40 @@ public sealed class EHentaiEngine : WebSearchEngine<EhResult, IList<INode>>, ICo
 		return req;
 	}
 
+	protected override ValueTask<IEnumerable<EhResult>> ParseDataToItems(IList<INode> source, SearchResult r)
+	{
+		var parseFn = s_viewParseFuncs[ResultsView];
+
+		return ValueTask.FromResult(source.Select(node => parseFn(node, r)));
+	}
+
 	private static readonly Dictionary<EHentaiResultsView, Func<INode, SearchResult, EhResult>> s_viewParseFuncs = new()
 	{
 		[EHentaiResultsView.Compact]  = EhResult.Parse,
 		[EHentaiResultsView.Extended] = EhResult.ParseExtendedView,
 	};
 
-	private static readonly Dictionary<EHentaiResultsView, string> s_viewQueryParam = new()
-	{
-		/*
-		 * m
-		 * p
-		 * l
-		 * e
-		 * t
-		 */
 
-		{ EHentaiResultsView.Minimal, "m" },
-		{ EHentaiResultsView.MinimalPlus, "p" },
-		{ EHentaiResultsView.Compact, "l" },
-		{ EHentaiResultsView.Extended, "e" },
-		{ EHentaiResultsView.Thumbnail, "t" },
-	};
+	public override async ValueTask<bool> ApplyConfigAsync(SearchConfig cfg, CancellationToken ct = default)
+	{
+		var ok = await base.ApplyConfigAsync(cfg, ct);
+
+		ok |= await AddCookies();
+		ok |= await LoginAsync();
+
+		return ok;
+	}
+
+#region
+
+	public string[] CookieHosts => [EHentaiBase.Host, ExHentaiBase.Host];
+
+	private static readonly string[] s_cookieNames = ["igneous", "ipb_member_id", "ipb_pass_hash", "sk"];
 
 	public ValueTask<bool> AddCookies()
 	{
 		if (CookiesSource is { Count: > 0 }) {
-			foreach (var ff in CookiesSource) {
+			foreach (var ff in CookiesSource.Where(c => CookieHosts.Any(d => HttpDataUtilities.IsInDomain(c.Domain, d)))) {
 				string originUrl = null;
 
 				if (ff.Domain.Contains(HOST_EX)) {
@@ -320,19 +321,6 @@ public sealed class EHentaiEngine : WebSearchEngine<EhResult, IList<INode>>, ICo
 
 		return ValueTask.FromResult(true);
 	}
-
-	public override async ValueTask<bool> ApplyConfigAsync(SearchConfig cfg, CancellationToken ct = default)
-	{
-		var ok = await base.ApplyConfigAsync(cfg, ct);
-
-		ok |= await AddCookies();
-
-		ok |= await LoginAsync();
-
-		return ok;
-	}
-
-#region
 
 	public Task<IFlurlResponse> GetSessionAsync()
 	{
@@ -404,12 +392,12 @@ public sealed class EHentaiEngine : WebSearchEngine<EhResult, IList<INode>>, ICo
 public enum EHentaiResultsView
 {
 
-	None = 0,
-	Minimal,
-	MinimalPlus,
-	Compact,
-	Extended,
-	Thumbnail
+	None        = 0,
+	Minimal     = 'm',
+	MinimalPlus = 'p',
+	Compact     = 'l',
+	Extended    = 'e',
+	Thumbnail   = 't'
 
 }
 

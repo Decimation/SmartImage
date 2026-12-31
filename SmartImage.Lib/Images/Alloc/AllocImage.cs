@@ -341,7 +341,7 @@ public abstract class AllocImage : IFromSource<AllocImage>, IAllocImage, INotify
 	{
 		if (!PerceptualHash.HasValue) {
 			using var hashStream = GetSource();
-			PerceptualHash = HashExtensions.PHasher.Hash(hashStream); // TODO: THIS RE-ALLOCATES AN IMAGE INTERNALLY
+			PerceptualHash = HashUtilities.PHasher.Hash(hashStream); // TODO: THIS RE-ALLOCATES AN IMAGE INTERNALLY
 		}
 
 		return PerceptualHash.HasValue;

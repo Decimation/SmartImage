@@ -158,7 +158,7 @@ public class ScannedResultItem : IChildResultItem, IAllocImageView<IAllocImage>,
 	{
 		if (!HasPerceptualHash && AllocImage is { HasSource: true }) {
 			using var hashStream = AllocImage.GetSource();
-			PerceptualHash = HashExtensions.PHasher.Hash(hashStream);
+			PerceptualHash = HashUtilities.PHasher.Hash(hashStream);
 		}
 
 		return HasPerceptualHash;

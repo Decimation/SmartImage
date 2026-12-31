@@ -11,23 +11,13 @@ using SmartImage.Lib.Internal.Integration;
 
 namespace SmartImage.Lib.NetData.Cookies;
 
-[Flags]
-public enum CookiesSourceType
-{
-
-	None    = 0,
-	Firefox = 1,
-	Hydrus  = 2,
-
-}
-
-public union UniCookie(Cookie, FlurlCookie, FirefoxCookie);
+// public union UniCookie(Cookie, FlurlCookie, FirefoxCookie);
 
 /// <summary>
 /// Shared store of cookies, intended to be registered as a singleton (see <see cref="ServiceCollectionExtensions.AddSmartImage"/>).
 /// Each source is read at most once; subsequent loads use the cached cookies.
 /// </summary>
-public sealed class CookiesSource : List<Cookie>
+public sealed class CookiesSource : HashSet<Cookie>
 {
 
 	private static readonly ILogger s_logger = AppSupport.Factory.CreateLogger(nameof(CookiesSource));
@@ -37,6 +27,7 @@ public sealed class CookiesSource : List<Cookie>
 	// Written after m_cookies, so that a source marked as loaded is always visible in the snapshot
 
 	public CookiesSourceType Loaded { get; private set; } = CookiesSourceType.None;
+
 
 	/// <summary>
 	/// Loads cookies from the specified source(s), unless they are already cached.
@@ -55,7 +46,10 @@ public sealed class CookiesSource : List<Cookie>
 				var cookies = await ReadFirefoxCookiesAsync(ct).ConfigureAwait(false);
 
 				if (cookies != null) {
-					AddRange(cookies);
+					foreach (var cookie in cookies) {
+						Add(cookie);
+					}
+
 					Loaded |= CookiesSourceType.Firefox;
 
 					s_logger.LogDebug("Cached {Count} Firefox cookies", cookies.Count);
@@ -67,7 +61,7 @@ public sealed class CookiesSource : List<Cookie>
 		}
 	}
 
-	public bool IsLoaded(CookiesSourceType type) => (Loaded & type) == type;
+	public bool IsLoaded(CookiesSourceType type) => Loaded.HasFlag(type);
 
 	/// <returns>Cookies, or <c>null</c> if Firefox or its cookies database is unavailable</returns>
 	private static async Task<IList<Cookie>> ReadFirefoxCookiesAsync(CancellationToken ct)
@@ -88,5 +82,21 @@ public sealed class CookiesSource : List<Cookie>
 
 		return [.. cookies.Select(static x => x.AsCookie())];
 	}
+
+	public int AddRange(ISet<Cookie> src)
+	{
+		int f = src.Count(cookie => !Add(cookie));
+		return f;
+	}
+
+}
+
+[Flags]
+public enum CookiesSourceType
+{
+
+	None    = 0,
+	Firefox = 1,
+	Hydrus  = 2,
 
 }

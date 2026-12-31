@@ -31,18 +31,19 @@ public static class AllocImageLoader
 	private static long s_nextId;
 
 	// Forward map is weak so registered images are not kept alive by the registry
-	internal static readonly ConcurrentDictionary<string, WeakReference<IAllocImage>> s_registry = new();
+	internal static readonly ConcurrentDictionary<string, WeakReference<IAllocImage>> s_registry = [];
 
 	// Reverse map: one stable key per instance (so the pipeline's memory cache is hit on reselection)
-	internal static readonly ConditionalWeakTable<IAllocImage, string> s_keys      = new();
-	public static readonly   CookiesSourceHttpHandler                  HttpHandler = new();
+	internal static readonly ConditionalWeakTable<IAllocImage, string> s_keys = new();
+
+	internal static readonly CookiesSourceHttpHandler s_httpHandler = new();
 
 	private static readonly ImageLoaderPipeline s_pipeline = ImageLoaderPipelineBuilder.RamCached(new MemoryImageCacheOptions
 	                                                                                   {
 		                                                                                   MaxItems          = 256,
 		                                                                                   SlidingExpiration = TimeSpan.FromMinutes(10)
 	                                                                                   })
-	                                                                                   .UseHttpClient(new HttpClient(handler: HttpHandler, disposeHandler: true))
+	                                                                                   .UseHttpClient(new HttpClient(handler: s_httpHandler, disposeHandler: true))
 	                                                                                   .UseSourceResolver(new CompositeImageSourceResolver(
 		                                                                                                      new AllocImageSourceResolver(),
 

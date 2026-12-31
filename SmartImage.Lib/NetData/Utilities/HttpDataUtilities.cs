@@ -69,14 +69,11 @@ public static class HttpDataUtilities
 		// builder.AddMiddleware(static () => new HttpLoggingHandler(_logger));
 	});
 
-	internal static T CommonConfigure<T>(this T builder, IClient cl) where T : IFlurlClientBuilder
+	public static bool IsInDomain(string host, string domain)
 	{
+		host = host.TrimStart('.');
 
-		if (cl is ITimeout t) {
-			builder.WithTimeout(t.Timeout);
-		}
-
-		return builder;
+		return host.Equals(domain, StringComparison.OrdinalIgnoreCase) || host.EndsWith("." + domain, StringComparison.OrdinalIgnoreCase);
 	}
 
 }

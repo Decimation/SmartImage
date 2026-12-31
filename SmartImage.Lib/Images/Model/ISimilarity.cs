@@ -5,15 +5,18 @@ using CoenM.ImageHash;
 
 namespace SmartImage.Lib.Images.Model;
 
+/// <summary>
+/// Describes a type with a similarity value relative to a <see cref="IPerceptualHash"/> implementor (e.g., <see cref="SearchQuery"/>)
+/// </summary>
 public interface ISimilarity
 {
 
-	public double? Similarity { get; set; }
+	double? Similarity { get; set; }
 
 	[MNNW(true, nameof(Similarity))]
-	public bool HasSimilarity => Similarity is not null;
+	bool HasSimilarity => Similarity is not null;
 
-	public bool TryCalculateSimilarity(IPerceptualHash hashable)
+	bool TryCalculateSimilarity(IPerceptualHash hashable)
 	{
 		if (this is IPerceptualHash h) {
 			Similarity = CompareHash.Calculate(h, hashable);
@@ -23,7 +26,7 @@ public interface ISimilarity
 	}
 
 	/// <summary>
-	/// Scalar for <see cref="ISimilarity.Similarity"/> when implementing <see cref="IMetadataScore"/>
+	/// Scalar for <see cref="ISimilarity.Similarity"/> when implementing <see cref="ISimilarity"/>
 	/// </summary>
 	public const double SIMILARITY_SCORE_SCALAR = 0.66D;
 

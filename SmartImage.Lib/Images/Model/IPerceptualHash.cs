@@ -3,6 +3,9 @@
 
 namespace SmartImage.Lib.Images.Model;
 
+/// <summary>
+/// Describes a type with a perceptual hash
+/// </summary>
 public interface IPerceptualHash
 {
 	ulong? PerceptualHash { get; }
